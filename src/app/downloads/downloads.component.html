@@ -53,16 +53,16 @@
               }
             </div>
           </div>
-          @if (os() === 'linux') {
-            <div class="os-switch arch-switch" role="group" aria-label="Choose your Linux architecture" data-testid="arch-switch">
-              @for (a of archOrder; track a) {
+          @if (os() === 'linux' || os() === 'macos') {
+            <div class="os-switch arch-switch" role="group" [attr.aria-label]="os() === 'macos' ? 'Choose your Mac chip' : 'Choose your Linux architecture'" data-testid="arch-switch">
+              @for (a of archOrder(); track a) {
                 <button
                   type="button"
                   [class.on]="arch() === a"
                   [attr.aria-pressed]="arch() === a"
                   [attr.data-testid]="'arch-' + a"
                   (click)="chooseArch(a)"
-                >{{ archLabel[a] }}</button>
+                >{{ archLabel()[a] }}</button>
               }
             </div>
           }
@@ -70,9 +70,15 @@
             @if (osIsGuess() && (os() !== 'linux' || archIsGuess())) {
               {{ guessText() }} Not right? Pick the computer you will install it on.
             } @else if (os() === 'linux' && arch(); as a) {
-              Showing <strong>Linux {{ archLabel[a] }}</strong>. Not sure which? <code>uname -m</code> prints it.
+              Showing <strong>Linux {{ archLabel()[a] }}</strong>. Not sure which? <code>uname -m</code> prints it.
             } @else if (os() === 'linux') {
               Showing <strong>Linux</strong>, both architectures. <code>uname -m</code> prints yours.
+            } @else if (os() === 'macos' && arch(); as a) {
+              Showing <strong>macOS, {{ archLabel()[a] }}</strong>. Not sure which? Apple menu,
+              <strong>About This Mac</strong>: "Chip: Apple M…" is Apple silicon, "Processor: Intel" is Intel.
+            } @else if (os() === 'macos') {
+              Showing <strong>macOS</strong>, both chips. Apple menu, <strong>About This Mac</strong>:
+              "Chip: Apple M…" is Apple silicon, "Processor: Intel" is Intel.
             } @else {
               Showing <strong>{{ osLabel[os()] }}</strong>.
             }
@@ -156,6 +162,17 @@
 ./{{ p.file.replace('.tar.gz', '') }}/hugmesh-studio</code></pre>
                     </li>
                   }
+                  @case ('dmg') {
+                    <li data-testid="gatekeeper">
+                      Open the <code>.dmg</code> and drag <strong>HugMesh Image Studio</strong> to
+                      Applications (macOS 13 or newer; {{ archLabel()[p.arch] }}).
+                      <strong>The app is not notarized by Apple</strong> (it is signed ad hoc; there is no
+                      Developer ID for it yet), so macOS refuses its first start. Once the checksum
+                      matches, open it once, then go to <strong>System Settings, Privacy &amp; Security</strong>
+                      and click <strong>Open Anyway</strong>. Building images on a Mac is experimental:
+                      it has not been proven end to end yet.
+                    </li>
+                  }
                   @case ('flatpak') {
                     <li>
                       Install and start it (needs Flatpak and the KDE 6.11 runtime; this bundle is for {{ p.arch }}, which is what <code>uname -m</code> must print):
@@ -202,8 +219,8 @@ flatpak run org.hugmesh.ImageStudio</code></pre>
           } @else {
             <div class="notice" data-testid="no-build">
               <p>
-                There is no packaged Studio for macOS or other systems yet. Studio is Python and Qt,
-                so it runs <a [routerLink]="[]" fragment="from-source">from a checkout</a>
+                There is no packaged Studio for this kind of system (BSD, a phone or a tablet).
+                Studio is Python and Qt, so it runs <a [routerLink]="[]" fragment="from-source">from a checkout</a>
                 anywhere those run. The packaged builds are:
               </p>
             </div>
@@ -259,7 +276,8 @@ flatpak run org.hugmesh.ImageStudio</code></pre>
 
           @for (group of [
             { title: 'Windows', items: windows() },
-            { title: 'Linux', items: linux() }
+            { title: 'Linux', items: linux() },
+            { title: 'macOS', items: macos() }
           ]; track group.title) {
             @if (group.items.length) {
               <section class="platform">
@@ -285,6 +303,11 @@ flatpak run org.hugmesh.ImageStudio</code></pre>
                           @case ('tarball') {
                             For {{ item.arch }} distributions without Flatpak: unpack it and run
                             <code>hugmesh-studio</code>. Needs glibc 2.39 or newer.
+                          }
+                          @case ('dmg') {
+                            macOS 13 or newer, for {{ item.arch === 'aarch64' ? 'Apple silicon (M1 or later)' : 'Intel Macs' }}.
+                            Open it and drag the app to Applications. Signed ad hoc, not notarized, so the
+                            first start needs <strong>Open Anyway</strong> in System Settings, Privacy &amp; Security.
                           }
                         }
                       </p>
@@ -559,7 +582,7 @@ flatpak run org.hugmesh.ImageStudio</code></pre>
     <p>
       A packaged Studio needs none of this. Run it from a checkout to change Studio or the
       build scripts, for native (sudo) Gentoo builds and writing images to devices (the
-      Flatpak refuses both), and on systems that have no package (macOS, BSD):
+      Flatpak refuses both), and on systems that have no package (BSD):
     </p>
     <pre class="code-block" data-lang="bash"><code>git clone https://github.com/hugmesh/hugmesh-generator
 cd hugmesh-generator/studio

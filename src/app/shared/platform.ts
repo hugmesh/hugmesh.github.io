@@ -42,9 +42,9 @@ export interface PlatformOffer {
 /**
  * The offers, keyed by platform.
  *
- * `packaged: false` on macOS is not an oversight — the generator publishes a
- * Flatpak and an MSI, and everything else runs the same Python from source.
- * Saying so is kinder than implying a .dmg is coming.
+ * `packaged: false` is for platforms with no installer (the from-source card): the
+ * generator publishes a Flatpak, a tarball, an MSI and, since 0.6.1, a .dmg for each
+ * Mac chip, and everything else runs the same Python from source.
  */
 export const PLATFORM_OFFERS: Readonly<Record<PlatformId, PlatformOffer>> = {
   linux: {
@@ -77,28 +77,27 @@ export const PLATFORM_OFFERS: Readonly<Record<PlatformId, PlatformOffer>> = {
     note:
       'A per-user install on 64-bit Windows 10 or later, with no administrator ' +
       'rights. Until the MSI is Authenticode-signed, SmartScreen warns the first ' +
-      'time you run it; the Downloads page says which builds are. It does not ' +
-      'include the hugmesh-generator build scripts yet: on first start it asks for ' +
-      'the folder you cloned them into.',
+      'time you run it; the Downloads page says which builds are. From 0.6.1 it ' +
+      'carries the hugmesh-generator build scripts it runs, so there is nothing to clone.',
   },
   macos: {
     id: 'macos',
     name: 'macOS',
-    badge: 'From source',
-    short: 'Python · no packaged build',
+    badge: 'DMG',
+    short: 'DMG · macOS 13 or later, Apple silicon or Intel',
     accent: '#ffd6a5',
-    packaged: false,
+    packaged: true,
     install: [
-      'git clone https://github.com/hugmesh/hugmesh-generator',
-      'cd hugmesh-generator/studio',
-      'python3 -m venv .venv && . .venv/bin/activate',
-      'pip install -r requirements.txt',
-      './hugmesh-studio',
+      'open hugmesh-studio-<version>-macos-<arch>.dmg   # <arch>: arm64 (Apple silicon) or x86_64 (Intel)',
+      '# drag HugMesh Image Studio to Applications, open it once, then',
+      '# System Settings > Privacy & Security > Open Anyway',
     ],
-    verify: 'git log -1 --show-signature',
+    verify: 'shasum -a 256 hugmesh-studio-<version>-macos-<arch>.dmg',
     note:
-      'There is no packaged macOS build. Studio is Python and Qt, so it runs from ' +
-      'a checkout the same way the packaged builds do — they wrap this same code.',
+      'macOS 13 or newer, a disk image for Apple silicon (M1 or later) and one for Intel. ' +
+      'The app is signed ad hoc and not notarized by Apple, so the first start needs ' +
+      'Open Anyway. It carries the hugmesh-generator build scripts it runs, so there ' +
+      'is nothing to clone. Building images on a Mac is experimental.',
   },
   source: {
     id: 'source',
@@ -116,7 +115,7 @@ export const PLATFORM_OFFERS: Readonly<Record<PlatformId, PlatformOffer>> = {
     ],
     verify: 'git log -1 --show-signature',
     note:
-      'BSD, macOS, and anywhere else Python and Qt run. The installers package ' +
+      'BSD, and anywhere else Python and Qt run. The installers package ' +
       'this same code — they exist for people who would rather not manage a ' +
       'Python environment.',
   },

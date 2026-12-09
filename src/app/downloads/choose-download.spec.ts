@@ -1,4 +1,4 @@
-import { DOWNLOAD_ARCH_ORDER, chooseDownload, detectArch, shortLabel } from './choose-download';
+import { DOWNLOAD_ARCH_ORDER, archLabelFor, archOrderFor, chooseDownload, detectArch, downloadOsFor, shortLabel } from './choose-download';
 import type { Installer } from './release-data';
 import published from './testing/releases.published.fixture.json';
 
@@ -93,11 +93,61 @@ describe('chooseDownload', () => {
     expect(c.secondary).toBe(find('flatpak', 'aarch64'));
   });
 
-  it('gives nothing primary to macOS and other systems, and lists every file', () => {
+  it('gives nothing primary to other systems (BSD, phones), and lists every file', () => {
     const c = chooseDownload('other', installers, null);
     expect(c.primary).toBeNull();
     expect(c.alternate).toBeNull();
     expect(c.others.length).toBe(4);
+  });
+
+  describe('macOS', () => {
+    const dmg = (arch: Installer['arch']): Installer => ({
+      ...find('tarball'),
+      platform: 'macos',
+      kind: 'dmg',
+      arch,
+      sbom: null,
+      file: `hugmesh-studio-0.6.1-beta.1-macos-${arch === 'aarch64' ? 'arm64' : 'x86_64'}.dmg`,
+    });
+    const apple = dmg('aarch64');
+    const intel = dmg('x86_64');
+    const withMacs = [...installers, apple, intel];
+
+    it('is its own system now, not a footnote of "other"', () => {
+      expect(downloadOsFor('macos')).toBe('macos');
+      expect(downloadOsFor('source')).toBe('other');
+    });
+
+    it('offers both disk images with equal weight when the chip is not known (Safari and Firefox say Intel on every Mac)', () => {
+      const c = chooseDownload('macos', withMacs, null);
+      expect(c.primary).toBe(apple);
+      expect(c.alternate).toBe(intel);
+      expect(c.secondary).toBeNull();
+      expect(c.others.length).toBe(4);
+    });
+
+    it('hands over exactly the chosen chip once it is known', () => {
+      expect(chooseDownload('macos', withMacs, 'aarch64').primary).toBe(apple);
+      const c = chooseDownload('macos', withMacs, 'x86_64');
+      expect(c.primary).toBe(intel);
+      expect(c.alternate).toBeNull();
+    });
+
+    it('never hands a Mac a Linux or Windows file as its own', () => {
+      const c = chooseDownload('macos', installers, null);
+      expect(c.primary).toBeNull();
+      expect(c.alternate).toBeNull();
+    });
+
+    it('names the chips the way About This Mac does', () => {
+      expect(archLabelFor('macos').aarch64).toBe('Apple silicon (M1 or later)');
+      expect(archLabelFor('macos').x86_64).toBe('Intel');
+      expect(archLabelFor('linux').aarch64).toBe('ARM64 (aarch64)');
+      expect(shortLabel(apple)).toBe('macOS · .dmg (Apple silicon)');
+      expect(shortLabel(intel)).toBe('macOS · .dmg (Intel)');
+      expect(archOrderFor('macos')).toEqual(['aarch64', 'x86_64']);
+      expect(archOrderFor('linux')).toEqual(['x86_64', 'aarch64']);
+    });
   });
 
   it('names the architecture in every Linux short label', () => {
