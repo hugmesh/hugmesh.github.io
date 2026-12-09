@@ -909,8 +909,8 @@
       "path": "content/studio/installers.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/STUDIO-INSTALLERS.md",
-      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
-      "sha256": "3c9b982c1b60f71183593077c6198412585a16ebd948b83313a350bf72cde20e"
+      "sourceRef": "6540d9d8",
+      "sha256": "c517f37a314b05383b627004a4622a69c0ca4cecae7197d335f259ab5264cfb0"
     },
     {
       "path": "content/studio/overview.md",

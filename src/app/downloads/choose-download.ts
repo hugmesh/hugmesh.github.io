@@ -5,19 +5,17 @@ import type { PlatformId } from '../shared/platform';
  * Which Studio file a visitor should be handed first.
  *
  * Studio ships for 64-bit Windows (an MSI), x86_64 Linux (a portable tar.gz and a
- * Flatpak bundle), aarch64 Linux (a Flatpak bundle, since 2026-10-29) and macOS
- * (a .dmg for Apple silicon and one for Intel, since 0.6.1).
- * Everything else (phones, tablets, BSD) gets no installer: those visitors
+ * Flatpak bundle) and aarch64 Linux (a Flatpak bundle, since 2026-10-29).
+ * Everything else (macOS, phones, tablets, BSD) gets no installer: those visitors
  * are shown every file plus the run-from-source path, never a wrong installer
  * presented as theirs.
  */
-export type DownloadOs = 'windows' | 'linux' | 'macos' | 'other';
+export type DownloadOs = 'windows' | 'linux' | 'other';
 
 export const DOWNLOAD_OS_LABEL: Readonly<Record<DownloadOs, string>> = {
   windows: 'Windows',
   linux: 'Linux',
-  macos: 'macOS',
-  other: 'Other',
+  other: 'macOS / other',
 };
 
 /**
@@ -30,27 +28,9 @@ export const DOWNLOAD_ARCH_LABEL: Readonly<Record<DownloadArch, string>> = {
   x86_64: 'x86_64 (Intel / AMD)',
   aarch64: 'ARM64 (aarch64)',
 };
-/**
- * On a Mac the same two builds go by their Apple names. The Apple menu > About This Mac
- * says "Chip: Apple M1" (or later) for Apple silicon and "Processor: Intel" for Intel.
- */
-export const MACOS_ARCH_LABEL: Readonly<Record<DownloadArch, string>> = {
-  x86_64: 'Intel',
-  aarch64: 'Apple silicon (M1 or later)',
-};
-
-/** The order of the chip buttons: Apple silicon first on a Mac (every Mac since late 2020), x86_64 first elsewhere. */
-export function archOrderFor(os: DownloadOs): readonly DownloadArch[] {
-  return os === 'macos' ? ['aarch64', 'x86_64'] : DOWNLOAD_ARCH_ORDER;
-}
-
-/** The architecture names to show for a system: Apple's on a Mac, `uname -m`'s elsewhere. */
-export function archLabelFor(os: DownloadOs): Readonly<Record<DownloadArch, string>> {
-  return os === 'macos' ? MACOS_ARCH_LABEL : DOWNLOAD_ARCH_LABEL;
-}
 
 export function downloadOsFor(platform: PlatformId): DownloadOs {
-  return platform === 'windows' || platform === 'linux' || platform === 'macos' ? platform : 'other';
+  return platform === 'windows' || platform === 'linux' ? platform : 'other';
 }
 
 /** The slice of the UA Client Hints API that `detectArch` reads; Chromium only. */
@@ -135,14 +115,6 @@ export function chooseDownload(
   let alternate: Installer | null = null;
   if (os === 'windows') {
     primary = installers.find((i) => i.kind === 'msi') ?? null;
-  } else if (os === 'macos') {
-    // Safari and Firefox report "Intel" on every Mac, Apple silicon included, so the
-    // architecture is usually unknown here and BOTH disk images are offered with equal
-    // weight (the Apple silicon one first: every Mac sold since late 2020 is one). An
-    // Intel build opened on Apple silicon runs under Rosetta; the reverse does not run.
-    const dmg = (a: DownloadArch) => installers.find((i) => i.kind === 'dmg' && i.arch === a) ?? null;
-    primary = dmg(arch ?? 'aarch64');
-    if (arch === null) alternate = dmg('x86_64');
   } else if (os === 'linux') {
     [primary, secondary] = linuxPair(arch ?? 'x86_64', installers);
     if (arch === null) {
@@ -163,7 +135,5 @@ export function shortLabel(i: Installer): string {
       return `Linux · .tar.gz (${i.arch})`;
     case 'flatpak':
       return `Linux · Flatpak (${i.arch})`;
-    case 'dmg':
-      return `macOS · .dmg (${i.arch === 'aarch64' ? 'Apple silicon' : 'Intel'})`;
   }
 }

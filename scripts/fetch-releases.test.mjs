@@ -483,7 +483,7 @@ test('a permission refusal on an attestation lookup is "not attested", not a fai
 
 test('the validator rejects what the page cannot render', () => {
   const ok = {
-    schema: 6,
+    schema: 5,
     generated: NOW.toISOString(),
     studioRepo: 'hugmesh/hugmesh-generator',
     studio: null,
@@ -564,15 +564,6 @@ test('asset classification and SHA256SUMS parsing', () => {
     const tgz = classifyStudioAsset(`hugmesh-studio-0.3.0-beta.1-linux-${arch}.tar.gz`, '0.3.0-beta.1');
     assert.deepEqual([tgz.kind, tgz.arch, tgz.sbom], ['tarball', arch, `hugmesh-studio-0.3.0-beta.1-linux-${arch}.spdx.json`]);
   }
-  // macOS (0.6.1): the file name says arm64 / x86_64; the page's vocabulary says aarch64 / x86_64.
-  const apple = classifyStudioAsset('hugmesh-studio-0.6.1-beta.1-macos-arm64.dmg', '0.6.1-beta.1');
-  assert.deepEqual([apple.platform, apple.kind, apple.arch, apple.label, apple.sbom],
-    ['macos', 'dmg', 'aarch64', 'macOS disk image (Apple silicon)', null]);
-  const intel = classifyStudioAsset('hugmesh-studio-0.6.1-beta.1-macos-x86_64.dmg', '0.6.1-beta.1');
-  assert.deepEqual([intel.platform, intel.kind, intel.arch, intel.label],
-    ['macos', 'dmg', 'x86_64', 'macOS disk image (Intel)']);
-  assert.equal(classifyStudioAsset('hugmesh-studio-0.6.1-beta.1-macos-arm64.dmg.sha256', '0.6.1-beta.1'), null);
-  assert.equal(classifyStudioAsset('hugmesh-studio-0.6.1-beta.1-macos-ppc.dmg', '0.6.1-beta.1'), null);
   // A known kind of an unknown architecture is not a download the page can hand anyone.
   assert.equal(classifyStudioAsset('hugmesh-studio-0.3.0-beta.1-riscv64.flatpak', '0.3.0-beta.1'), null);
   assert.equal(classifyStudioAsset('hugmesh-studio-0.3.0-beta.1-linux-riscv64.tar.gz', '0.3.0-beta.1'), null);
