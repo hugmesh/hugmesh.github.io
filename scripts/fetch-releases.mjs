@@ -108,8 +108,7 @@ export function parseSha256Sums(text) {
  *
  * The architecture is read from the file name, which is where the release workflow
  * puts it: `-x64.msi` (Windows, x86_64), `-<arch>.flatpak` and `-linux-<arch>.tar.gz`
- * (both x86_64 or aarch64; the aarch64 Flatpak shipped first, 2026-10-29) and
- * `-macos-<arm64|x86_64>.dmg`. A file of
+ * (both x86_64 or aarch64; the aarch64 Flatpak shipped first, 2026-10-29). A file of
  * a known kind but an unknown architecture is NOT a download the page can hand
  * anyone, so it is left unlisted rather than labelled by guesswork.
  */
@@ -128,20 +127,10 @@ export function classifyStudioAsset(name, version) {
   if (m) {
     return { platform: 'linux', kind: 'tarball', arch: m[1], label: `Linux portable archive (tar.gz, ${m[1]})`, sbom: `${stem}linux-${m[1]}.spdx.json` };
   }
-  // macOS (since 0.6.1): `macos-arm64.dmg` is Apple silicon, `macos-x86_64.dmg` is Intel.
-  // The file name says arm64; the page's one architecture vocabulary says aarch64.
-  m = /^macos-(arm64|x86_64)\.dmg$/.exec(rest);
-  if (m) {
-    const apple = m[1] === 'arm64';
-    return {
-      platform: 'macos', kind: 'dmg', arch: apple ? 'aarch64' : 'x86_64',
-      label: `macOS disk image (${apple ? 'Apple silicon' : 'Intel'})`, sbom: null,
-    };
-  }
   return null;
 }
 
-const KIND_ORDER = { msi: 0, flatpak: 1, tarball: 2, dmg: 3 };
+const KIND_ORDER = { msi: 0, flatpak: 1, tarball: 2 };
 /** Within a kind, the architecture most visitors have first. */
 const ARCH_ORDER = { x86_64: 0, aarch64: 1 };
 const SIGNATURE_NAMES = ['SHA256SUMS.sigstore.json', 'SHA256SUMS.bundle'];

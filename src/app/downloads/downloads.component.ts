@@ -10,9 +10,8 @@ import {
 import { ReleasesService } from './releases.service';
 import {
   DOWNLOAD_ARCH_LABEL,
+  DOWNLOAD_ARCH_ORDER,
   DOWNLOAD_OS_LABEL,
-  archLabelFor,
-  archOrderFor,
   type DownloadArch,
   type DownloadOs,
   chooseDownload,
@@ -24,7 +23,7 @@ import { detectPlatform } from '../shared/platform';
 
 export type { ImageEntry, Installer, ReleaseData, StudioRelease } from './release-data';
 
-const OS_ORDER: readonly DownloadOs[] = ['windows', 'linux', 'macos', 'other'];
+const OS_ORDER: readonly DownloadOs[] = ['windows', 'linux', 'other'];
 
 const GROUPS: readonly { readonly id: ImageGroup; readonly title: string; readonly blurb: string }[] = [
   { id: 'node', title: 'Mesh node', blurb: 'Joins a machine to a mesh. Runs on any Docker host.' },
@@ -107,20 +106,15 @@ export class DownloadsComponent {
         ? `This looks like Linux on ${DOWNLOAD_ARCH_LABEL[arch]}.`
         : 'This looks like Linux, and the browser does not say whether the machine is x86_64 or ARM64, so both builds are offered.';
     }
-    if (os === 'macos') {
-      const arch = this.arch();
-      return arch
-        ? `This looks like a Mac with ${archLabelFor('macos')[arch]}.`
-        : 'This looks like a Mac, and browsers do not say whether it has an Apple silicon or an Intel chip, so both builds are offered.';
-    }
     if (os !== 'other') return `This looks like ${DOWNLOAD_OS_LABEL[os]}.`;
-    return 'Studio is a desktop app, and this does not look like Windows, Linux or macOS (a phone or tablet, perhaps).';
+    return this.detectedPlatform === 'macos'
+      ? 'This looks like macOS.'
+      : 'Studio is a desktop app, and this does not look like Windows or Linux (a phone or tablet, perhaps).';
   });
   readonly osOrder = OS_ORDER;
   readonly osLabel = DOWNLOAD_OS_LABEL;
-  readonly archOrder = computed(() => archOrderFor(this.os()));
-  /** The architecture names for the shown system: Apple's on a Mac, `uname -m`'s on Linux. */
-  readonly archLabel = computed(() => archLabelFor(this.os()));
+  readonly archOrder = DOWNLOAD_ARCH_ORDER;
+  readonly archLabel = DOWNLOAD_ARCH_LABEL;
   readonly shortLabel = shortLabel;
 
   constructor() {
@@ -144,7 +138,6 @@ export class DownloadsComponent {
 
   readonly windows = computed(() => (this.studio()?.installers ?? []).filter((i) => i.platform === 'windows'));
   readonly linux = computed(() => (this.studio()?.installers ?? []).filter((i) => i.platform === 'linux'));
-  readonly macos = computed(() => (this.studio()?.installers ?? []).filter((i) => i.platform === 'macos'));
 
   readonly imageGroups = computed(() => {
     const images = this.data()?.images ?? [];
@@ -180,16 +173,14 @@ export class DownloadsComponent {
 
   /** "Linux" or "Linux ARM64 (aarch64)": the big button names the architecture it is for. */
   buttonTarget(i: Installer): string {
-    if (i.platform === 'linux') return `Linux ${DOWNLOAD_ARCH_LABEL[i.arch]}`;
-    if (i.platform === 'macos') return `macOS ${archLabelFor('macos')[i.arch]}`;
-    return DOWNLOAD_OS_LABEL[this.os()];
+    return i.platform === 'linux' ? `Linux ${DOWNLOAD_ARCH_LABEL[i.arch]}` : DOWNLOAD_OS_LABEL[this.os()];
   }
 
   /** The one verify line under the big button, for the file it downloads. */
   quickVerify(i: Installer): string {
-    if (i.platform === 'windows') return `(Get-FileHash .\\${i.file} -Algorithm SHA256).Hash`;
-    // macOS ships no sha256sum; shasum is part of the system.
-    return i.platform === 'macos' ? `shasum -a 256 ${i.file}` : `sha256sum ${i.file}`;
+    return i.platform === 'windows'
+      ? `(Get-FileHash .\\${i.file} -Algorithm SHA256).Hash`
+      : `sha256sum ${i.file}`;
   }
 
   /**

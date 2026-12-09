@@ -216,17 +216,11 @@ describe('DownloadsComponent', () => {
       expect(repos.compareDocumentPosition(dev) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it('never hands a phone or BSD visitor a wrong installer as theirs', () => {
+    it('never hands a macOS or phone visitor a wrong installer as theirs', () => {
       pick(el, 'other');
       expect(el.querySelector('[data-testid="primary-download"]')).toBeNull();
-      expect(text(el.querySelector('[data-testid="no-build"]'))).toContain('no packaged Studio for this kind of system');
+      expect(text(el.querySelector('[data-testid="no-build"]'))).toContain('no packaged Studio for macOS');
       expect(el.querySelectorAll('[data-testid="other-platforms"] a[href^="https"]').length).toBe(4);
-    });
-
-    it('offers a Mac visitor no installer from a release that has no .dmg, and says so', () => {
-      pick(el, 'macos');
-      expect(el.querySelector('[data-testid="primary-download"]')).toBeNull();
-      expect(el.querySelector('[data-testid="no-build"]')).not.toBeNull();
     });
 
     it('lists every installer with an absolute download link to the release', () => {
@@ -445,93 +439,5 @@ describe('DownloadsComponent', () => {
     http.expectOne('assets/releases.json').flush('', { status: 404, statusText: 'Not Found' });
     fixture.detectChanges();
     expect(text(fixture.nativeElement)).toContain('Release information is not available');
-  });
-});
-
-describe('DownloadsComponent on a Mac', () => {
-  let fixture: ComponentFixture<DownloadsComponent>;
-  let http: HttpTestingController;
-  const base = published.studio!.installers.find((i) => i.kind === 'tarball')!;
-  const dmg = (arch: 'aarch64' | 'x86_64', generator: boolean) => ({
-    ...base,
-    platform: 'macos',
-    kind: 'dmg',
-    arch,
-    sbom: null,
-    generator,
-    label: `macOS disk image (${arch === 'aarch64' ? 'Apple silicon' : 'Intel'})`,
-    file: `hugmesh-studio-0.6.1-beta.1-macos-${arch === 'aarch64' ? 'arm64' : 'x86_64'}.dmg`,
-    url: `https://github.com/hugmesh/hugmesh-generator/releases/download/studio-v0.6.1-beta.1/hugmesh-studio-0.6.1-beta.1-macos-${arch === 'aarch64' ? 'arm64' : 'x86_64'}.dmg`,
-  });
-  const release = (generator: boolean) => ({
-    ...published,
-    studio: { ...published.studio!, installers: [...published.studio!.installers, dmg('aarch64', generator), dmg('x86_64', generator)] },
-  });
-
-  function open(arch: 'unknown' | 'aarch64' | 'x86_64', generator: boolean): HTMLElement {
-    TestBed.configureTestingModule({
-      imports: [DownloadsComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
-    });
-    http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(DownloadsComponent);
-    fixture.componentRef.setInput('initialOs', 'macos');
-    fixture.componentRef.setInput('initialArch', arch);
-    fixture.detectChanges();
-    http.expectOne('assets/releases.json').flush(release(generator));
-    fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
-  }
-  const txt = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-  const href = (el: HTMLElement, id: string) => el.querySelector(`[data-testid="${id}"]`)?.getAttribute('href') ?? null;
-
-  afterEach(() => http.verify());
-
-  it('is valid release data', () => {
-    expect(validateReleaseData(release(true))).toEqual([]);
-  });
-
-  it('offers both chips when the browser does not say which, Apple silicon first', () => {
-    const el = open('unknown', true);
-    expect(href(el, 'primary-download')).toContain('macos-arm64.dmg');
-    expect(href(el, 'alternate-download')).toContain('macos-x86_64.dmg');
-    expect(el.querySelector('[data-testid="arch-switch"]')).not.toBeNull();
-    expect(txt(el.querySelector('[data-testid="arch-aarch64"]'))).toBe('Apple silicon (M1 or later)');
-    expect(txt(el.querySelector('[data-testid="arch-x86_64"]'))).toBe('Intel');
-    expect(txt(el.querySelector('[data-testid="get-for"]'))).toContain('About This Mac');
-  });
-
-  it('hands over the Intel image once Intel is picked, and the Mac steps, not Linux ones', () => {
-    const el = open('aarch64', true);
-    (el.querySelector('[data-testid="arch-x86_64"]') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(href(el, 'primary-download')).toContain('macos-x86_64.dmg');
-    expect(el.querySelector('[data-testid="alternate-download"]')).toBeNull();
-    const steps = txt(el.querySelector('.get-steps'));
-    expect(steps).toContain('shasum -a 256 hugmesh-studio-0.6.1-beta.1-macos-x86_64.dmg');
-    expect(steps).not.toContain('sha256sum');
-    expect(steps).toContain('Open Anyway');
-    expect(steps).toContain('not notarized');
-  });
-
-  it('says there is nothing to clone when the .dmg carries the generator, and where it goes', () => {
-    const el = open('aarch64', true);
-    expect(txt(el.querySelector('[data-testid="generator-bundled"]'))).toContain('Nothing to clone');
-    expect(txt(el.querySelector('[data-testid="generator-bundled"]'))).toContain('~/.local/share/hugmesh-studio/generator');
-    expect(el.querySelector('[data-testid="generator-clone"]')).toBeNull();
-  });
-
-  it('still asks for a clone when a .dmg does not carry it (an older release)', () => {
-    const el = open('aarch64', false);
-    expect(el.querySelector('[data-testid="generator-bundled"]')).toBeNull();
-    expect(txt(el.querySelector('[data-testid="generator-clone"]'))).toContain('git clone');
-  });
-
-  it('lists the disk images under a macOS heading in every file', () => {
-    const el = open('aarch64', true);
-    const studio = el.querySelector('#studio')!;
-    expect(Array.from(studio.querySelectorAll('h3')).map((h) => txt(h))).toContain('macOS');
-    expect(txt(studio)).toContain('macOS disk image (Apple silicon)');
-    expect(txt(studio)).toContain('macOS disk image (Intel)');
   });
 });
