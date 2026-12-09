@@ -88,22 +88,32 @@ describe('PLATFORM_OFFERS', () => {
   });
 
   // The front door must not imply a packaged build exists where one does not.
-  // Only the two the generator actually publishes may claim to be packaged.
-  it('claims a packaged build only for Linux and Windows', () => {
+  // Only the three the generator actually publishes (macOS since 0.6.1) may claim to be packaged.
+  it('claims a packaged build only for Linux, macOS and Windows', () => {
     const packaged = PLATFORM_ORDER.filter((id) => PLATFORM_OFFERS[id].packaged);
-    expect(packaged.sort()).toEqual(['linux', 'windows']);
+    expect(packaged.sort()).toEqual(['linux', 'macos', 'windows']);
   });
 
   // The Flatpak carries the build scripts (hugmesh-generator#936): its offer must not
-  // send a visitor to clone them or to pass --generator-dir. The MSI does not carry
-  // them yet (hugmesh-generator#977), and its note must say what first start asks for.
-  it('tells a Flatpak visitor there is nothing to clone, and a Windows visitor what to pick', () => {
-    const linux = [PLATFORM_OFFERS.linux.note, ...PLATFORM_OFFERS.linux.install].join('\n');
-    expect(linux).not.toContain('--generator-dir');
-    expect(linux).not.toContain('git clone');
-    expect(PLATFORM_OFFERS.linux.note).toContain('nothing to clone');
-    expect(PLATFORM_OFFERS.windows.note).not.toContain('--generator-dir');
-    expect(PLATFORM_OFFERS.windows.note).toContain('on first start it asks for the folder you cloned them into');
+  // send a visitor to clone them or to pass --generator-dir. Since 0.6.1 every package
+  // (Flatpak, MSI, tarball, .dmg) carries them, and each packaged card must say so.
+  it('tells every packaged platform there is nothing to clone', () => {
+    for (const id of PLATFORM_ORDER) {
+      const o = PLATFORM_OFFERS[id];
+      if (!o.packaged) continue;
+      const text = [o.note, ...o.install].join('\n');
+      expect(text).withContext(`${id} must not send anyone to --generator-dir`).not.toContain('--generator-dir');
+      expect(text).withContext(`${id} must not tell anyone to clone`).not.toContain('git clone');
+      expect(o.note).withContext(`${id} should say there is nothing to clone`).toContain('nothing to clone');
+    }
+  });
+
+  it('gives a Mac visitor the .dmg steps, and the Gatekeeper warning that comes with them', () => {
+    const mac = PLATFORM_OFFERS.macos;
+    expect(mac.badge).toBe('DMG');
+    expect(mac.install.join('\n')).toContain('Open Anyway');
+    expect(mac.note).toContain('not notarized');
+    expect(mac.verify).toContain('shasum -a 256');
   });
 
   it('routes every unpackaged platform through a source checkout', () => {

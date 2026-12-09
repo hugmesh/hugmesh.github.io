@@ -18,18 +18,20 @@
  * number. They come from the release that was actually published.
  */
 
-export const RELEASE_DATA_SCHEMA = 5;
+export const RELEASE_DATA_SCHEMA = 6;
 
 /** GitHub's OIDC issuer: what a keyless signature made in Actions carries. */
 export const ACTIONS_OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
 
-export type InstallerKind = 'msi' | 'flatpak' | 'tarball';
-export type InstallerPlatform = 'windows' | 'linux';
+export type InstallerKind = 'msi' | 'flatpak' | 'tarball' | 'dmg';
+export type InstallerPlatform = 'windows' | 'linux' | 'macos';
 /**
  * The CPU architecture an installer is built for. Schema 4 (2026-10-29): the Studio
  * Flatpak ships for aarch64 as well as x86_64, so a Linux visitor has to be handed
  * the bundle for their machine, and the page cannot tell two Flatpaks apart by
  * kind alone. The MSI and the tarball are x86_64 only today; they say so too.
+ * Schema 6 (2026-12): the macOS .dmg, one per CPU. Its file name says `arm64`; here that
+ * is `aarch64` (Apple silicon), so one arch vocabulary covers every platform.
  */
 export type InstallerArch = 'x86_64' | 'aarch64';
 export const INSTALLER_ARCHES: readonly InstallerArch[] = ['x86_64', 'aarch64'];
@@ -267,11 +269,11 @@ function installer(v: unknown, where: string, errors: string[]): void {
     return;
   }
   releaseFile(v, where, errors, false);
-  if (v['platform'] !== 'windows' && v['platform'] !== 'linux') {
-    errors.push(`${where}.platform must be "windows" or "linux"`);
+  if (v['platform'] !== 'windows' && v['platform'] !== 'linux' && v['platform'] !== 'macos') {
+    errors.push(`${where}.platform must be "windows", "linux" or "macos"`);
   }
-  if (v['kind'] !== 'msi' && v['kind'] !== 'flatpak' && v['kind'] !== 'tarball') {
-    errors.push(`${where}.kind must be "msi", "flatpak" or "tarball"`);
+  if (v['kind'] !== 'msi' && v['kind'] !== 'flatpak' && v['kind'] !== 'tarball' && v['kind'] !== 'dmg') {
+    errors.push(`${where}.kind must be "msi", "flatpak", "tarball" or "dmg"`);
   }
   if (v['arch'] !== 'x86_64' && v['arch'] !== 'aarch64') {
     errors.push(`${where}.arch must be "x86_64" or "aarch64"`);

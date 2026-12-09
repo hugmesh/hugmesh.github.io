@@ -21,7 +21,7 @@ import { ReleasesService } from '../downloads/releases.service';
  * assets/releases.json, and the button goes to /downloads, which hands over the
  * actual file with its checksum.
  * `packaged` distinguishes "there is an installer for this platform" from "you
- * can run it here at all" — macOS has no packaged build and the rail says so
+ * can run it here at all" — the from-source card has no installer and the rail says so
  * rather than implying one is coming.
  *
  * Extracted from HomeComponent because /downloads wants the same object, and
