@@ -5,272 +5,388 @@ slug: "start-here"
 summary: "The whole path in order, from installing the Studio to your devices joining the mesh. Each step ends with a check."
 ---
 
-This is the path from nothing to a mesh running on your own hardware, in the order you
-do it. Each step ends with a "Done when" line, so you know it worked before you move on.
+This tutorial takes you from nothing to a mesh running on your own machines. We go in the
+order you would really do it, and every step ends with a **Check** that tells you how to
+know it worked before you move on.
 
-If you only want to see the platform first, do step 2 and stop there. If you want to
-change a service rather than run a mesh, the [Developer guide](/developer-guide) is the
-better start.
+You do not have to do it all at once. Here is the whole path, and how long each part
+usually takes:
 
-| You want to | Do | Roughly |
+```mermaid
+flowchart LR
+  s1["1. Install<br/>the Studio"] --> s2["2. Try it on<br/>one computer"]
+  s2 --> s3["3. Build<br/>your images"]
+  s3 --> s4["4. Write the<br/>KEYS sticks"]
+  s4 --> s5["5. Start the<br/>first machine"]
+  s5 --> s6["6. The cluster<br/>comes up"]
+  s6 --> s7["7. Add the<br/>other machines"]
+  s7 --> s8["8. Brand it<br/>and go live"]
+  s8 --> s9["9. Add more<br/>services"]
+  style s2 stroke-dasharray: 5 5
+```
+
+| You want to | Do | It usually takes |
 |---|---|---|
-| See every service on one computer | steps 1 and 2 | an evening; the first build compiles about 28 container images |
-| Run a mesh on your own hardware | steps 1 to 8 | a weekend |
-| Add services to a running mesh | step 9 | an hour per service |
+| See every service on one computer | Steps 1 and 2 | An evening. The first build compiles about 28 container images. |
+| Run a mesh on your own machines | Steps 1 to 8 | A weekend. |
+| Add services to a running mesh | Step 9 | About an hour per service. |
+
+If you would rather change how a service works than run a mesh, the
+[Developer guide](/developer-guide) is a better place to start.
 
 ---
 
 ## 1. Install the Studio
 
-The Studio is a desktop app that puts the build scripts behind a wizard and runs a local
-mesh from the system tray.
+The Studio is a desktop app. It asks you about your mesh one screen at a time, shows you
+the exact command it is going to run, and then runs it. It can also run a test mesh on
+your computer from the system tray.
 
-[Download it](/downloads). There is a Windows MSI, a Flatpak for x86_64 or ARM64 Linux,
-and an x86_64 Linux tarball. The Flatpak carries the build scripts of its own release and
-sets them up on first start. The MSI and the tarball do not carry them yet: on first start
-they ask for the folder you cloned `hugmesh-generator` into, and the Downloads page gives
-you the clone line.
+[Download it](/downloads) for Windows, macOS or Linux. The Studio drives a set of build
+scripts called `hugmesh-generator`, and the Downloads page tells you, for each file,
+whether the scripts come inside it:
 
-What a package can and cannot do:
+```mermaid
+flowchart TB
+  dl["Your download"] --> q{"Does the Downloads page say<br/>'Nothing to clone'?"}
+  q -- yes --> bundled["The scripts are inside.<br/>The Studio sets them up<br/>on its first start."]
+  q -- no --> clone["Copy the scripts once with git clone<br/>(the page gives you the line).<br/>The Studio asks where you put them."]
+  bundled --> ready["Ready to build"]
+  clone --> ready
+```
 
-- It builds images, using Docker on the same machine, and can generate each node's keys.
-- Writing an image to a device works on Linux, from the tarball or from a checkout. The
-  Flatpak and the Windows MSI cannot write to a device.
-- A native Gentoo build, without Docker, needs a Gentoo host. The Flatpak refuses it.
-- A KEYS stick is written with a script from a checkout (step 4).
+What the Studio can and cannot do from each kind of package:
 
-[Install the Studio](/studio/installers) covers each package and the checkout. If you
-plan to keep using the machine while it builds, set your limits first: tray, then
-**Resource limits** ([Limit CPU, memory and GPU for builds](/operations/resource-limits)).
-A Docker build is already capped at every CPU core but one.
+| Task | Can it? |
+|---|---|
+| Build images, using Docker on the same computer | Yes, from every package |
+| Generate each machine's keys | Yes, from every package |
+| Write an image to a card or disk | On Linux, from the tarball or a checkout. Not from the Flatpak or the Windows installer. |
+| Build natively, without Docker | Only on a Gentoo Linux computer. The Flatpak refuses. |
+| Write a KEYS stick | With a script from a checkout (step 4) |
 
-**Done when:** the Studio opens on its Welcome screen, and **Start building** leads to the
-build menu with ten cards.
+[Install the Studio](/studio/installers) covers each package in detail. Building is hard
+work for a computer. If you want to keep using yours while it builds, set limits first:
+open the tray menu and choose **Resource limits**
+([Limit CPU, memory and GPU for builds](/operations/resource-limits)). A Docker build
+already leaves one processor core free.
+
+**Check:** the Studio opens on its Welcome screen, and **Start building** leads to the build
+menu with ten cards.
 
 ---
 
-## 2. Try it locally first (optional)
+## 2. Try it on one computer (optional)
 
-The quickest way to see the platform is the **Local Docker mesh** card. It runs every
-service on this machine in Docker and builds no OS images. From a terminal in the
-`hugmesh-generator` checkout, the same thing is:
+Before you build anything for real machines, you can run every service on the computer
+in front of you. This uses Docker, a tool that runs each service in its own sealed box
+called a **container**. Nothing is flashed and nothing is installed system-wide.
+
+```mermaid
+flowchart LR
+  you["You"] -->|"Local Docker mesh card"| studio["The Studio"]
+  studio --> boot["Prepare<br/>(first time only)"]
+  boot --> up["Start every service"]
+  up --> seed["Create the sign-in setup<br/>and test accounts"]
+  seed --> open["Open localhost:8088<br/>and sign in"]
+```
+
+In the Studio, choose the **Local Docker mesh** card; it does all of this for you. If you
+prefer a terminal, the same thing from inside the `hugmesh-generator` folder is:
 
 ```bash
 make stack-m2-bootstrap   # first time only: builds the shared Java libraries into a local cache
-make stack-up
-make stack-seed SEED_COMPLETE_REGISTRATION=1
+make stack-up             # starts every service
+make stack-seed SEED_COMPLETE_REGISTRATION=1   # creates sign-in, roles and test accounts
 ```
 
 Then open <http://localhost:8088>.
 
-Three things catch people out:
+Three things catch people out, and here is why:
 
-- On a fresh checkout, `stack-m2-bootstrap` is needed. Without it four Java services
-  cannot resolve their dependencies while their images build.
-- `stack-up` alone does not make sign-in work. `stack-seed` creates the sign-in client,
-  the organisation, the roles and the test accounts, and without
-  `SEED_COMPLETE_REGISTRATION=1` every service answers 403 and the `mesh-operator`
-  account does not exist. The Studio passes the flag for you.
-- The first build compiles about 28 images and takes a while. It has not hung; the
-  Studio streams its output and its Cancel stops the whole build.
+- **The first command is needed on a fresh copy.** Four of the Java services need shared
+  libraries while their containers build, and `stack-m2-bootstrap` builds those libraries
+  first. Skip it and those four fail to build.
+- **Starting is not the same as being ready to sign in.** `stack-up` starts the services,
+  but it does not create the sign-in setup. `stack-seed` creates the sign-in app, the
+  organisation, the roles and the test accounts. Without `SEED_COMPLETE_REGISTRATION=1`
+  every service answers "403 Forbidden" and the `mesh-operator` account is never created.
+  The Studio adds that setting for you.
+- **The first build is slow, and that is normal.** It compiles about 28 container images.
+  The Studio shows the output as it goes, and its **Cancel** button stops the whole build.
 
-[Run the whole stack on one computer](/tutorials/local-docker-stack) has the details and
-the known failures.
+[Run the whole stack on one computer](/tutorials/local-docker-stack) has every detail and
+the known problems.
 
-**Mesh emulation** is the other way to try it: it boots the images of a finished build as
-virtual machines on this computer, with a console, SSH and disk saves for each. It needs a
-build, so come back to it after step 3.
+There is a second way to try things later, called **mesh emulation**. It starts the
+images from a finished build as virtual machines on your computer, each with a console,
+SSH and saved disks. It needs images, so come back to it after step 3.
 
-**Done when:** you can sign in at `localhost:8088` as `mesh-operator`. The password is in
-`.e2e-credentials` at the root of the checkout.
+**Check:** you can sign in at `localhost:8088` as `mesh-operator`. The password is in the file
+`.e2e-credentials` at the top of the `hugmesh-generator` folder.
 
 ---
 
 ## 3. Build your images
 
-In the Studio, pick **Mesh node**. The wizard walks you through the domains, the users
-and the images to build, one per node, then shows the exact build command on its Review
-page before anything runs. [Every screen of the Studio wizard](/studio/walkthrough)
-describes each step.
+Now you build the real thing: an operating system image for each machine. In the Studio,
+choose the **Mesh node** card. The wizard asks about your domains (the web addresses
+your communities will use), your users, and which images to build. Its last page,
+**Review**, shows the exact build command before anything runs.
+[Every screen of the Studio wizard](/studio/walkthrough) explains each step.
 
-The nodes are Raspberry Pi 5 boards or x86_64 computers. A small mesh is a `pki` node,
-which runs the cluster's control plane, plus a `backend` and a `frontend` node. The
-[build matrix](/reference/build-matrix) lists every role and platform.
+A small mesh has three machines, each with a job, called its **role**:
 
-From the command line, every builder takes `--print-plan`. It checks every flag, prints
-what it would do, and exits without root, writes or network:
+```mermaid
+flowchart LR
+  pki["pki<br/>runs the cluster's control centre,<br/>sign-in and the private network"]
+  backend["backend<br/>runs the services<br/>and their data"]
+  frontend["frontend<br/>serves the web pages"]
+  pki --- backend
+  pki --- frontend
+  backend --- frontend
+```
+
+The machines can be Raspberry Pi 5 boards or ordinary x86_64 PCs. The
+[build matrix](/reference/build-matrix) lists every role and every board.
+
+If you build from the command line, every build script accepts `--print-plan`. It checks
+all your options, prints what it would do, and stops, without needing root, writing
+anything or touching the network. It is a safe way to see what a build will do:
 
 ```bash
 ./build-x86-host-stage4.sh --print-plan -r pki
 ```
 
-Defaults worth knowing:
+Two defaults worth knowing:
 
-- Wi-Fi and Bluetooth are off on the x86_64 and Raspberry Pi node images. Turn them on
-  with `--enable-wifi` and `--enable-bluetooth`.
-- Root cannot log in over SSH.
+- Wi-Fi and Bluetooth are switched off on the node images. Add `--enable-wifi` or
+  `--enable-bluetooth` if you need them.
+- The `root` account cannot log in over SSH.
 
-[Build, key, flash and boot from the command line](/tutorials/run-a-mesh) is the same
-path with the scripts and `make` targets.
+[Build, key, flash and boot from the command line](/tutorials/run-a-mesh) follows this
+same path using only scripts.
 
-**Done when:** an `.img` (or `.img.xz`) or an `.iso` appears under `out/`. Search the build
-log for `skipped` and `dropped` before you trust it;
-[Build failures by symptom](/troubleshooting/build-failures) explains why.
+**Check:** an `.img` (or `.img.xz`) or `.iso` file appears in the `out/` folder. Before you
+trust it, search the build log for the words `skipped` and `dropped`. A package that was
+quietly left out shows up there; [Build failures by symptom](/troubleshooting/build-failures)
+explains what each one means.
 
 ---
 
 ## 4. Write the KEYS sticks
 
-An image carries no secrets. Each node gets its own USB stick, formatted FAT32 and
-labelled `KEYS`, with its keys, certificates and settings. That is what makes it safe to
-build one image and use it on many nodes. [The KEYS stick](/operations/keys-usb) lists
-everything a stick can hold.
+The images you just built contain no passwords and no keys. Each machine gets those from
+its own USB stick, called a **KEYS stick**: formatted as FAT32 and labelled `KEYS`. This
+is what makes it safe to build one image and use it on several machines.
 
-A mesh build in the Studio can generate each node's keys folder for you. The stick itself
-is written with `make-keys-usb.sh` from a checkout, as root, because it formats a whole
-disk. From the command line, the whole step is:
-
-```bash
-./scripts/gen-cluster-secrets.sh
-./scripts/gen-provision-keys.sh -r pki      -o keys-pki
-./scripts/gen-provision-keys.sh -r backend  -o keys-backend
-./scripts/gen-provision-keys.sh -r frontend -o keys-frontend
-sudo ./scripts/make-keys-usb.sh /dev/sdY keys-pki    # one stick per node
+```mermaid
+flowchart LR
+  gen["Generate the keys<br/>(one folder per machine)"] --> edit["Check each machine's<br/>provision.json"]
+  edit --> write["Write each folder<br/>to its own stick"]
+  write --> pkiStick["pki stick: ready now"]
+  write --> workers["backend and frontend sticks:<br/>finished in step 7"]
 ```
 
-Two defaults of the key generator: no root password is set (root is locked), and the
-admin user's `sudo` asks for a password. `--root-password` and `--sudo-nopasswd` change
-them.
+A mesh build in the Studio can generate each machine's keys folder for you. Writing the
+stick itself needs a script from a checkout, run as root, because it formats a whole disk.
+From the command line, the whole step looks like this:
 
-A third default decides step 6. The `provision.json` generated for the `pki`, `backend`
-and `frontend` roles has `"bootstrap": false` in its `kubernetes` block, which means the
-node only prepares its Kubernetes configuration and leaves `kubeadm` to you. For a node
-to create or join the cluster by itself at first boot, change that value to `true` in the
-node's `provision.json` before you write its stick.
+```bash
+./scripts/gen-cluster-secrets.sh                              # secrets the whole mesh shares
+./scripts/gen-provision-keys.sh -r pki      -o keys-pki       # one folder per machine
+./scripts/gen-provision-keys.sh -r backend  -o keys-backend
+./scripts/gen-provision-keys.sh -r frontend -o keys-frontend
+sudo ./scripts/make-keys-usb.sh /dev/sdY keys-pki             # one stick per machine
+```
 
-`make-keys-usb.sh` runs on Linux only. On Windows, format a USB stick of 32 GB or less as
-FAT32 (not exFAT or NTFS, which some nodes cannot mount) with the label `KEYS`, and copy
-the node's keys folder onto it, leaving out its `vault-seed` folder.
+Replace `/dev/sdY` with your USB stick. Double-check it: the script erases that disk.
 
-A worker stick does not carry the user accounts. It does need `certs/cluster-ca.crt` and
-`keystores/truststore.jks` copied from the `pki` keys, and the cluster join token, the CA
-certificate hash and the private-network key filled in. A worker stick without them joins
-nothing. The join token and the hash do not exist until the `pki` node has created the
-cluster, so write the `pki` stick now and finish the worker sticks in step 7.
+Three defaults decide how the machines behave:
 
-**Done when:** the `pki` node has its stick, every other node has a keys folder, and
-`provision.json` in each one names the right hostname and role.
+1. **No root password.** The `root` account is locked. The admin user's `sudo` asks for
+   the admin's password. `--root-password` and `--sudo-nopasswd` change this.
+2. **The cluster does not start itself.** The `provision.json` generated for `pki`,
+   `backend` and `frontend` has `"bootstrap": false` in its `kubernetes` block. That
+   means the machine only prepares its Kubernetes settings and leaves the rest to you.
+   If you want a machine to create or join the cluster by itself on its first start,
+   change that value to `true` before you write its stick.
+3. **Workers need two things from the first machine.** A worker stick (backend, frontend)
+   needs `certs/cluster-ca.crt` and `keystores/truststore.jks` copied from the `pki`
+   keys, plus a join code. The join code does not exist until the `pki` machine has
+   created the cluster. So write the `pki` stick now, and finish the others in step 7.
+
+`make-keys-usb.sh` only runs on Linux. On Windows you can make a stick by hand: format a
+USB stick of 32 GB or less as FAT32 (not exFAT or NTFS, which some machines cannot read),
+name it `KEYS`, and copy the machine's keys folder onto it, leaving out the `vault-seed`
+folder.
+
+[The KEYS stick](/operations/keys-usb) lists everything a stick can hold.
+
+**Check:** the `pki` machine has its stick, every other machine has a keys folder, and the
+`provision.json` in each folder names the right hostname and role.
 
 ---
 
-## 5. Flash and boot the first node
+## 5. Start the first machine
 
-Write the `pki` image to its SD card or disk. The Studio can do this right after a build:
-on the Review page, assign an attached device as the flash target for an image, and it is
-written when the build succeeds. Each write checks the device again first. From the
-command line, `scripts/flash-disk.sh` (or `make flash`) does the same, and `--list` shows
-what it would write without root.
+Write the `pki` image to its SD card or disk. The Studio can do this straight after a
+build: on the Review page, pick an attached device as the target for an image, and it is
+written as soon as the build succeeds. The Studio checks the device again just before it
+writes. From the command line, `scripts/flash-disk.sh` (or `make flash`) does the same,
+and `--list` shows what it would write without needing root.
 
-Insert the node's KEYS stick and power it on. At first boot it reads the stick: users,
-SSH keys, hostname, certificates, the private network and its Kubernetes settings. A node booted without a stick still starts, with a console
-user, so you are never locked out.
+Put the machine's KEYS stick in and switch it on. On its first start it reads the stick
+and sets itself up:
 
-**Done when:** you can log in to the node over SSH with the key from its stick, for
-example `ssh -i keys-pki/ssh/admin_ed25519 admin@<node>`.
+```mermaid
+sequenceDiagram
+  participant M as pki machine
+  participant K as Its KEYS stick
+  M->>K: Read users and SSH keys
+  M->>K: Read its hostname and certificates
+  M->>K: Read the private network key
+  M->>K: Read its Kubernetes settings
+  Note over M: Ready. Log in with SSH.
+```
+
+If a machine starts without its stick, it still boots and gives you a console login, so
+you are never locked out.
+
+**Check:** you can log in to the machine over SSH with the key from its stick, for example
+`ssh -i keys-pki/ssh/admin_ed25519 admin@<the machine's address>`.
 
 ---
 
 ## 6. Bring up the cluster
 
-The `pki` node creates the cluster at first boot when two settings in its
-`provision.json` are on: `kubernetes.bootstrap` (step 4; off unless you changed it) and
-`hugmesh.gitops.enabled` (on in a generated `pki` folder). It then runs `kubeadm init`
-and installs ArgoCD, which installs every service from the configuration baked into the
-image.
+The **cluster** is your machines working as one. The `pki` machine creates it, and it
+does so by itself on its first start if two settings in its `provision.json` are on:
+`kubernetes.bootstrap` (off unless you changed it in step 4) and
+`hugmesh.gitops.enabled` (already on in a generated `pki` folder).
 
-If you left `kubernetes.bootstrap` off, the node has only prepared its configuration,
-and it will not read the stick again by itself. Set the value to `true` in
-`provision.json` on the stick, put an empty file named `.provision-force` beside it, and
-restart the node with the stick in. The other way is to run `kubeadm init` and then the
+```mermaid
+flowchart TB
+  q{"Is kubernetes.bootstrap<br/>true on the pki stick?"}
+  q -- yes --> auto["The machine runs kubeadm init<br/>and installs ArgoCD by itself"]
+  q -- no --> manual["Turn it on: set it to true, add an empty<br/>.provision-force file, restart with the stick in"]
+  manual --> auto
+  auto --> argo["ArgoCD installs every service<br/>from the list inside the image"]
+```
+
+`kubeadm init` is the Kubernetes command that creates a cluster. **ArgoCD** is the
+program that then installs every service the mesh should run and keeps them that way.
+
+If you left `kubernetes.bootstrap` off, the machine prepared its settings and will not
+read the stick again on its own. To change your mind, set the value to `true` in
+`provision.json` on the stick, put an empty file named `.provision-force` next to it,
+and restart the machine with the stick in. You can also run `kubeadm init` and the
 bootstrap script by hand;
-[What the cluster deploys](/operations/gitops-payload#bootstrapping) has that command.
+[What the cluster deploys](/operations/gitops-payload#bootstrapping) shows the command.
 
-Watch the cluster settle from the `pki` node:
+Watch the cluster settle from the `pki` machine:
 
 ```bash
 export KUBECONFIG=/etc/kubernetes/admin.conf
-kubectl -n devops get applications
-kubectl get pods -A
+kubectl -n devops get applications   # what ArgoCD is installing
+kubectl get pods -A                  # every running piece, everywhere
 ```
 
-[What the cluster deploys](/operations/gitops-payload) describes that configuration, and
-[The KEYS stick](/operations/keys-usb) lists every `provision.json` setting.
-
-**Done when:** `kubectl -n devops get applications` lists the platform's applications.
+**Check:** `kubectl -n devops get applications` lists the platform's applications.
 
 ---
 
-## 7. Join the other nodes and your own devices
+## 7. Add the other machines and your own devices
 
-First finish the worker sticks. On the `pki` node, print a join command:
+Now finish the worker sticks. On the `pki` machine, ask Kubernetes for a join command:
 
 ```bash
 sudo kubeadm token create --print-join-command
 ```
 
-It shows the API server address, a token and a `sha256:` hash. Put the token and the hash
-into `kubernetes.join` in each worker's `provision.json`, set `kubernetes.bootstrap` to
-`true` there too, and write the sticks as in step 4. A node that created the cluster by
-itself also keeps one such command in `/etc/hugmesh/kubeadm-join.cmd`.
+It prints the cluster's address, a token and a `sha256:` hash. Together they are the
+join code. Here is where each piece goes:
 
-Then flash and boot the `backend` and `frontend` nodes the same way, each with its own
-stick. With `kubernetes.bootstrap` on, each joins the cluster at first boot. With it off,
-run the printed `kubeadm join` command on the node yourself.
+```mermaid
+flowchart LR
+  pki["pki machine<br/>prints the join command"] --> token["token"]
+  pki --> hash["sha256: hash"]
+  token --> json["each worker's provision.json<br/>(kubernetes.join)"]
+  hash --> json
+  json --> stick["write the worker's stick"]
+  stick --> boot["start the worker:<br/>it joins the cluster"]
+```
 
-Your own computers and phones join as clients, not cluster nodes:
+Put the token and the hash into `kubernetes.join` in each worker's `provision.json`, set
+`kubernetes.bootstrap` to `true` there too, and write the sticks as in step 4. (A `pki`
+machine that created the cluster by itself also saved one join command in
+`/etc/hugmesh/kubeadm-join.cmd`.)
 
-- Laptops, Chromebooks and desktops use a
-  [mesh desktop image](/devices/client-images).
+Then write and start the `backend` and `frontend` machines the same way, each with its
+own stick. With `kubernetes.bootstrap` on, each joins the cluster on its first start.
+With it off, run the printed `kubeadm join` command on the machine yourself.
+
+Your own computers and phones join the mesh as **clients**: they use it, but they do not
+run any of it.
+
+- Laptops, Chromebooks and desktops use a [mesh desktop image](/devices/client-images).
 - A Linux or Windows computer that already runs Docker can
-  [join with Docker](/operations/docker-mesh-node), without reinstalling.
-- Phones and headsets are enrolled with [MDM](/devices/mobile-device-management).
+  [join with Docker](/operations/docker-mesh-node) without reinstalling.
+- Phones and headsets are set up with [device management](/devices/mobile-device-management).
 
-**Done when:** `kubectl get nodes` lists every node as Ready.
+**Check:** `kubectl get nodes` lists every machine as `Ready`.
 
 ---
 
 ## 8. Brand it and go live
 
-Set the boot screen, the sign-in page theme, the wallpaper and the accent colour. The
-sign-in theme applies when its container starts, with no rebuild, and the Studio shows the
-captured sign-in page in a real browser before you commit.
+Make the mesh yours: the boot screen, the sign-in page's look, the wallpaper and the
+accent colour. The sign-in page's look is applied when its container starts, so you do
+not need to rebuild anything, and the Studio shows you a real screenshot of the sign-in
+page before you commit.
 
-Then choose how people reach the mesh. It can stay local, or be served as a
-[Tor onion service](/operations/tor-hidden-service), on a dynamic DNS name, or through a
-tunnel. Each is opt-in. [Go live with the wizard](/operations/go-live-wizard) walks
-through the choice, and [Put your mesh online](/tutorials/serve-your-mesh) covers the
-whole path from a local sign-in page to a public one.
+Then decide who can reach it. A new mesh is only reachable on your own network. You can
+open it up in one or more of these ways:
 
-**Done when:** your sign-in page answers at the address you chose.
+```mermaid
+flowchart LR
+  mesh["Your mesh"] --> home["Home network only<br/>(the default)"]
+  mesh --> tor["Tor onion address"]
+  mesh --> dns["A web address<br/>(dynamic DNS)"]
+  mesh --> tunnel["A tunnel<br/>(no router ports opened)"]
+```
+
+Each one is a choice you make on purpose. [Go live with the wizard](/operations/go-live-wizard)
+walks through them, [Tor onion service](/operations/tor-hidden-service) covers Tor, and
+[Put your mesh online](/tutorials/serve-your-mesh) follows the whole path from a sign-in
+page at home to a public one.
+
+**Check:** your sign-in page answers at the address you chose.
 
 ---
 
-## 9. Add optional services
+## 9. Add more services
 
-Games, video (LocalTube) and live streaming (Owncast) are off by default. The fediverse
-server (Akkoma), Matrix (tuwunel) and the forum (phpBB) are on by default and can be left
-out. The Studio asks for a choice per domain, but for now it only records it: the cluster
-does not yet enforce a different choice per domain.
+Some services are switched on from the start and some are off until you want them:
+
+| On from the start (you can switch them off) | Off until you switch them on |
+|---|---|
+| Fediverse server (Akkoma) | Games |
+| Chat (Matrix, run by tuwunel) | Video (LocalTube) |
+| Forum (phpBB) | Live streaming (Owncast) |
+
+The Studio asks which services each domain should have. For now it only records your
+answer: the cluster does not yet run a different set of services for each domain.
 [Choose which services run](/operations/optional-services) has the details.
 
-Adding a service that does not exist yet is a different job;
+Writing a brand-new service is a different job;
 [Add a service to the mesh](/developer-guide/expanding-the-mesh) covers it.
 
 ---
 
 ## If a step does not work
 
-Most build failures have a known signature and a known fix. Look up the error text you
-see in [Build failures by symptom](/troubleshooting/build-failures). To explore the
-cluster's GitOps layout on Kubernetes without any hardware, see
-[Run the cluster locally with kind](/operations/kind-local-bringup) in the Developer guide.
+Most build problems have been seen before and have a known fix. Copy the error text you
+see and look it up in [Build failures by symptom](/troubleshooting/build-failures). To
+explore how the cluster is laid out without any hardware at all, see
+[Run the cluster locally with kind](/operations/kind-local-bringup).

@@ -195,6 +195,10 @@ export class DocPageComponent {
     const nodes = this.doc.querySelectorAll<HTMLElement>('.prose pre.mermaid:not([data-processed])');
     if (nodes.length === 0) return;
     try {
+      // Labels are measured when the diagram is drawn. Measured in a fallback
+      // font, they come out narrower than the web font that then paints them, and
+      // every long label is clipped at its box edge. Wait for the fonts first.
+      await document.fonts?.ready;
       const mermaid = await loadMermaid();
       await mermaid.run({ nodes: Array.from(nodes) });
     } catch {

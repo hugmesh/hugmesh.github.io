@@ -6,6 +6,9 @@ import { CLUSTERS, SECTIONS } from '../content/sections';
 import { navMap, resolveGroups } from '../content/nav';
 import { PlatformRailComponent } from '../shared/platform-rail.component';
 import { MachinesComponent } from '../shared/machines.component';
+import { MascotComponent } from '../shared/mascot.component';
+import { IconComponent } from '../shared/icon.component';
+import { IconName } from '../shared/icons';
 import { ReleasesService } from '../downloads/releases.service';
 
 /** One of the services a mesh stands up — "world" is reserved for the mesh
@@ -15,9 +18,8 @@ interface MeshService {
   readonly name: string;
   readonly blurb: string;
   readonly accent: string;
-  /** An SVG path, stroked in the world's accent. A tinted square with nothing in
-   *  it reads as a loading placeholder — measured at 16% tint it was simply grey. */
-  readonly icon: string;
+  /** A Lucide icon, painted in the service's accent. */
+  readonly icon: IconName;
   /** Where the docs explain it. */
   readonly route: string;
   /** A real capture of the service running: the e2e suite's, a live one, or
@@ -42,7 +44,7 @@ interface MeshService {
  */
 @Component({
   selector: 'hug-home',
-  imports: [RouterLink, PlatformRailComponent, MachinesComponent],
+  imports: [RouterLink, PlatformRailComponent, MachinesComponent, MascotComponent, IconComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,14 +59,115 @@ export class HomeComponent {
     return l.state === 'ready' ? l.data.studio : null;
   });
 
+  /** "Windows, macOS and Linux", from the platforms the release really carries. */
+  readonly platforms = computed(() => {
+    const names: Record<string, string> = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
+    const order = ['windows', 'macos', 'linux'];
+    const have = new Set((this.studio()?.installers ?? []).map((i) => i.platform));
+    const list = order.filter((p) => have.has(p as never)).map((p) => names[p]);
+    if (list.length <= 1) return list[0] ?? 'your computer';
+    return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+  });
+
   readonly indexFailed = this.content.indexFailed;
+
+  /** The moving line under the hero. Short, true, and readable in any order. */
+  readonly ticker: readonly string[] = [
+    'chat on Matrix',
+    'your own fediverse server',
+    'a forum and a wiki',
+    'live video, as yourself or as your avatar',
+    'games to play together',
+    'one sign-in for all of it',
+    'runs on Raspberry Pi 5 and x86_64 computers',
+    'secrets travel on a USB stick, never in the image',
+    'no account with us, ever',
+  ];
+
+  /** The four things a person does, for the diagram. The computers do the rest. */
+  readonly journey: readonly { title: string; text: string; where: string; icon: IconName; accent: string }[] = [
+    {
+      title: 'Install the Studio',
+      text: 'A desktop app with a step-by-step wizard. It shows you every choice and the exact command it will run.',
+      where: 'on your computer',
+      icon: 'monitor',
+      accent: '#fcf434',
+    },
+    {
+      title: 'Build an image for each computer',
+      text: 'Pick your domain and which machine does what. The Studio builds one operating system image per machine.',
+      where: 'hours, the first time',
+      icon: 'layers',
+      accent: '#d0b4f5',
+    },
+    {
+      title: 'Make a KEYS stick for each',
+      text: 'Passwords, certificates and settings go on a USB stick labelled KEYS, one per machine, so the image itself holds no secrets.',
+      where: 'one USB stick each',
+      icon: 'usb',
+      accent: '#bde0fe',
+    },
+    {
+      title: 'Plug in and switch on',
+      text: 'Write each image to its SD card or disk, put its stick in, and power it up. No keyboard or screen needed.',
+      where: 'on each machine',
+      icon: 'power',
+      accent: '#caffbf',
+    },
+  ];
+
+  readonly yours: readonly { file: string; title: string; lines: readonly string[] }[] = [
+    {
+      file: 'hardware.txt',
+      title: 'Your machines',
+      lines: [
+        'Three Raspberry Pi 5 boards and one PC, or a single PC under a desk.',
+        'The Studio builds the images. You keep the cards and the sticks.',
+      ],
+    },
+    {
+      file: 'people.txt',
+      title: 'Your people',
+      lines: [
+        'Accounts live on your mesh, in a sign-in service you run.',
+        'You decide who can join, and you set the rules.',
+      ],
+    },
+    {
+      file: 'exit.txt',
+      title: 'Your way out',
+      lines: [
+        'MIT licensed, so you can copy, change and keep it.',
+        'There is no HugMesh account that could be closed on you.',
+      ],
+    },
+  ];
+
+  readonly underTheHood: readonly { title: string; text: string }[] = [
+    {
+      title: 'The computers',
+      text: 'Each machine runs a hardened Gentoo Linux image built for its job. At first start it reads its KEYS stick, joins a private network (headscale) and then a Kubernetes cluster.',
+    },
+    {
+      title: 'Installing the services',
+      text: 'The cluster configuration travels inside the image. ArgoCD reads it and installs every service, then keeps the cluster matching it.',
+    },
+    {
+      title: 'Signing in',
+      text: 'Casdoor, running on your cluster, is the one sign-in for every service. The browser only ever holds a session cookie, never a token a script could steal.',
+    },
+    {
+      title: 'The web pages',
+      text: 'One page frame loads each service as its own small app. A service you have not installed is simply greyed out. Every request goes through a gateway that checks what the person is allowed to do.',
+    },
+  ];
 
   // ── the services ──────────────────────────────────────────────────────────
   readonly services: readonly MeshService[] = [
     {
       name: 'Chat',
-      icon: 'M20 12.4c0 3.9-3.6 7-8 7a9 9 0 0 1-2.6-.4L5 20.5l1.2-3.4A6.6 6.6 0 0 1 4 12.4c0-3.9 3.6-7 8-7s8 3.1 8 7Z',
-      blurb: 'Matrix, federating with the wider network.',
+      icon: 'message-circle',
+      blurb: 'Group and direct chat on Matrix, which can talk to the wider Matrix network.',
       accent: '#ffc8dd',
       route: '/reference/matrix-ui',
       shot: 'assets/img/captures/card-chat.jpg',
@@ -72,8 +175,8 @@ export class HomeComponent {
     },
     {
       name: 'Fediverse',
-      icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',
-      blurb: 'An Akkoma instance under your domain, following anyone on the fediverse.',
+      icon: 'globe',
+      blurb: 'Your own fediverse server (Akkoma). Follow and be followed across Mastodon and friends.',
       accent: '#bde0fe',
       route: '/reference/mastodon-ui',
       shot: 'assets/img/captures/card-fedi.jpg',
@@ -81,8 +184,8 @@ export class HomeComponent {
     },
     {
       name: 'Wiki',
-      icon: 'M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13ZM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5v-13Z',
-      blurb: 'A shared wiki, versioned, behind the same single sign-on as everything else.',
+      icon: 'book-open',
+      blurb: 'A shared wiki that keeps every version of every page.',
       accent: '#caffbf',
       route: '/reference/wiki-ui',
       shot: 'assets/img/captures/card-wiki.jpg',
@@ -90,8 +193,8 @@ export class HomeComponent {
     },
     {
       name: 'Forum',
-      icon: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h10A1.5 1.5 0 0 1 17 6.5v6A1.5 1.5 0 0 1 15.5 14H9l-4 3.5V14H5.5A1.5 1.5 0 0 1 4 12.5v-6ZM20 9.5v6A1.5 1.5 0 0 1 18.5 17H18v3l-3.5-3',
-      blurb: 'Threaded discussion for the conversations chat is the wrong shape for.',
+      icon: 'messages-square',
+      blurb: 'Threaded discussion, for the long conversations chat is not good at.',
       accent: '#d0b4f5',
       route: '/reference/forum-ui',
       shot: 'assets/img/captures/card-forum.jpg',
@@ -99,8 +202,8 @@ export class HomeComponent {
     },
     {
       name: 'Video',
-      icon: 'M4 7.5A1.5 1.5 0 0 1 5.5 6h9A1.5 1.5 0 0 1 16 7.5v9A1.5 1.5 0 0 1 14.5 18h-9A1.5 1.5 0 0 1 4 16.5v-9ZM16 10.5l4-2.5v8l-4-2.5',
-      blurb: 'Live broadcast through Owncast, as yourself or as your own 2D avatar. A personal video archive is under construction.',
+      icon: 'video',
+      blurb: 'Stream live with Owncast, on camera or as your own 2D avatar.',
       accent: '#ffd6a5',
       route: '/reference/tube-ui',
       shot: 'assets/img/captures/card-video.jpg',
@@ -108,8 +211,8 @@ export class HomeComponent {
     },
     {
       name: 'Games',
-      icon: 'M7.5 8.5h9A3.5 3.5 0 0 1 20 12v3.5A2.5 2.5 0 0 1 17.5 18c-1.2 0-1.8-.7-2.5-1.5h-6C8.3 17.3 7.7 18 6.5 18A2.5 2.5 0 0 1 4 15.5V12a3.5 3.5 0 0 1 3.5-3.5ZM8 11.5v3M6.5 13h3M15.5 12h.01M17.5 14h.01',
-      blurb: 'Chess, a Godot studio in the browser, a WASM game lane: build, publish, play together.',
+      icon: 'gamepad-2',
+      blurb: 'Chess, browser games, and a studio for making your own to play together.',
       accent: '#fdffb6',
       route: '/games',
       shot: 'assets/img/captures/card-games.jpg',
@@ -121,14 +224,14 @@ export class HomeComponent {
    *  The org is `hugmesh` — the old page linked `github.com/hugmesh-net`, which is
    *  not a GitHub account at all, so every one of those links 404'd. */
   readonly repos = [
-    { name: 'hugmesh-generator', blurb: 'OS image builds, GitOps manifests, first-boot provisioning' },
-    { name: 'hugmesh-gateway', blurb: 'Spring Cloud Gateway — JWT validation, route-access enforcement' },
-    { name: 'hugmesh-commons', blurb: 'Shared auth/tenancy library used by the BFFs and the gateway' },
-    { name: 'hugmesh-admin-bff-api', blurb: 'Admin control plane — allowlists, sessions, service catalog' },
-    { name: 'hugmesh-user-bff-api', blurb: 'Owner-scoped user profile, preferences, federation cards' },
+    { name: 'hugmesh-generator', blurb: 'The Studio, the image builds and the cluster configuration. Start here.' },
+    { name: 'hugmesh-gateway', blurb: 'The gateway that checks every request' },
+    { name: 'hugmesh-commons', blurb: 'The shared sign-in and permissions code the services use' },
+    { name: 'hugmesh-admin-bff-api', blurb: 'The admin console\'s server' },
+    { name: 'hugmesh-user-bff-api', blurb: 'Profiles and preferences' },
     { name: 'hugmesh-matrix-ui', blurb: 'Matrix chat remote' },
     { name: 'hugmesh-mastodon-ui', blurb: 'Fediverse remote (Akkoma)' },
-    { name: 'hugmesh-games', blurb: 'Godot 4 WASM game studio, SSE multiplayer, RPG & VN authoring' },
+    { name: 'hugmesh-games', blurb: 'The games portal, multiplayer, and the RPG and visual novel makers' },
   ];
 
   private readonly index = toSignal(this.content.index());
