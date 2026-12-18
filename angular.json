@@ -26,10 +26,6 @@
             "polyfills": [],
             "tsConfig": "tsconfig.app.json",
             "allowedCommonJsDependencies": [
-              "vanta/dist/vanta.fog.min",
-              "vanta/dist/vanta.net.min",
-              "vanta/dist/vanta.waves.min",
-              "vanta/dist/vanta.globe.min",
               "dayjs/plugin/customParseFormat.js",
               "dayjs/plugin/advancedFormat.js",
               "dayjs/plugin/duration.js",
