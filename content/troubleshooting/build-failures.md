@@ -10,12 +10,12 @@ you **see**, not by what went wrong underneath, because one cause can show up as
 different errors depending on which check catches it first.
 
 ```mermaid
-flowchart LR
-  see["Copy the error text<br/>from the build log"] --> find["Search this page<br/>for a few words of it"]
-  find --> cause["Read the cause"]
-  cause --> fix["Apply the fix"]
-  fix --> check["Run the build again<br/>and check it worked"]
-  find -. "not here?" .-> issue["Open an issue on GitHub<br/>with the log attached"]
+flowchart TB
+  see["📜 Copy the error text<br/>from the build log"] --> find["👀 Search this page<br/>for a few words of it"]
+  find --> cause["📜 Read the cause"]
+  cause --> fix["⚙️ Apply the fix"]
+  fix --> check["✅ Run the build again<br/>and check it worked"]
+  find -. "not here?" .-> issue["💬 Open an issue on GitHub<br/>with the log attached"]
 ```
 
 Every entry below is a failure that has really happened, and the error text is quoted

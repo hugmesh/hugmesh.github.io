@@ -30,6 +30,22 @@
   max-width: 24rem;
 }
 
+.mochi-credit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-width: 34rem;
+  margin: 0 0 1rem;
+  font-size: 0.82rem;
+  color: var(--hug-text-muted);
+
+  a {
+    color: t.$pastel-lavender;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+}
+
 // Each button gets its own little colourway, like a real 88x31 would.
 .b-mit    { background: #1a1a1a; color: #fcf434; b { background: #fcf434; color: #1a1a1a; } }
 .b-self   { background: #9c59d1; color: #fff; b { background: #4a2380; } }

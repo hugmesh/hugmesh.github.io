@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SECTIONS } from '../content/sections';
-import { MascotComponent } from '../shared/mascot.component';
+import { MascotComponent, MOCHI_CREDIT, MOCHI_LICENSE_URL, MOCHI_PNG, MOCHI_SVG } from '../shared/mascot.component';
 
 @Component({
   selector: 'hug-footer',
@@ -16,4 +16,8 @@ export class FooterComponent {
    *  build, so a client-side year would silently disagree with the copy in the
    *  build artefact and with search-engine caches. */
   readonly year = '2026';
+  readonly mochiCredit = MOCHI_CREDIT;
+  readonly mochiLicense = MOCHI_LICENSE_URL;
+  readonly mochiSvg = MOCHI_SVG;
+  readonly mochiPng = MOCHI_PNG;
 }

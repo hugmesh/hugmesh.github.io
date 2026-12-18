@@ -1,7 +1,7 @@
 {
   "name": "@hugmesh/docs-site",
   "version": "1.0.0",
-  "description": "hugmesh.net \u2014 documentation, tutorials and developer guide for the HugMesh platform",
+  "description": "hugmesh.net — documentation, tutorials and developer guide for the HugMesh platform",
   "private": true,
   "scripts": {
     "ng": "ng",
@@ -32,10 +32,11 @@
     "@angular/forms": "^22.1.2",
     "@angular/platform-browser": "^22.1.2",
     "@angular/router": "^22.1.2",
+    "html-to-image": "^1.11.13",
+    "mermaid": "^11.6.0",
     "rxjs": "^7.8.2",
     "three": "^0.185.1",
-    "vanta": "^0.5.24",
-    "mermaid": "^11.6.0"
+    "vanta": "^0.5.24"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^22.1.4",
