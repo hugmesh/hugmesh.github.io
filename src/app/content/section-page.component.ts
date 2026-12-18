@@ -6,8 +6,6 @@ import { map } from 'rxjs';
 import { ContentService, RELOAD_PAGE } from './content.service';
 import { sectionMeta } from './sections';
 import { navMap, resolveGroups } from './nav';
-import { SECTION_DIAGRAMS } from './section-diagrams';
-import { DiagramComponent } from '../shared/diagram.component';
 
 /**
  * A tab's landing page: what the tab is for, where to start, then its pages as
@@ -19,7 +17,7 @@ import { DiagramComponent } from '../shared/diagram.component';
  */
 @Component({
   selector: 'hug-section-page',
-  imports: [RouterLink, DiagramComponent],
+  imports: [RouterLink],
   templateUrl: './section-page.component.html',
   styleUrl: './section-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,9 +34,6 @@ export class SectionPageComponent {
   });
 
   readonly meta = computed(() => sectionMeta(this.id()));
-
-  /** The picture that breaks this section into its parts (section-diagrams.ts). */
-  readonly diagram = computed(() => SECTION_DIAGRAMS[this.id()] ?? null);
 
   private readonly index = toSignal(this.content.index());
 

@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SECTIONS } from '../content/sections';
-import { MascotComponent } from '../shared/mascot.component';
 
 @Component({
   selector: 'hug-footer',
-  imports: [RouterLink, MascotComponent],
+  imports: [RouterLink],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

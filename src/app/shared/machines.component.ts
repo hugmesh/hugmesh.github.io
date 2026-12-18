@@ -1,71 +1,94 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
-/** A real screenshot of the real software, never a mockup. */
-export interface Capture {
-  readonly id: string;
-  readonly file: string;
-  readonly src: string;
-  readonly alt: string;
+/** One slide: either an inline diagram (drawn in the template) or a capture. */
+export interface MachineSlide {
+  readonly id: 'topology' | 'provisioning' | 'login' | 'chat' | 'fediverse' | 'console' | 'avatar-cam';
+  /** Read under the controls; also the accessible name of the slide's dot. */
   readonly caption: string;
+  /** Set only on capture slides; diagram slides render inline SVG instead. */
+  readonly src?: string;
+  readonly alt?: string;
 }
 
 /**
- * "What it runs on": the hardware story.
+ * "Five machines. One world." — the hardware story, as a slideshow.
  *
- * One diagram, drawn here as inline SVG so it stays text (greppable, themeable,
- * honest about being a diagram), beside the sign-in page your people see, and
- * under them a small gallery of the services running.
+ * Two diagrams and four captures. The diagrams are drawn here rather than
+ * shipped as images so they stay text: greppable, themeable, and honest about
+ * being diagrams. The captures are the opposite — real screenshots of the real
+ * software (the login page live from a running mesh, and the Matrix and Akkoma
+ * services as the e2e suite photographed them), because a drawn "screenshot"
+ * would be a claim the product has to make good on pixel by pixel.
  *
- * This replaced a seven-slide carousel. Its "phone" slide framed a capture whose
- * form ran off the right edge of the picture and whose lower half was empty, so
- * the box looked broken however it was styled. The sign-in page is now the
- * desktop capture, shown whole.
+ * No autoplay. A slideshow that advances itself steals the reader's place;
+ * this one moves only when asked, wraps at both ends, and names every dot.
  */
 @Component({
   selector: 'hug-machines',
-  imports: [RouterLink],
   templateUrl: './machines.component.html',
   styleUrl: './machines.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MachinesComponent {
-  readonly login: Capture = {
-    id: 'login',
-    file: 'sign-in.png',
-    src: 'assets/img/captures/shot-login.jpg',
-    alt: 'The sign-in page of a running mesh: the HugMesh wordmark over a pastel gradient, and a card with username and password fields and a Sign in button',
-    caption: 'The sign-in page your people see, captured from a running mesh.',
-  };
-
-  readonly gallery: readonly Capture[] = [
+  readonly slides: readonly MachineSlide[] = [
+    {
+      id: 'topology',
+      caption: 'Redrawn from the cluster architecture diagram — one of the diagrams in the docs.',
+    },
+    {
+      id: 'provisioning',
+      caption: 'From blank cards to a running world. The Studio writes; first boot does the rest.',
+    },
+    {
+      id: 'login',
+      caption: 'The front door — captured live from a running mesh.',
+      src: 'assets/img/captures/shot-login.jpg',
+      alt: 'The sign-in page of a running mesh: a HugMesh wordmark over a pastel gradient, with username and password fields',
+    },
     {
       id: 'chat',
-      file: 'chat.png',
+      caption: 'Three people in a Matrix room. An e2e-suite capture.',
       src: 'assets/img/captures/shot-matrix-group.jpg',
       alt: 'A three-member Matrix group room with messages from each member and a members panel',
-      caption: 'Three friends in a group chat.',
     },
     {
       id: 'fediverse',
-      file: 'fediverse.png',
+      caption: 'The fediverse under your domain. An e2e-suite capture.',
       src: 'assets/img/captures/shot-mastodon.jpg',
       alt: 'The Akkoma home timeline with a compose box and a published post',
-      caption: 'The fediverse, under your own domain.',
     },
     {
       id: 'console',
-      file: 'go-live.png',
+      caption: "Going live: the streamer's console with the stream online and a viewer watching.",
       src: 'assets/img/captures/shot-owncast-console.jpg',
       alt: 'The Owncast admin console with the stream ONLINE, one viewer, and the inbound 1280 by 720 stream details',
-      caption: 'Going live: the stream is online and someone is watching.',
     },
     {
       id: 'avatar-cam',
-      file: 'avatar-cam.png',
+      caption: 'Live as your own 2D avatar: the Avatar cam swaps three mouth frames with your voice; OBS captures the window.',
       src: 'assets/img/captures/shot-avatar-cam.jpg',
-      alt: 'The Avatar cam: a 2D avatar made in the Character Forge on a green screen, mouth open, above the avatar, expression and background pickers',
-      caption: 'Stream as your own 2D avatar. Its mouth moves with your voice.',
+      alt: 'The Owncast console\'s Avatar cam: a 2D avatar built in the Character Forge on a green screen, mouth open, above the avatar, expression and background pickers',
     },
   ];
+
+  private readonly index = signal(0);
+
+  readonly current = computed(() => this.slides[this.index()]);
+  readonly counter = computed(() => `${this.index() + 1} / ${this.slides.length}`);
+
+  isCurrent(i: number): boolean {
+    return this.index() === i;
+  }
+
+  go(i: number): void {
+    this.index.set(i);
+  }
+
+  next(): void {
+    this.index.update((i) => (i + 1) % this.slides.length);
+  }
+
+  prev(): void {
+    this.index.update((i) => (i - 1 + this.slides.length) % this.slides.length);
+  }
 }

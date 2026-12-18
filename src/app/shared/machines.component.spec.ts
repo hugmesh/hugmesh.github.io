@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 import { MachinesComponent } from './machines.component';
 
 describe('MachinesComponent', () => {
@@ -8,7 +7,6 @@ describe('MachinesComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MachinesComponent],
-      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MachinesComponent);
@@ -16,39 +14,52 @@ describe('MachinesComponent', () => {
   });
 
   const el = (sel: string) => fixture.nativeElement.querySelector(sel) as HTMLElement;
-  const all = (sel: string) => Array.from(fixture.nativeElement.querySelectorAll(sel)) as HTMLElement[];
+  const all = (sel: string) => fixture.nativeElement.querySelectorAll(sel);
 
-  it('draws the hardware diagram as text, with a title and a description', () => {
-    const svg = el('.diagram svg');
-    expect(svg).toBeTruthy();
-    expect(svg.getAttribute('role')).toBe('img');
-    expect(el('#topo-title').textContent).toContain('four-machine mesh');
-    expect(el('#topo-desc').textContent).toContain('KEYS');
+  it('opens on the topology diagram, not on a capture', () => {
+    expect(el('.stage svg')).toBeTruthy();
+    expect(el('.stage img')).toBeNull();
+    expect(el('figcaption').textContent).toContain('cluster architecture');
   });
 
-  // The old phone frame showed a capture whose form ran off its right edge. The
-  // sign-in picture must be the whole desktop capture.
-  it('shows the whole desktop sign-in capture, not the cropped phone one', () => {
-    const img = el('.login img') as HTMLImageElement;
-    expect(img.getAttribute('src')).toBe('assets/img/captures/shot-login.jpg');
-    expect(img.getAttribute('alt')).toBeTruthy();
-    expect(fixture.nativeElement.innerHTML).not.toContain('login-phone');
-  });
-
-  it('gives every gallery capture a real src, an alt and a caption', () => {
-    const figs = all('.gallery figure');
-    expect(figs.length).toBe(fixture.componentInstance.gallery.length);
-    for (const f of figs) {
-      const img = f.querySelector('img')!;
-      expect(img.getAttribute('src')).toMatch(/^assets\/img\/captures\//);
-      expect(img.getAttribute('alt')?.trim()).toBeTruthy();
-      expect(f.querySelector('figcaption')!.textContent!.trim()).toBeTruthy();
+  it('renders one named dot per slide, with the current one marked', () => {
+    const dots = all('.dot');
+    expect(dots.length).toBe(fixture.componentInstance.slides.length);
+    expect(dots[0].getAttribute('aria-current')).toBe('true');
+    expect(dots[1].getAttribute('aria-current')).toBeNull();
+    for (const dot of Array.from(dots) as HTMLElement[]) {
+      expect(dot.getAttribute('aria-label')).toMatch(/^Slide \d of \d: ./);
     }
   });
 
-  it('keeps the window buttons out of the accessibility tree', () => {
-    for (const bar of all('.win-bar')) {
-      expect(bar.getAttribute('aria-hidden')).toBe('true');
+  it('advances to the capture slides and shows a real image with alt text', () => {
+    const c = fixture.componentInstance;
+    c.go(2); // login
+    fixture.detectChanges();
+    const img = el('.stage img') as HTMLImageElement;
+    expect(img).toBeTruthy();
+    expect(img.getAttribute('src')).toBe('assets/img/captures/shot-login.jpg');
+    expect(img.getAttribute('alt')).toBeTruthy();
+    expect(el('figcaption').textContent).toContain('running mesh');
+  });
+
+  it('wraps at both ends instead of dead-ending', () => {
+    const c = fixture.componentInstance;
+    c.prev();
+    expect(c.counter()).toBe(`${c.slides.length} / ${c.slides.length}`);
+    c.next();
+    expect(c.counter()).toBe(`1 / ${c.slides.length}`);
+  });
+
+  it('gives every capture slide a src and an alt, and the diagrams neither', () => {
+    for (const s of fixture.componentInstance.slides) {
+      const isDiagram = s.id === 'topology' || s.id === 'provisioning';
+      if (isDiagram) {
+        expect(s.src).withContext(`${s.id} src`).toBeUndefined();
+      } else {
+        expect(s.src).withContext(`${s.id} src`).toMatch(/^assets\/img\/captures\//);
+        expect(s.alt?.trim()).withContext(`${s.id} alt`).toBeTruthy();
+      }
     }
   });
 });

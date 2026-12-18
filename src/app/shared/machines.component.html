@@ -1,97 +1,139 @@
 <section class="machines" aria-labelledby="machines-title">
-  <div class="head">
-    <h2 id="machines-title" class="pill-title">What it runs on</h2>
+  <div class="machines-head">
+    <h2 id="machines-title">Four machines. One world.</h2>
     <p class="section-lede">
-      The usual setup is three Raspberry Pi 5 boards and one PC with a graphics card.
-      One PC can also run the whole thing. Each machine gets its own KEYS stick.
+      Three Raspberry Pis and an x86 GPU box. Each reads its own USB KEYS stick at first boot.
     </p>
   </div>
 
   <div class="machines-row">
-    <figure class="win diagram">
-      <div class="win-bar" aria-hidden="true">
-        <span class="win-title">my-mesh.drw</span>
-        <span class="win-btns"><i></i><i></i><i></i></span>
+    <figure class="stage-panel">
+      <div class="stage">
+        @switch (current().id) {
+          @case ('topology') {
+            <!-- Redrawn from content/architecture/cluster-architecture.md -->
+            <svg viewBox="0 0 640 430" fill="none" role="img"
+                 aria-label="Cluster topology: the internet reaches a Cloudflare edge, then the frontend and backend gateways, then the frontend, backend and pki Raspberry Pis and a GPU node; each node reads its own KEYS USB stick at first boot">
+              <rect x="200" y="8" width="240" height="34" rx="17" stroke="rgba(255,255,255,0.22)" />
+              <text x="320" y="29" text-anchor="middle" class="t-mono t-dim">internet · cloudflare edge</text>
+              <path d="M320 42 V58 H180 V76 M320 58 H460 V76" stroke="rgba(255,255,255,0.16)" />
+              <rect x="76" y="76" width="208" height="34" rx="17" stroke="rgba(255,215,0,0.45)" />
+              <text x="180" y="97" text-anchor="middle" class="t-mono t-gold-soft">fe-gateway · hugmesh.net</text>
+              <rect x="342" y="76" width="236" height="34" rx="17" stroke="rgba(255,215,0,0.30)" />
+              <text x="460" y="97" text-anchor="middle" class="t-mono t-gold">be-gateway · api / matrix / fedi</text>
+              <path d="M180 110 V131 H112 V150 M460 110 V131 H320 V150 M460 131 H528 V150" stroke="rgba(255,255,255,0.16)" />
+
+              <rect x="16" y="150" width="192" height="122" rx="14" class="node" stroke="rgba(255,200,221,0.35)" />
+              <text x="34" y="178" class="t-mono" fill="#ffc8dd">frontend Pi</text>
+              <text x="34" y="204" class="t-body">Angular host shell</text>
+              <text x="34" y="226" class="t-body">every service's UI</text>
+
+              <rect x="224" y="150" width="192" height="122" rx="14" class="node" stroke="rgba(189,224,254,0.35)" />
+              <text x="242" y="178" class="t-mono" fill="#bde0fe">backend Pi</text>
+              <text x="242" y="204" class="t-body">tuwunel · Matrix</text>
+              <text x="242" y="226" class="t-body">Akkoma · fediverse</text>
+              <text x="242" y="248" class="t-body">Spring APIs + DBs</text>
+
+              <rect x="432" y="150" width="192" height="122" rx="14" class="node" stroke="rgba(208,180,245,0.35)" />
+              <text x="450" y="178" class="t-mono" fill="#d0b4f5">pki Pi</text>
+              <text x="450" y="204" class="t-body">Casdoor · identity</text>
+              <text x="450" y="226" class="t-body">Cassandra</text>
+              <text x="450" y="248" class="t-body">headscale · mesh</text>
+
+              <path d="M112 272 V296 M320 272 V296 M528 272 V296" stroke="rgba(255,255,255,0.16)" />
+              <rect x="16" y="296" width="608" height="58" rx="14" class="node" stroke="rgba(202,255,191,0.35)" />
+              <text x="34" y="322" class="t-mono" fill="#caffbf">GPU node</text>
+              <text x="34" y="342" class="t-body">games · video · ArgoCD — x86_64 · AI inference: x86_64 or Jetson</text>
+
+              <path d="M320 354 V382" stroke="rgba(255,215,0,0.5)" stroke-dasharray="4 4" />
+              <g transform="translate(240,388)">
+                <rect x="0" y="4" width="22" height="14" rx="3" stroke="#ffd700" stroke-width="1.4" />
+                <path d="M22 8h6M22 14h6" stroke="#ffd700" stroke-width="1.4" />
+              </g>
+              <text x="278" y="404" class="t-mono t-gold-soft">KEYS stick — one per node, read at first boot</text>
+            </svg>
+          }
+          @case ('provisioning') {
+            <svg viewBox="0 0 640 430" fill="none" role="img"
+                 aria-label="Provisioning flow: the Studio on your laptop writes an image per machine and a KEYS stick for each; you plug them in and power on; first boot mints certificates, joins the private mesh and the cluster; GitOps converges and the world is up">
+              <rect x="170" y="10" width="300" height="36" rx="18" stroke="rgba(255,215,0,0.45)" />
+              <text x="320" y="33" text-anchor="middle" class="t-mono t-gold-soft">Studio — a wizard on your laptop</text>
+              <path d="M320 46 V56" stroke="rgba(255,255,255,0.16)" />
+              <text x="320" y="72" text-anchor="middle" class="t-body">writes an image per machine — and a KEYS stick for each</text>
+              <path d="M320 80 V92" stroke="rgba(255,255,255,0.16)" />
+              <g class="t-mono">
+                <rect x="104" y="96" width="64" height="34" rx="8" class="node" stroke="rgba(255,200,221,0.35)" />
+                <text x="136" y="117" text-anchor="middle" fill="#ffc8dd">fe</text>
+                <rect x="184" y="96" width="64" height="34" rx="8" class="node" stroke="rgba(189,224,254,0.35)" />
+                <text x="216" y="117" text-anchor="middle" fill="#bde0fe">be</text>
+                <rect x="264" y="96" width="64" height="34" rx="8" class="node" stroke="rgba(208,180,245,0.35)" />
+                <text x="296" y="117" text-anchor="middle" fill="#d0b4f5">pki</text>
+                <rect x="344" y="96" width="64" height="34" rx="8" class="node" stroke="rgba(202,255,191,0.35)" />
+                <text x="376" y="117" text-anchor="middle" fill="#caffbf">gpu</text>
+                <rect x="440" y="96" width="96" height="34" rx="8" class="node" stroke="#ffd700" stroke-width="1.4" />
+                <text x="488" y="117" text-anchor="middle" class="t-gold-soft">KEYS ×4</text>
+              </g>
+              <path d="M320 130 V140" stroke="rgba(255,255,255,0.16)" />
+              <text x="320" y="156" text-anchor="middle" class="t-body">plug in · power on · walk away</text>
+              <path d="M320 164 V176" stroke="rgba(255,255,255,0.16)" />
+              <rect x="120" y="180" width="400" height="56" rx="14" class="node" stroke="rgba(208,180,245,0.35)" />
+              <text x="320" y="203" text-anchor="middle" class="t-mono" fill="#d0b4f5">first boot — no keyboard, no monitor</text>
+              <text x="320" y="223" text-anchor="middle" class="t-body">certificates · private mesh · cluster join</text>
+              <path d="M320 236 V256" stroke="rgba(255,255,255,0.16)" />
+              <rect x="120" y="260" width="400" height="56" rx="14" class="node" stroke="rgba(202,255,191,0.35)" />
+              <text x="320" y="283" text-anchor="middle" class="t-mono" fill="#caffbf">GitOps converges</text>
+              <text x="320" y="303" text-anchor="middle" class="t-body">ArgoCD applies every manifest</text>
+              <path d="M320 316 V336" stroke="rgba(255,215,0,0.5)" stroke-dasharray="4 4" />
+              <rect x="80" y="340" width="480" height="66" rx="16" stroke="rgba(255,215,0,0.45)" />
+              <text x="320" y="366" text-anchor="middle" class="t-mono t-gold-soft">your world is up</text>
+              <g>
+                <circle cx="255" cy="386" r="5" fill="#ffc8dd" />
+                <circle cx="281" cy="386" r="5" fill="#bde0fe" />
+                <circle cx="307" cy="386" r="5" fill="#caffbf" />
+                <circle cx="333" cy="386" r="5" fill="#d0b4f5" />
+                <circle cx="359" cy="386" r="5" fill="#ffd6a5" />
+                <circle cx="385" cy="386" r="5" fill="#fdffb6" />
+              </g>
+            </svg>
+          }
+          @default {
+            <img [src]="current().src" [alt]="current().alt" loading="lazy" />
+          }
+        }
       </div>
-      <div class="win-body">
-        <!-- Redrawn from content/architecture/cluster-architecture.md. Every label
-             fits inside its box at the viewBox size; the pills were widened when
-             "be-gateway · api / matrix / fedi" was found running past its border. -->
-        <svg viewBox="0 0 640 440" fill="none" role="img"
-             aria-labelledby="topo-title topo-desc">
-          <title id="topo-title">How a four-machine mesh fits together</title>
-          <desc id="topo-desc">Visitors arrive from the internet at two gateways, one for the web pages and one for the services. Behind them are three Raspberry Pi 5 boards: one serves the web pages, one runs chat, the fediverse and the other services, and one runs sign-in, the database and the private network. A PC with a graphics card runs video, games and AI. Each of the four machines reads its own KEYS USB stick when it first starts.</desc>
 
-          <rect x="190" y="8" width="260" height="36" rx="18" class="pill" />
-          <text x="320" y="31" text-anchor="middle" class="t-mono t-dim">the internet ✦ your visitors</text>
-          <path d="M320 44 V60 H170 V78 M320 60 H470 V78" class="wire" />
-
-          <rect x="60" y="78" width="220" height="36" rx="18" class="pill pill-gold" />
-          <text x="170" y="101" text-anchor="middle" class="t-mono t-gold">gateway · web pages</text>
-          <rect x="360" y="78" width="220" height="36" rx="18" class="pill pill-gold" />
-          <text x="470" y="101" text-anchor="middle" class="t-mono t-gold">gateway · services</text>
-          <path d="M170 114 V134 H112 V152 M470 114 V134 H320 V152 M470 134 H528 V152" class="wire" />
-
-          <rect x="16" y="152" width="192" height="124" rx="16" class="node" stroke="#ffc8dd" />
-          <text x="34" y="180" class="t-cute" fill="#ffc8dd">Pi · front</text>
-          <text x="34" y="206" class="t-body">the web pages</text>
-          <text x="34" y="228" class="t-body">for every service</text>
-
-          <rect x="224" y="152" width="192" height="124" rx="16" class="node" stroke="#bde0fe" />
-          <text x="242" y="180" class="t-cute" fill="#bde0fe">Pi · back</text>
-          <text x="242" y="206" class="t-body">chat · fediverse</text>
-          <text x="242" y="228" class="t-body">forum · wiki</text>
-          <text x="242" y="250" class="t-body">and their data</text>
-
-          <rect x="432" y="152" width="192" height="124" rx="16" class="node" stroke="#d0b4f5" />
-          <text x="450" y="180" class="t-cute" fill="#d0b4f5">Pi · keys</text>
-          <text x="450" y="206" class="t-body">sign-in for everyone</text>
-          <text x="450" y="228" class="t-body">the database</text>
-          <text x="450" y="250" class="t-body">the private network</text>
-
-          <path d="M112 276 V298 M320 276 V298 M528 276 V298" class="wire" />
-          <rect x="16" y="298" width="608" height="62" rx="16" class="node" stroke="#caffbf" />
-          <text x="34" y="325" class="t-cute" fill="#caffbf">PC with a graphics card</text>
-          <text x="34" y="347" class="t-body">video · games · AI · and it installs everything else</text>
-
-          <path d="M320 360 V384" stroke="#fcf434" stroke-opacity="0.6" stroke-dasharray="4 4" />
-          <g transform="translate(206 392)">
-            <rect x="0" y="4" width="24" height="15" rx="3" stroke="#fcf434" stroke-width="1.6" />
-            <path d="M24 8h6M24 15h6" stroke="#fcf434" stroke-width="1.6" />
-          </g>
-          <text x="246" y="408" class="t-mono t-gold">a KEYS stick for each machine</text>
-          <text x="246" y="428" class="t-mono t-dim">read once, at first start</text>
-        </svg>
+      <div class="controls">
+        <button type="button" class="step" (click)="prev()" aria-label="Previous slide">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        @for (s of slides; track s.id; let i = $index) {
+          <button type="button" class="dot" [class.on]="isCurrent(i)"
+                  [attr.aria-current]="isCurrent(i) ? 'true' : null"
+                  [attr.aria-label]="'Slide ' + (i + 1) + ' of ' + slides.length + ': ' + s.caption"
+                  (click)="go(i)"></button>
+        }
+        <button type="button" class="step" (click)="next()" aria-label="Next slide">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <span class="counter" aria-hidden="true">{{ counter() }}</span>
       </div>
-      <figcaption>Redrawn from the cluster diagram in <a routerLink="/architecture/cluster-architecture">Architecture</a>.</figcaption>
+      <figcaption aria-live="polite">{{ current().caption }}</figcaption>
     </figure>
 
-    <figure class="win login">
-      <div class="win-bar" aria-hidden="true">
-        <span class="win-title">{{ login.file }}</span>
-        <span class="win-btns"><i></i><i></i><i></i></span>
-      </div>
-      <div class="shot">
-        <img [src]="login.src" [alt]="login.alt" width="880" height="591" loading="lazy" />
-      </div>
-      <figcaption>{{ login.caption }}</figcaption>
+    <figure class="phone">
+      <span class="phone-frame">
+        <img src="assets/img/captures/login-phone.jpg" width="260" height="562" loading="lazy"
+             alt="The sign-in page on a phone, captured from a running mesh" />
+      </span>
+      <figcaption>
+        Not a mockup. The sign-in page as a phone sees it, live from a running mesh.
+      </figcaption>
     </figure>
   </div>
-
-  <ul class="gallery">
-    @for (c of gallery; track c.id) {
-      <li>
-        <figure class="win">
-          <div class="win-bar" aria-hidden="true">
-            <span class="win-title">{{ c.file }}</span>
-            <span class="win-btns"><i></i><i></i><i></i></span>
-          </div>
-          <div class="shot">
-            <img [src]="c.src" [alt]="c.alt" loading="lazy" />
-          </div>
-          <figcaption>{{ c.caption }}</figcaption>
-        </figure>
-      </li>
-    }
-  </ul>
 </section>

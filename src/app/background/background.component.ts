@@ -60,7 +60,7 @@ export class BackgroundComponent implements AfterViewInit, OnDestroy {
 
   readonly paused = signal(readPaused());
 
-  private readonly effect: BackgroundEffectId = 'net';
+  private readonly effect: BackgroundEffectId = 'fog';
 
   ngAfterViewInit(): void {
     if (!this.paused()) void this.start();
@@ -107,15 +107,13 @@ export class BackgroundComponent implements AfterViewInit, OnDestroy {
         gyroControls: false,
         minHeight: 200,
         minWidth: 200,
-        // The operator's own site uses this net: thin lavender lines between
-        // drifting points. Transparent, so the wash's glows show through.
-        color: 0xd0b4f5,
-        backgroundColor: 0x0d0a14,
-        backgroundAlpha: 0,
-        points: 9,
-        maxDistance: 22,
-        spacing: 18,
-        showDots: false,
+        highlightColor: 0x7c4dff,
+        midtoneColor: 0x3a2a6b,
+        lowlightColor: 0x12121e,
+        baseColor: 0x0a0a0a,
+        blurFactor: 0.62,
+        speed: 0.8,
+        zoom: 0.9,
       });
     } catch {
       this.instance = null;

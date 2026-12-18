@@ -10,19 +10,18 @@
 // so a tab reads as a page of its own rather than a wall of boxes.
 .section-page {
   box-sizing: border-box;
-  max-width: 62rem;
+  max-width: 50rem;
   margin: 1.5rem auto 0;
-  margin-inline: max(clamp(0.75rem, 2vw, 1.5rem), calc((100% - 62rem) / 2));
+  margin-inline: max(clamp(0.75rem, 2vw, 1.5rem), calc((100% - 50rem) / 2));
   padding: clamp(1rem, 3vw, 2.25rem);
-  background: var(--hug-glass);
-  border: 1px solid var(--hug-glass-edge);
-  border-radius: 1.1rem;
-  box-shadow: inset 0 1px 0 var(--hug-glass-hi), 5px 5px 0 rgba(156, 89, 209, 0.35), 0 18px 50px rgba(8, 4, 20, 0.55);
-  border-top: 3px solid #9c59d1;
+  background: rgba(t.$black, 0.72);
+  border: 1px solid var(--hug-border);
+  border-radius: t.$radius-page;
 }
 
 @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
   .section-page {
+    background: rgba(t.$black, 0.6);
     backdrop-filter: blur(10px) saturate(120%);
     -webkit-backdrop-filter: blur(10px) saturate(120%);
   }
@@ -31,7 +30,7 @@
 // The reader asked for more contrast or less motion: no moving gradient behind text.
 @media (prefers-contrast: more), (prefers-reduced-motion: reduce) {
   .section-page {
-    background: #0d0a14;
+    background: rgba(t.$black, 0.95);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }

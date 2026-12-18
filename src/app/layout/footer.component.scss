@@ -5,43 +5,9 @@
   position: relative;
   z-index: t.$z-content;
   margin-top: 3rem;
-  padding: 0 clamp(0.75rem, 2vw, 1.5rem) 1.25rem;
-  background: rgba(23, 16, 42, 0.92);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.stripe-enby {
-  margin: 0 calc(-1 * clamp(0.75rem, 2vw, 1.5rem)) 2rem;
-}
-
-.brand-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.foot-dragon {
-  width: 5.5rem;
-  flex: none;
-}
-
-.badges {
-  max-width: 24rem;
-}
-
-// Each button gets its own little colourway, like a real 88x31 would.
-.b-mit    { background: #1a1a1a; color: #fcf434; b { background: #fcf434; color: #1a1a1a; } }
-.b-self   { background: #9c59d1; color: #fff; b { background: #4a2380; } }
-.b-gentoo { background: #54487a; color: #fff; b { background: #dddaec; color: #2c2450; } }
-.b-fedi   { background: #ffc8dd; color: #3a1028; b { background: #a03566; color: #fff; } }
-.b-matrix { background: #000; color: #fff; b { color: #7bf1a8; } }
-.b-trans  { background: linear-gradient(#5bcefa 0 20%, #f5a9b8 20% 40%, #fff 40% 60%, #f5a9b8 60% 80%, #5bcefa 80%); color: #222; span { font-size: 14px; text-shadow: 0 0 2px #fff, 0 0 2px #fff; } }
-.b-paws   { background: #fff1c9; color: #4a2380; span { font-size: 12px; } }
-.b-any    { background: #c0c0c0; color: #000; span { font-size: 11px; } }
-
-.badge88 span:only-child {
-  width: 100%;
+  padding: 2rem clamp(0.75rem, 2vw, 1.5rem) 1.25rem;
+  background: rgba(t.$black, 0.82);
+  border-top: 1px solid var(--hug-border);
 }
 
 .inner {
@@ -53,12 +19,9 @@
 }
 
 .wordmark {
-  margin: 0 0 0.3rem;
-  color: t.$enby-yellow;
-  font-family: t.$font-cute;
-  font-size: 2rem;
-  line-height: 1;
-  text-shadow: 0 0 4px rgba(252, 244, 52, 0.6), 0 0 16px rgba(252, 244, 52, 0.3);
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 
 .brand-col .field-help {
@@ -67,10 +30,11 @@
 
 .col-title {
   margin: 0 0 0.5rem;
-  color: t.$pastel-lavender;
-  font-family: t.$font-pixel;
-  font-size: 1.2rem;
-  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hug-text-muted);
 }
 
 .col ul {
@@ -100,16 +64,8 @@
   margin: 2rem auto 0;
   padding-top: 1rem;
   border-top: 1px solid var(--hug-border);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
   color: var(--hug-text-muted);
   font-size: 0.8125rem;
-
-  .heart {
-    color: #ff9ec4;
-  }
 }
 
 @media (max-width: t.$bp-md) {

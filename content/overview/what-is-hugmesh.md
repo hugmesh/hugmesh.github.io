@@ -2,119 +2,79 @@
 title: "What HugMesh is"
 section: "overview"
 slug: "what-is-hugmesh"
-summary: "What you get, who it is for, the three ways to run it, and which parts are still being built."
+summary: "What you get, who it is for, the three ways to run it, and what is still experimental."
 ---
 
-HugMesh lets a community run its own online services on computers the community owns.
-You build it, you host it, and you hold the keys. There is no HugMesh account to sign up
-for, and nothing depends on a cloud service run by someone else. If you stopped hearing
-from the HugMesh project tomorrow, your mesh would keep running.
+HugMesh runs a community's online services on hardware that community owns. You build
+it, you host it, and you hold the keys. There is no account with us to lose and no cloud
+service it depends on.
 
-We call one of these setups a **mesh**: a few machines working together to give a group
-of people their own chat, social network, forum, wiki, video and games.
+## What you get
 
-## What your people get
+One mesh gives its members:
 
-```mermaid
-flowchart TB
-  signin["One sign-in"] --> chat["Chat<br/>(Matrix)"]
-  signin --> fedi["Fediverse server<br/>(Akkoma)"]
-  signin --> forum["Forum"]
-  signin --> wiki["Wiki"]
-  signin -. "switch on when you want" .-> video["Video and live streaming"]
-  signin -. "switch on when you want" .-> games["Games"]
-```
-
-- **Chat**, on Matrix. Matrix is an open chat network, so your members can also talk to
-  people on other Matrix servers if you allow it.
-- **A fediverse server.** The fediverse is the network of independent social sites that
-  Mastodon belongs to. Your server runs Akkoma, which speaks the same language as
-  Mastodon, so your members can follow and be followed by people anywhere on it.
-- **A forum** for long, threaded conversations, and **a wiki** that keeps every version
-  of every page.
-- **Video**: live streaming with Owncast, either on camera or as your own animated 2D
-  avatar.
-- **Games**: a browser game portal with multiplayer sessions, plus makers for
-  role-playing games and visual novels.
+- **Chat** on Matrix, which can talk to the wider Matrix network.
+- **A fediverse server** (Akkoma, which speaks the Mastodon API), so members can follow
+  and be followed across the fediverse.
+- **A forum**, **a wiki**, **video** and **live streaming**.
+- **Games**: a browser game portal with multiplayer sessions, plus makers for RPGs and
+  visual novels.
 - **One sign-in for all of it.** A member signs in once and every service knows them.
-  The sign-in service, Casdoor, runs on your own machines.
+  The sign-in service (Casdoor) runs on your own cluster, and the browser never holds a
+  sign-in token, only a session cookie.
 
-Chat, the fediverse server and the forum are switched on from the start. Video and games
-are off until you switch them on. If you leave a service out, nothing else breaks: its
-entry in the menu is simply greyed out.
+Chat, the fediverse server and the forum are on by default. Games, video and live
+streaming are opt-in, and any optional service can be left out without breaking the
+others: its entry in the web interface is greyed out.
 
-Behind the scenes there is an admin console for running the mesh and a moderator console
-for keeping it kind. One mesh can also host several communities, each under its own web
-address with its own members and rules.
+Behind that sits an admin console, a moderator console and per-domain controls, so one
+mesh can serve several communities, each under its own domain.
 
 ## Who it is for
 
-- **Communities that want their conversations on their own machines**, instead of on a
-  platform that can change its rules, sell their data or shut down.
-- **Small groups with a few spare computers.** The usual setup is three Raspberry Pi 5
-  boards and one PC, but a single PC can run everything.
+- **People who want their community's chat, posts and files on their own machines**,
+  instead of on a platform that can change its rules or close.
+- **Small groups with a few spare computers.** The reference setup is three Raspberry Pi
+  5 boards and one x86_64 computer, but a single x86_64 machine can run everything.
 - **Developers** who want a self-hosted platform they can extend. Each service is its
-  own project, with its own build and its own releases.
+  own repository with its own build and release.
 
 ## Three ways to run it
 
-```mermaid
-flowchart LR
-  start(["Where are you starting?"]) --> look["I just want to look"]
-  start --> build["I want my own mesh"]
-  start --> join["Someone I know runs one"]
-  look --> one["Run everything on one computer<br/>in Docker. Nothing to flash."]
-  build --> studio["Build images with the Studio<br/>and set up your machines."]
-  join --> client["Join it from your laptop,<br/>desktop or phone."]
-```
-
-1. **Try it on one computer.** Every service runs in Docker on one x86_64 PC. You do not
-   build any images or write any cards. Follow
-   [Run the whole stack on one computer](/tutorials/local-docker-stack).
-2. **Build a mesh on your own machines.** The Studio, a desktop app, builds a ready-made
-   operating system image for each machine. When a machine first starts, it reads its
-   settings and keys from its own USB stick and joins the others by itself. Follow
+1. **Try it on one computer.** The whole stack runs in Docker on one x86_64 machine.
+   Nothing to flash. See [Run the whole stack on one computer](/tutorials/local-docker-stack).
+2. **Build a mesh on your own hardware.** The Studio, a desktop app, builds a hardened
+   Gentoo image for each node. Each node then reads its keys and settings from a USB
+   stick at first boot, and joins the cluster if the stick tells it to. See
    [Your first mesh, step by step](/tutorials/start-here).
-3. **Join a mesh someone else runs.** Laptops, desktops and Docker computers join as
-   clients, and phones are set up with device management. See
+3. **Join a mesh someone else runs.** Laptops, desktops and Docker hosts join as
+   clients, and phones are enrolled with MDM. See
    [Devices and images](/devices).
 
-[Download the Studio](/downloads) to start.
+[Download the Studio](/downloads) for Windows or Linux to start.
 
-## What it is made of
+## Built from open parts
 
-Everything in HugMesh is open source and runs on your own machines:
+Everything is open source and self-hosted: Gentoo Linux on the nodes, Kubernetes for the
+cluster, headscale (a self-hosted Tailscale control server) for the private network,
+Vault for secrets, Casdoor for sign-in, and Spring and Angular for the services. SSH is
+key-only by default, and every image is built without secrets; they arrive on the KEYS
+stick at first boot. [How it works](/overview/how-it-works) walks through the pieces in
+order.
 
-| Part | What it does |
-|---|---|
-| Gentoo Linux | The operating system on each machine, built for its job and locked down. |
-| Kubernetes | Makes the machines work as one cluster and keeps the services running. |
-| headscale | Runs the private, encrypted network between your machines. |
-| Vault | Keeps passwords and keys safe inside the cluster. |
-| Casdoor | The sign-in service, one account for everything. |
-| Spring and Angular | What the services and their web pages are written with. |
+## What is still experimental
 
-Logging in to a machine over SSH needs a key, not a password, and no image ever contains
-a secret: secrets arrive on the KEYS stick at first start.
-[How it works](/overview/how-it-works) follows a mesh through every stage, with a picture
-for each.
+Some of HugMesh is not finished, and the pages say so:
 
-## What is still being built
-
-HugMesh works today, and some of it is not finished. Where something is unfinished, the
-page about it says so:
-
-- **Boards other than the Raspberry Pi 5.** Images for NVIDIA Jetson and the Orange Pi
-  boards build, but nobody has started one on real hardware yet. See
-  [Devices and images](/devices).
-- **Publishing to a cloud provider.** Sending an image to AWS, Azure or OpenShift has not
-  yet been tried end to end with a real account. See
+- **Other boards.** NVIDIA Jetson and the Orange Pi boards are experimental ports that
+  have not been validated on real hardware. See [Devices and images](/devices).
+- **Cloud deploy.** Publishing an image to AWS, Azure or OpenShift has not yet run end
+  to end against a real provider. See
   [Deploy an image to a cloud provider](/operations/cloud-deploy).
-- **Different services for different communities.** The Studio records which services
-  each community wants, but the cluster does not yet act on a different choice per
-  community. See [Choose which services run](/operations/optional-services).
-- **The Meshtastic dashboard** for low-power radio devices is built, but the page frame
-  does not load it yet. See [Meshtastic device dashboard](/reference/user-mesh-ui).
+- **Per-domain service choices.** The Studio records which services each domain wants,
+  but the cluster does not yet enforce a different choice per domain. See
+  [Choose which services run](/operations/optional-services).
+- **The Meshtastic dashboard** is built, but the host shell does not load it yet. See
+  [Meshtastic device dashboard](/reference/user-mesh-ui).
 
-HugMesh is MIT licensed, which means you may use, copy, change and share it freely. The
-source is at [github.com/hugmesh](https://github.com/hugmesh).
+HugMesh is MIT licensed. The source is at [github.com/hugmesh](https://github.com/hugmesh).

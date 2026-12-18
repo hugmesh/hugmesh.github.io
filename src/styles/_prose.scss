@@ -282,23 +282,9 @@
   color: var(--hug-text-muted);
 
   &[data-processed] {
-    padding: 1.25rem 1rem;
-    background: rgba(13, 10, 20, 0.55);
-    border-color: rgba(208, 180, 245, 0.35);
-    border-radius: 0.9rem;
+    padding: 1rem;
     text-align: center;
-    // The labels must be set exactly as mermaid measured them: its font, its
-    // size, normal wrapping. The <pre>'s monospace and pre-wrapping widened
-    // every label past its box.
     font-family: t.$font-sans;
-    font-size: 15px;
-    line-height: 1.5;
-    white-space: normal;
-
-    svg {
-      max-width: 100%;
-      height: auto;
-    }
   }
 }
 
