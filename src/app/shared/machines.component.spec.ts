@@ -19,7 +19,7 @@ describe('MachinesComponent', () => {
   const all = (sel: string) => Array.from(fixture.nativeElement.querySelectorAll(sel)) as HTMLElement[];
 
   it('draws the hardware diagram as text, with a title and a description', () => {
-    const svg = el('.diagram svg');
+    const svg = el('.diagram .win-body > svg');
     expect(svg).toBeTruthy();
     expect(svg.getAttribute('role')).toBe('img');
     expect(el('#topo-title').textContent).toContain('four-machine mesh');

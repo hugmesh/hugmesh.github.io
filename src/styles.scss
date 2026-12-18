@@ -624,3 +624,115 @@ img {
     border-color: #fff;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Diagram export bar and legend (shared/diagram-tools.ts). Global: the bar is
+// added to markdown diagrams (innerHTML) and to components alike.
+// ---------------------------------------------------------------------------
+.dg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid rgba(208, 180, 245, 0.22);
+  background: rgba(33, 26, 56, 0.92);
+}
+
+.dg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid rgba(208, 180, 245, 0.45);
+  border-radius: 999px;
+  background: rgba(23, 18, 42, 0.9);
+  color: #f3eefc;
+  font: 600 0.82rem/1.2 t.$font-sans;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: #fcf434;
+    color: #fcf434;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fcf434;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}
+
+.dg-btn-ico {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.dg-status {
+  font-size: 0.82rem;
+  color: #caffbf;
+}
+
+.dg-legend {
+  // Wraps to the drawing's width instead of widening the sheet to one long row.
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed rgba(208, 180, 245, 0.35);
+  font-family: t.$font-sans;
+  text-align: left;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    font-size: 0.86rem;
+    color: #e8e4f7;
+  }
+}
+
+.dg-legend-title {
+  margin: 0 0 0.35rem;
+  font: 700 0.78rem/1 t.$font-sans;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d0b4f5;
+}
+
+.dg-swatch {
+  display: inline-flex;
+  justify-content: center;
+  width: 2.2rem;
+  flex: none;
+  color: #fcf434;
+
+  .dg-ico,
+  .dg-shape {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .dg-line {
+    width: 2.1rem;
+    height: 0.7rem;
+    color: #d0b4f5;
+  }
+}

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
+import { buildExportBar } from './diagram-tools';
 import { RouterLink } from '@angular/router';
 
 /** A real screenshot of the real software, never a mockup. */
@@ -30,6 +31,15 @@ export interface Capture {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MachinesComponent {
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => {
+      const figure = host.querySelector<HTMLElement>('figure.diagram');
+      if (!figure || figure.querySelector('.dg-bar')) return;
+      figure.querySelector('.win-bar')?.after(buildExportBar(figure, 'What a mesh runs on'));
+    });
+  }
+
   readonly login: Capture = {
     id: 'login',
     file: 'sign-in.png',
