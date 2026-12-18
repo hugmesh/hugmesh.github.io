@@ -1,5 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
-import { buildExportBar } from './diagram-tools';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from './icon.component';
 import { IconName } from './icons';
@@ -106,15 +105,4 @@ export interface Diagram {
 })
 export class DiagramComponent {
   readonly diagram = input.required<Diagram>();
-
-  constructor() {
-    // The copy / save / open bar (diagram-tools.ts) under the title bar. Added
-    // once drawn; the export leaves the bar itself out of the picture.
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    afterNextRender(() => {
-      const figure = host.querySelector<HTMLElement>('figure.dgm');
-      if (!figure || figure.querySelector('.dg-bar')) return;
-      figure.querySelector('.win-bar')?.after(buildExportBar(figure, this.diagram().title));
-    });
-  }
 }

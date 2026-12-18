@@ -22,12 +22,7 @@ export function loadMermaid(): Promise<Mermaid> {
       // 'dark' every value below was silently ignored and the boxes were grey.
       theme: 'base',
       fontFamily: 'Manrope, Arial, Helvetica, sans-serif',
-      // useMaxWidth false: a diagram keeps its natural size and its box scrolls
-      // sideways. Squeezed to the column width, a wide one had unreadable text.
-      flowchart: { curve: 'basis', padding: 14, nodeSpacing: 36, rankSpacing: 46, useMaxWidth: false },
-      // Narrower actor boxes and gaps than mermaid's 150/50 defaults, so a
-      // four-part conversation fits the text column; long messages wrap.
-      sequence: { useMaxWidth: false, width: 116, actorMargin: 28, boxMargin: 8, messageMargin: 30, wrap: true },
+      flowchart: { curve: 'basis', padding: 14, nodeSpacing: 36, rankSpacing: 46 },
       themeVariables: {
         darkMode: true,
         // The site palette: flag purple boxes, gold edges, lavender lines.

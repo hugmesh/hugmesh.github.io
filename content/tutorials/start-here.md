@@ -13,15 +13,15 @@ You do not have to do it all at once. Here is the whole path, and how long each 
 usually takes:
 
 ```mermaid
-flowchart TB
-  s1["🧰 1. Install<br/>the Studio"] --> s2["🐳 2. Try it on<br/>one computer"]
-  s2 --> s3["📦 3. Build<br/>your images"]
-  s3 --> s4["🔌 4. Write the<br/>KEYS sticks"]
-  s4 --> s5["⚡ 5. Start the<br/>first machine"]
-  s5 --> s6["☸️ 6. The cluster<br/>comes up"]
-  s6 --> s7["🖥️ 7. Add the<br/>other machines"]
-  s7 --> s8["🌐 8. Brand it<br/>and go live"]
-  s8 --> s9["🧩 9. Add more<br/>services"]
+flowchart LR
+  s1["1. Install<br/>the Studio"] --> s2["2. Try it on<br/>one computer"]
+  s2 --> s3["3. Build<br/>your images"]
+  s3 --> s4["4. Write the<br/>KEYS sticks"]
+  s4 --> s5["5. Start the<br/>first machine"]
+  s5 --> s6["6. The cluster<br/>comes up"]
+  s6 --> s7["7. Add the<br/>other machines"]
+  s7 --> s8["8. Brand it<br/>and go live"]
+  s8 --> s9["9. Add more<br/>services"]
   style s2 stroke-dasharray: 5 5
 ```
 
@@ -48,10 +48,10 @@ whether the scripts come inside it:
 
 ```mermaid
 flowchart TB
-  dl["📦 Your download"] --> q{"❓ Does the Downloads page say<br/>'Nothing to clone'?"}
-  q -- yes --> bundled["✅ The scripts are inside.<br/>The Studio sets them up<br/>on its first start."]
-  q -- no --> clone["⌨️ Copy the scripts once with git clone<br/>(the page gives you the line).<br/>The Studio asks where you put them."]
-  bundled --> ready["📦 Ready to build"]
+  dl["Your download"] --> q{"Does the Downloads page say<br/>'Nothing to clone'?"}
+  q -- yes --> bundled["The scripts are inside.<br/>The Studio sets them up<br/>on its first start."]
+  q -- no --> clone["Copy the scripts once with git clone<br/>(the page gives you the line).<br/>The Studio asks where you put them."]
+  bundled --> ready["Ready to build"]
   clone --> ready
 ```
 
@@ -83,12 +83,12 @@ in front of you. This uses Docker, a tool that runs each service in its own seal
 called a **container**. Nothing is flashed and nothing is installed system-wide.
 
 ```mermaid
-flowchart TB
-  you["👤 You"] -->|"Local Docker mesh card"| studio["🧰 The Studio"]
-  studio --> boot["🐳 Prepare<br/>(first time only)"]
-  boot --> up["🐳 Start every service"]
-  up --> seed["👤 Create the sign-in setup<br/>and test accounts"]
-  seed --> open["💻 Open localhost:8088<br/>and sign in"]
+flowchart LR
+  you["You"] -->|"Local Docker mesh card"| studio["The Studio"]
+  studio --> boot["Prepare<br/>(first time only)"]
+  boot --> up["Start every service"]
+  up --> seed["Create the sign-in setup<br/>and test accounts"]
+  seed --> open["Open localhost:8088<br/>and sign in"]
 ```
 
 In the Studio, choose the **Local Docker mesh** card; it does all of this for you. If you
@@ -138,10 +138,10 @@ your communities will use), your users, and which images to build. Its last page
 A small mesh has three machines, each with a job, called its **role**:
 
 ```mermaid
-flowchart TB
-  pki["🖥️ pki<br/>runs the cluster's control centre,<br/>sign-in and the private network"]
-  backend["🖥️ backend<br/>runs the services<br/>and their data"]
-  frontend["🖥️ frontend<br/>serves the web pages"]
+flowchart LR
+  pki["pki<br/>runs the cluster's control centre,<br/>sign-in and the private network"]
+  backend["backend<br/>runs the services<br/>and their data"]
+  frontend["frontend<br/>serves the web pages"]
   pki --- backend
   pki --- frontend
   backend --- frontend
@@ -181,11 +181,11 @@ its own USB stick, called a **KEYS stick**: formatted as FAT32 and labelled `KEY
 is what makes it safe to build one image and use it on several machines.
 
 ```mermaid
-flowchart TB
-  gen["🔑 Generate the keys<br/>(one folder per machine)"] --> edit["⚙️ Check each machine's<br/>provision.json"]
-  edit --> write["🔌 Write each folder<br/>to its own stick"]
-  write --> pkiStick["🔌 pki stick: ready now"]
-  write --> workers["🔌 backend and frontend sticks:<br/>finished in step 7"]
+flowchart LR
+  gen["Generate the keys<br/>(one folder per machine)"] --> edit["Check each machine's<br/>provision.json"]
+  edit --> write["Write each folder<br/>to its own stick"]
+  write --> pkiStick["pki stick: ready now"]
+  write --> workers["backend and frontend sticks:<br/>finished in step 7"]
 ```
 
 A mesh build in the Studio can generate each machine's keys folder for you. Writing the
@@ -241,8 +241,8 @@ and sets itself up:
 
 ```mermaid
 sequenceDiagram
-  participant M as 🖥️ pki machine
-  participant K as 🔌 Its KEYS stick
+  participant M as pki machine
+  participant K as Its KEYS stick
   M->>K: Read users and SSH keys
   M->>K: Read its hostname and certificates
   M->>K: Read the private network key
@@ -267,11 +267,11 @@ does so by itself on its first start if two settings in its `provision.json` are
 
 ```mermaid
 flowchart TB
-  q{"❓ Is kubernetes.bootstrap<br/>true on the pki stick?"}
-  q -- yes --> auto["🤖 The machine runs kubeadm init<br/>and installs ArgoCD by itself"]
-  q -- no --> manual["⚙️ Turn it on: set it to true, add an empty<br/>.provision-force file, restart with the stick in"]
+  q{"Is kubernetes.bootstrap<br/>true on the pki stick?"}
+  q -- yes --> auto["The machine runs kubeadm init<br/>and installs ArgoCD by itself"]
+  q -- no --> manual["Turn it on: set it to true, add an empty<br/>.provision-force file, restart with the stick in"]
   manual --> auto
-  auto --> argo["🤖 ArgoCD installs every service<br/>from the list inside the image"]
+  auto --> argo["ArgoCD installs every service<br/>from the list inside the image"]
 ```
 
 `kubeadm init` is the Kubernetes command that creates a cluster. **ArgoCD** is the
@@ -308,13 +308,13 @@ It prints the cluster's address, a token and a `sha256:` hash. Together they are
 join code. Here is where each piece goes:
 
 ```mermaid
-flowchart TB
-  pki["🖥️ pki machine<br/>prints the join command"] --> token["🔑 token"]
-  pki --> hash["🔑 sha256: hash"]
-  token --> json["⚙️ each worker's provision.json<br/>(kubernetes.join)"]
+flowchart LR
+  pki["pki machine<br/>prints the join command"] --> token["token"]
+  pki --> hash["sha256: hash"]
+  token --> json["each worker's provision.json<br/>(kubernetes.join)"]
   hash --> json
-  json --> stick["🔌 write the worker's stick"]
-  stick --> boot["☸️ start the worker:<br/>it joins the cluster"]
+  json --> stick["write the worker's stick"]
+  stick --> boot["start the worker:<br/>it joins the cluster"]
 ```
 
 Put the token and the hash into `kubernetes.join` in each worker's `provision.json`, set
@@ -350,10 +350,10 @@ open it up in one or more of these ways:
 
 ```mermaid
 flowchart LR
-  mesh["🖥️ Your mesh"] --> home["🔒 Home network only<br/>(the default)"]
-  mesh --> tor["🧅 Tor onion address"]
-  mesh --> dns["📡 A web address<br/>(dynamic DNS)"]
-  mesh --> tunnel["🔗 A tunnel<br/>(no router ports opened)"]
+  mesh["Your mesh"] --> home["Home network only<br/>(the default)"]
+  mesh --> tor["Tor onion address"]
+  mesh --> dns["A web address<br/>(dynamic DNS)"]
+  mesh --> tunnel["A tunnel<br/>(no router ports opened)"]
 ```
 
 Each one is a choice you make on purpose. [Go live with the wizard](/operations/go-live-wizard)

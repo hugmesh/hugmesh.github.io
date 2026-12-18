@@ -16,13 +16,13 @@ of people their own chat, social network, forum, wiki, video and games.
 ## What your people get
 
 ```mermaid
-flowchart LR
-  signin["👤 One sign-in"] --> chat["💬 Chat<br/>(Matrix)"]
-  signin --> fedi["💬 Fediverse server<br/>(Akkoma)"]
-  signin --> forum["💬 Forum"]
-  signin --> wiki["📜 Wiki"]
-  signin -. optional .-> video["🧩 Video and live streaming"]
-  signin -. optional .-> games["🧩 Games"]
+flowchart TB
+  signin["One sign-in"] --> chat["Chat<br/>(Matrix)"]
+  signin --> fedi["Fediverse server<br/>(Akkoma)"]
+  signin --> forum["Forum"]
+  signin --> wiki["Wiki"]
+  signin -. "switch on when you want" .-> video["Video and live streaming"]
+  signin -. "switch on when you want" .-> games["Games"]
 ```
 
 - **Chat**, on Matrix. Matrix is an open chat network, so your members can also talk to
@@ -60,12 +60,12 @@ address with its own members and rules.
 
 ```mermaid
 flowchart LR
-  start(["❓ Where are<br/>you starting?"]) --> look["👀 I just want<br/>to look"]
-  start --> build["🖥️ I want my<br/>own mesh"]
-  start --> join["👥 Someone I know<br/>runs one"]
-  look --> one["🐳 Run it all on one<br/>computer, in Docker"]
-  build --> studio["📦 Build images,<br/>set up machines"]
-  join --> client["💻 Join from a laptop,<br/>desktop or phone"]
+  start(["Where are you starting?"]) --> look["I just want to look"]
+  start --> build["I want my own mesh"]
+  start --> join["Someone I know runs one"]
+  look --> one["Run everything on one computer<br/>in Docker. Nothing to flash."]
+  build --> studio["Build images with the Studio<br/>and set up your machines."]
+  join --> client["Join it from your laptop,<br/>desktop or phone."]
 ```
 
 1. **Try it on one computer.** Every service runs in Docker on one x86_64 PC. You do not

@@ -16,17 +16,17 @@ a time.
 ```mermaid
 flowchart TB
   subgraph you["1 · On your computer"]
-    direction TB
-    studio["🧰 The Studio"] --> images["📦 An image<br/>for each machine"]
-    studio --> keys["🔌 A KEYS stick<br/>for each machine"]
+    direction LR
+    studio["The Studio"] --> images["An image<br/>for each machine"]
+    studio --> keys["A KEYS stick<br/>for each machine"]
   end
   subgraph machines["2 · On your machines, by themselves"]
-    direction TB
-    boot["⚡ First start"] --> net["🔒 Private network"] --> cluster["☸️ Cluster"] --> services["🧩 Services<br/>installed"]
+    direction LR
+    boot["First start"] --> net["Private network"] --> cluster["Cluster"] --> services["Services<br/>installed"]
   end
   subgraph people["3 · For your people"]
-    direction TB
-    gate["🚪 Gateway"] --> apps["💬 Chat · fediverse · forum<br/>wiki · video · games"]
+    direction LR
+    gate["Gateway"] --> apps["Chat · fediverse · forum<br/>wiki · video · games"]
   end
   you --> machines --> people
 ```
@@ -43,12 +43,12 @@ needs. A small mesh uses three roles:
 
 ```mermaid
 flowchart LR
-  studio["🧰 The Studio builds<br/>one image per role"]
-  studio --> pki["🖥️ pki<br/>sign-in, the database,<br/>the private network"]
-  studio --> backend["🖥️ backend<br/>chat, fediverse, forum,<br/>wiki and their data"]
-  studio --> frontend["🖥️ frontend<br/>the web pages"]
-  studio -. optional .-> gpu["🖥️ GPU node<br/>video, games, AI"]
-  studio -. or instead .-> omnibus["🖥️ omnibus<br/>everything on one PC"]
+  studio["The Studio builds<br/>one image per role"]
+  studio --> pki["pki<br/>sign-in, the database,<br/>the private network"]
+  studio --> backend["backend<br/>chat, fediverse, forum,<br/>wiki and their data"]
+  studio --> frontend["frontend<br/>the web pages"]
+  studio -. optional .-> gpu["GPU node<br/>video, games, AI"]
+  studio -. or instead .-> omnibus["omnibus<br/>everything on one PC"]
 ```
 
 The machines are Raspberry Pi 5 boards or ordinary x86_64 PCs, the kind with an Intel or
@@ -69,16 +69,16 @@ The secrets travel separately, on a **KEYS stick**: a USB stick formatted as FAT
 labelled `KEYS`. Each machine gets its own.
 
 ```mermaid
-flowchart TB
+flowchart LR
   subgraph stick["What is on one KEYS stick"]
-    direction LR
-    users["👤 Who can log in<br/>(user accounts, SSH keys)"]
-    certs["🔑 How it proves who it is<br/>(certificates)"]
-    netkey["🔑 How it joins the private network<br/>(a network key)"]
-    join["🔑 How it joins the cluster<br/>(a join code)"]
-    settings["⚙️ Its name and its role<br/>(provision.json)"]
+    direction TB
+    users["Who can log in<br/>(user accounts, SSH keys)"]
+    certs["How it proves who it is<br/>(certificates)"]
+    netkey["How it joins the private network<br/>(a network key)"]
+    join["How it joins the cluster<br/>(a join code)"]
+    settings["Its name and its role<br/>(provision.json)"]
   end
-  stick --> machine["⚡ One machine, at first start"]
+  stick --> machine["One machine, at first start"]
 ```
 
 [The KEYS stick](/operations/keys-usb) lists everything a stick can hold, and the
@@ -91,16 +91,16 @@ need a keyboard or a screen. On its first start the machine does three things by
 
 ```mermaid
 sequenceDiagram
-  participant M as 🖥️ A machine
-  participant K as 🔌 KEYS stick
-  participant N as 🔒 Private network
-  participant C as ☸️ The cluster
-  M->>K: Read users, keys,<br/>certificates, settings
-  K-->>M: Everything this<br/>machine needs
-  M->>N: Join with<br/>the network key
-  N-->>M: Now it can reach<br/>the other machines
-  M->>C: Create the cluster (first)<br/>or join it (the others)
-  C-->>M: Ready to<br/>run services
+  participant M as A machine
+  participant K as Its KEYS stick
+  participant N as Private network
+  participant C as The cluster
+  M->>K: Read users, keys, certificates and settings
+  K-->>M: Everything this machine needs
+  M->>N: Join, using the network key
+  N-->>M: Now it can reach the other machines
+  M->>C: Create the cluster (first machine) or join it (the others)
+  C-->>M: Ready to run services
 ```
 
 Two new words in that picture:
@@ -125,12 +125,13 @@ list, ArgoCD puts it back. Keeping a system in step with a written-down list lik
 called **GitOps**.
 
 ```mermaid
-flowchart TB
-  list["📦 The service list<br/>(in the image)"] --> argo["🤖 ArgoCD installs<br/>them and keeps<br/>them in step"]
-  argo --> s1["💬 Chat"]
-  argo --> s2["💬 Fediverse"]
-  argo --> s3["💬 Forum and wiki"]
-  argo --> s4["👤 Sign-in"]
+flowchart LR
+  list["The list of services<br/>(inside the image)"] --> argo["ArgoCD"]
+  argo -->|installs| s1["Chat"]
+  argo -->|installs| s2["Fediverse"]
+  argo -->|installs| s3["Forum and wiki"]
+  argo -->|installs| s4["Sign-in"]
+  argo -->|keeps in step| argo
 ```
 
 [What the cluster deploys](/operations/gitops-payload) describes that list, and
@@ -148,15 +149,15 @@ request through.
 
 ```mermaid
 sequenceDiagram
-  participant B as 💻 Your browser
-  participant G as 🚪 Gateway
-  participant S as 👤 Sign-in
-  participant A as 🧩 Chat's server
+  participant B as Your browser
+  participant G as Gateway
+  participant S as Sign-in (Casdoor)
+  participant A as A service's server (BFF)
   B->>G: Open the chat
-  G->>S: Signed in?<br/>What may they do?
-  S-->>G: Yes: a member
-  G->>A: Pass the<br/>request on
-  A-->>B: The chat page,<br/>with their messages
+  G->>S: Is this person signed in? What may they do?
+  S-->>G: Yes. They are a member.
+  G->>A: Pass the request on
+  A-->>B: The chat page, with their messages
 ```
 
 Behind each service's screens sits its own small server, called a **BFF** (short for
@@ -173,13 +174,13 @@ Each of those apps is built and released on its own. If a service is not install
 entry in the menu is simply greyed out.
 
 ```mermaid
-flowchart LR
-  shell["🧩 Host shell<br/>(menu, account, background)"]
-  shell --> chat["💬 Chat screens"]
-  shell --> fedi["💬 Fediverse screens"]
-  shell --> forum["💬 Forum screens"]
-  shell --> wiki["📜 Wiki screens"]
-  shell -.-> video["🧩 Video screens<br/>(greyed out if not installed)"]
+flowchart TB
+  shell["Host shell<br/>(menu, account, background)"]
+  shell --> chat["Chat screens"]
+  shell --> fedi["Fediverse screens"]
+  shell --> forum["Forum screens"]
+  shell --> wiki["Wiki screens"]
+  shell -.-> video["Video screens<br/>(greyed out if not installed)"]
 ```
 
 ## Stage 7: you decide who can reach it
@@ -189,10 +190,10 @@ go-live wizard opens it up in one of three ways. You can pick more than one.
 
 ```mermaid
 flowchart LR
-  mesh["🖥️ Your mesh"] --> local["🔒 Home network only<br/>(the default)"]
-  mesh --> tor["🧅 A Tor onion address<br/>(no open ports, private)"]
-  mesh --> dns["📡 A web address<br/>(dynamic DNS)"]
-  mesh --> tunnel["🔗 A tunnel<br/>(no ports opened on your router)"]
+  mesh["Your mesh"] --> local["Home network only<br/>(the default)"]
+  mesh --> tor["A Tor onion address<br/>(no open ports, private)"]
+  mesh --> dns["A web address<br/>(dynamic DNS)"]
+  mesh --> tunnel["A tunnel<br/>(no ports opened on your router)"]
 ```
 
 [Go live with the wizard](/operations/go-live-wizard) walks through each choice, and

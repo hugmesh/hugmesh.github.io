@@ -21,7 +21,6 @@ import { SidebarComponent } from '../layout/sidebar.component';
 import { sectionMeta } from './sections';
 import { navMap, siblingsOf } from './nav';
 import { loadMermaid } from './mermaid-loader';
-import { enhanceMermaid } from '../shared/diagram-tools';
 import { type AnchorSettle, settleOnAnchor } from './anchor-settle';
 
 /**
@@ -202,7 +201,6 @@ export class DocPageComponent {
       await document.fonts?.ready;
       const mermaid = await loadMermaid();
       await mermaid.run({ nodes: Array.from(nodes) });
-      this.enhanceDiagrams(Array.from(nodes));
     } catch {
       this.mermaidFailed.set(true);
     }
@@ -210,34 +208,4 @@ export class DocPageComponent {
     // heading the page was opened at in view.
     this.settle?.rejump();
   }
-
-  /**
-   * Give each drawn diagram its icons, legend and export bar (diagram-tools.ts).
-   * Its name, for the image caption and file name, is the page title plus the
-   * heading the diagram sits under.
-   */
-  private enhanceDiagrams(nodes: HTMLElement[]): void {
-    const page = this.doc.querySelector('main.doc h1')?.textContent?.trim() ?? 'HugMesh';
-    const headings = Array.from(this.doc.querySelectorAll<HTMLElement>('.prose h2, .prose h3'));
-    const counts = new Map<string, number>();
-    for (const pre of nodes) {
-      if (!pre.querySelector('svg')) continue;
-      let under = '';
-      for (const h of headings) {
-        if (h.compareDocumentPosition(pre) & Node.DOCUMENT_POSITION_FOLLOWING) under = headingText(h);
-        else break;
-      }
-      const base = under ? `${page}: ${under}` : page;
-      const n = (counts.get(base) ?? 0) + 1;
-      counts.set(base, n);
-      enhanceMermaid(pre, n > 1 ? `${base} (${n})` : base);
-    }
-  }
-}
-
-/** A heading's words, without the "#" of its link-to-this-section anchor. */
-function headingText(h: HTMLElement): string {
-  const copy = h.cloneNode(true) as HTMLElement;
-  copy.querySelectorAll('.heading-anchor').forEach((a) => a.remove());
-  return copy.textContent?.trim() ?? '';
 }
