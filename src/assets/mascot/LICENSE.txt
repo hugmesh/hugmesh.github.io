@@ -1,8 +1,7 @@
 Mochi, the HugMesh dragon
 =========================
 
-Files: mochi.svg (the artwork, animated), mochi.png (a still, 512 x 512),
-mochi-touch-180.png and ../favicon.svg (Mochi's face, simplified for small sizes).
+Files: mochi.svg (the artwork, animated) and mochi.png (a still, 512 x 512).
 
 Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/

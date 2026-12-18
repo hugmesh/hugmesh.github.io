@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>HugMesh: Mochi the dragon</title>
-  <!-- Mochi's face, simplified to read at 16 px: Mochi by HugMesh contributors, CC BY 4.0 (assets/mascot/LICENSE.txt). -->
-  <rect width="64" height="64" rx="14" fill="#17122a"/>
-  <path d="M17 22c-3-8-1-14 4-16 0 6 2 10 5 13z" fill="#fcf434" stroke="#b89400" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M47 22c3-8 1-14-4-16 0 6-2 10-5 13z" fill="#fcf434" stroke="#b89400" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M10 34c-6-2-9 1-9 5 4-1 7 1 9 4zM54 34c6-2 9 1 9 5-4-1-7 1-9 4z" fill="#ffc8dd" stroke="#7d48b3" stroke-width="1.6" stroke-linejoin="round"/>
-  <ellipse cx="32" cy="38" rx="23" ry="20" fill="#d0b4f5" stroke="#7d48b3" stroke-width="2.4"/>
-  <g fill="#fffdf2" stroke="#d9c6f5" stroke-width="1.4"><circle cx="26" cy="19" r="5"/><circle cx="32" cy="17" r="5.5"/><circle cx="38" cy="19" r="5"/></g>
-  <ellipse cx="23.5" cy="37" rx="5.5" ry="6.5" fill="#1d1430"/><ellipse cx="40.5" cy="37" rx="5.5" ry="6.5" fill="#1d1430"/>
-  <circle cx="25.5" cy="34.5" r="2.3" fill="#fff"/><circle cx="42.5" cy="34.5" r="2.3" fill="#fff"/>
-  <ellipse cx="16.5" cy="45" rx="4" ry="2.4" fill="#ff9ec4"/><ellipse cx="47.5" cy="45" rx="4" ry="2.4" fill="#ff9ec4"/>
-  <path d="M28 46q2 2.6 4 0q2 2.6 4 0" fill="none" stroke="#1d1430" stroke-width="1.8" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0a0a0a"/><circle cx="10.5" cy="12" r="6" fill="#7c4dff"/><circle cx="21.5" cy="12" r="6" fill="#b388ff"/><circle cx="16" cy="21.5" r="6" fill="#ffd700"/></svg>
