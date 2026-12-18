@@ -5,24 +5,34 @@ slug: "build-failures"
 summary: "Find the error text you see, then the cause and the fix."
 ---
 
-Look up what you **see**, not what you think went wrong. One root cause shows up as three
-different failures, depending on which gate catches it first. So this page is organised by
-symptom.
+This page helps when a build stops, fails or behaves strangely. It is organised by what
+you **see**, not by what went wrong underneath, because one cause can show up as three
+different errors depending on which check catches it first.
 
-Every entry below is a failure this project has seen. The error text is quoted as it
-appears.
+```mermaid
+flowchart LR
+  see["Copy the error text<br/>from the build log"] --> find["Search this page<br/>for a few words of it"]
+  find --> cause["Read the cause"]
+  cause --> fix["Apply the fix"]
+  fix --> check["Run the build again<br/>and check it worked"]
+  find -. "not here?" .-> issue["Open an issue on GitHub<br/>with the log attached"]
+```
 
-> **Before you dig in:** nearly every guard in the build scripts is a tombstone for one of
-> these. If a build stops in the first minute with a clear message, a preflight is doing
-> its job. The fix is usually in the message.
+Every entry below is a failure that has really happened, and the error text is quoted
+exactly as it appears.
+
+> **Before you dig in:** most of the checks in the build scripts exist because one of
+> these failures happened once. If a build stops in its first minute with a clear
+> message, a check caught a problem early, which is what it is for. The fix is usually in
+> the message itself.
 
 ## The build "hung"
 
 ### The desktop froze and the machine rebooted
 
-A dockerized **fleet** build compiled llvm's 32-bit multilib pass at `-j8` inside an
+A **fleet** build (one that builds every image in a row) ran in Docker and compiled llvm's 32-bit libraries at `-j8` inside an
 **unbounded** container. The desktop had 31 GiB of RAM, a browser and an IDE open, and 4
-GiB of swap that was already full. From the operator's chair the desktop simply died.
+GiB of swap that was already full. To the person at the computer, the desktop simply froze and died.
 
 **Fix:** cap the builder. Studio → tray → **Resource limits**, or set the variables in the
 environment of the Studio, which builds the `docker run` command:

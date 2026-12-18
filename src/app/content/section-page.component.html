@@ -24,6 +24,10 @@
       <div class="intro prose" [innerHTML]="html" data-testid="section-intro"></div>
     }
 
+    @if (diagram(); as d) {
+      <hug-diagram class="section-diagram" [diagram]="d" data-testid="section-diagram" />
+    }
+
     @if (sec.start; as start) {
       <p class="start">
         <a class="start-link" [routerLink]="start.route" data-testid="section-start">

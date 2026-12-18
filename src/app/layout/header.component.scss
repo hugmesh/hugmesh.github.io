@@ -5,15 +5,27 @@
   top: 0;
   z-index: t.$z-nav;
   display: block;
-  background: rgba(t.$black, 0.86);
-  border-bottom: 1px solid var(--hug-border);
+  background: rgba(23, 16, 42, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 24px rgba(8, 4, 20, 0.45);
+
+  // The flag, as a hairline under the bar. Absolute, so it adds no height: the
+  // header heights in styles.scss are measured and the anchors depend on them.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -3px 0;
+    height: 3px;
+    background: var(--hug-enby);
+    pointer-events: none;
+  }
 }
 
 @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
   :host {
-    background: rgba(t.$black, 0.66);
-    backdrop-filter: blur(12px) saturate(130%);
-    -webkit-backdrop-filter: blur(12px) saturate(130%);
+    background: rgba(23, 16, 42, 0.84);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
 }
 
@@ -49,31 +61,51 @@
   font-size: 1.05rem;
   text-decoration: none;
   white-space: nowrap;
+
+  &:hover .brand-word,
+  &:focus-visible .brand-word {
+    text-shadow: 0 0 6px rgba(252, 244, 52, 0.9), 0 0 22px rgba(252, 244, 52, 0.55);
+  }
+}
+
+// The wordmark, as the platform's own header sets it: More Sugar in neon gold.
+.brand-word {
+  color: t.$enby-yellow;
+  font-family: t.$font-cute;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 4px rgba(252, 244, 52, 0.6), 0 0 16px rgba(252, 244, 52, 0.35);
+  transition: text-shadow t.$transition-base;
 }
 
 .brand-mark {
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 0.4rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px t.$enby-yellow, 0 0 12px rgba(156, 89, 209, 0.6);
   // The three-dot mark from the original static landing page, kept so the docs
   // site and the marketing page share an identity.
   background:
     radial-gradient(circle at 32% 38%, var(--hug-accent) 0 28%, transparent 29%),
     radial-gradient(circle at 68% 38%, var(--hug-accent-soft) 0 28%, transparent 29%),
-    radial-gradient(circle at 50% 68%, #{t.$neon} 0 28%, transparent 29%),
-    #{t.$black};
+    radial-gradient(circle at 50% 68%, #{t.$enby-yellow} 0 28%, transparent 29%),
+    #0d0a14;
 }
 
 .brand-sub {
   margin-inline-start: 0.35rem;
-  padding: 0.1rem 0.35rem;
-  border: 1px solid var(--hug-border);
+  padding: 0 0.4rem;
+  background: rgba(156, 89, 209, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 0.3rem;
-  color: var(--hug-text-muted);
-  font-size: 0.7rem;
+  color: #fff;
+  font-family: t.$font-pixel;
+  font-size: 0.95rem;
   font-weight: 400;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   vertical-align: middle;
 }
 
@@ -133,8 +165,8 @@
 
 .nav-link {
   display: block;
-  padding: 0.4rem 0.5rem;
-  border-radius: t.$radius-sm;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
   color: var(--hug-text-muted);
   font-size: 0.875rem;
   text-decoration: none;
@@ -149,9 +181,10 @@
   // The active section is marked by WEIGHT and an underline as well as colour —
   // colour alone fails WCAG 1.4.1 for anyone who cannot see the accent.
   &.active {
-    color: var(--hug-accent-soft);
+    background: rgba(156, 89, 209, 0.3);
+    color: #fff;
     font-weight: 700;
-    box-shadow: inset 0 -2px 0 0 var(--hug-accent-soft);
+    box-shadow: inset 0 0 0 1px rgba(208, 180, 245, 0.6), inset 0 -2px 0 0 t.$enby-yellow;
   }
 }
 
@@ -213,9 +246,11 @@
   gap: 0.35rem;
   min-height: 2.25rem;
   padding: 0.35rem 0.95rem;
-  background: t.$neon;
+  background: linear-gradient(#fff7a8, t.$enby-yellow 48%, #e9c400 52%, #f7dd2a);
+  border: 1px solid #b89400;
   border-radius: 999px;
-  color: t.$black; // 14.9:1 on the neon — AAA
+  color: #1a0f00; // above 12:1 on every stop of the gel — AAA
+  box-shadow: 0 3px 14px rgba(252, 244, 52, 0.3);
   font-size: 0.9rem;
   font-weight: 800;
   text-decoration: none;
@@ -223,12 +258,13 @@
 
   &:hover,
   &:focus-visible {
-    background: t.$neon-bright;
+    color: #1a0f00;
+    box-shadow: 0 4px 20px rgba(252, 244, 52, 0.5);
   }
 
   // On /downloads itself: still visible, marked by an outline as well as colour.
   &.active {
-    box-shadow: 0 0 0 2px t.$black, 0 0 0 4px t.$neon;
+    box-shadow: 0 0 0 2px #0d0a14, 0 0 0 4px t.$enby-yellow;
   }
 }
 

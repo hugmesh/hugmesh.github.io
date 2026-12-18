@@ -24,9 +24,25 @@ $pastel-mint:     #caffbf;
 $pastel-lemon:    #fdffb6;
 $pastel-peach:    #ffd6a5;
 
+// The nonbinary flag, which happens to be the HugMesh palette already: gold,
+// white, purple, black. The site's chrome is built from these four.
+$enby-yellow: #fcf434;
+$enby-white:  #ffffff;
+$enby-purple: #9c59d1;
+$enby-black:  #2c2c2c;
+
+// The rainbow, for the thin stripes and the sparkles. Never behind text.
+$rainbow: #ff6b8b, #ffb36b, #fcf434, #7bf1a8, #6bc7ff, #b388ff;
+
 $font-sans:  'Manrope', Arial, Helvetica, sans-serif;
 $font-mono:  'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
-$font-fancy: 'Bricolage Grotesque', $font-sans;
+// The brand's display face, the same file hugmesh-host-shell ships for its
+// wordmark (and the face the operator's own site uses). Headings and labels
+// only: it is a Thin cut, too light for running text.
+$font-cute:  'More Sugar', 'Bricolage Grotesque', $font-sans;
+$font-fancy: $font-cute;
+// The 90s: window titles, counters and the little labels.
+$font-pixel: 'VT323', $font-mono;
 
 $radius-sm:   0.5rem;
 $radius-md:   0.75rem;

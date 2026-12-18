@@ -2,44 +2,79 @@
   <!-- ── hero ──────────────────────────────────────────────────────────────
        The first screen answers three questions in order: what is this, does it
        run on my machine, how do I get it. -->
-  <section class="hero">
-    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Self-hosted · MIT licensed</p>
-    <h1>Your own corner of the internet.</h1>
-    <p class="lede">
-      HugMesh builds you a private world: chat, fediverse, wiki, forum, video and
-      games. It runs on your hardware, under your domain, with your own identity
-      provider.
-    </p>
-    <div class="cta-row">
-      <a class="btn btn-primary btn-big" routerLink="/downloads" data-testid="home-download">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path fill="currentColor" d="M5 20h14v-2H5v2Zm7-3 6-6-1.41-1.41L13 13.17V4h-2v9.17L7.41 9.59 6 11l6 6Z" />
-        </svg>
-        Download HugMesh Studio
-      </a>
-      <a class="btn btn-ghost" routerLink="/tutorials">
-        Create your world
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M5 12h13M12 5.5 18.5 12 12 18.5" fill="none" stroke="currentColor"
-                stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </a>
-      <a class="btn btn-ghost" routerLink="/overview/how-it-works">See how it works</a>
+  <section class="hero win" aria-labelledby="hero-title">
+    <div class="win-bar" aria-hidden="true">
+      <span class="win-title">welcome.htm</span>
+      <span class="win-btns"><i></i><i></i><i></i></span>
     </div>
-    @if (studio(); as s) {
-      <p class="hero-note" data-testid="home-download-note">
-        Studio {{ s.version }}@if (s.prerelease) { (beta)} for Windows and Linux, published {{ s.published }}.
-        Free and open source.
-      </p>
-    }
-
-    <hug-platform-rail />
+    <div class="win-body hero-body">
+      <div class="hero-copy">
+        <p class="eyebrow pixel">
+          <span class="sparkle" aria-hidden="true">✦</span>
+          self-hosted · open source · MIT licensed
+          <span class="sparkle" aria-hidden="true">✦</span>
+        </p>
+        <h1 id="hero-title">Your community's own corner of the internet.</h1>
+        <p class="lede">
+          Chat, a fediverse server, a forum, a wiki, video and games, all behind one
+          sign-in. It runs on computers you own, under a name you choose. Nobody can
+          take it away, because there is no account with us to lose.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-big" routerLink="/downloads" data-testid="home-download">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M5 20h14v-2H5v2Zm7-3 6-6-1.41-1.41L13 13.17V4h-2v9.17L7.41 9.59 6 11l6 6Z" />
+            </svg>
+            Download HugMesh Studio
+          </a>
+          <a class="btn btn-purple" routerLink="/tutorials/start-here">
+            Build your mesh
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M5 12h13M12 5.5 18.5 12 12 18.5" fill="none" stroke="currentColor"
+                    stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <a class="btn btn-ghost" routerLink="/overview/how-it-works">How it works</a>
+        </div>
+        @if (studio(); as s) {
+          <p class="hero-note" data-testid="home-download-note">
+            <span class="lcd" aria-hidden="true">STUDIO&nbsp;{{ s.version }}</span>
+            <span>
+              Studio {{ s.version }}@if (s.prerelease) { (beta)}, published {{ s.published }}.
+              Free, for {{ platforms() }}.
+            </span>
+          </p>
+        }
+      </div>
+      <div class="hero-art">
+        <hug-mascot [wave]="true" class="hero-dragon" />
+        <p class="hero-art-note pixel" aria-hidden="true">hi! i'm mochi ♡</p>
+      </div>
+    </div>
+    <div class="rail-wrap">
+      <hug-platform-rail />
+    </div>
   </section>
+
+  <!-- What it is, in one moving line. Pauses under the pointer; still and
+       wrapped under reduced motion. The copy is duplicated for a seamless loop,
+       and the duplicate is hidden from assistive tech. -->
+  <div class="marquee ticker win" aria-label="What a mesh gives you">
+    <div class="marquee-track">
+      @for (copy of [0, 1]; track copy) {
+        <span class="ticker-items" [class.marquee-copy]="copy === 1" [attr.aria-hidden]="copy === 1 ? 'true' : null">
+          @for (t of ticker; track t) {
+            <span class="ticker-item"><span class="star" aria-hidden="true">✦</span> {{ t }}</span>
+          }
+        </span>
+      }
+    </div>
+  </div>
 
   @if (indexFailed()) {
     <p class="notice" role="alert">
-      The documentation index could not be loaded, so the section listings below are
-      empty. The pages themselves are unaffected — the sources live in the
+      The documentation index did not load, so the lists below are empty. Each page
+      still opens on its own. The sources are in the
       <a href="https://github.com/hugmesh" target="_blank" rel="noopener noreferrer"
         >HugMesh repositories</a
       >.
@@ -48,77 +83,123 @@
 
   <!-- ── the services ─────────────────────────────────────────────────────── -->
   <section class="services" aria-labelledby="services-title">
-    <div class="services-head">
-      <h2 id="services-title">Your Services, Your Hardware, Your Cloud, Your people.</h2>
+    <div class="head">
+      <h2 id="services-title" class="pill-title">What your people get</h2>
       <p class="section-lede">
-        The services share one identity. Chat, fediverse and forum are on by default.
-        Video, games and the character tools are opt-in.
+        Everyone signs in once and every service knows them. Chat, the fediverse and
+        the forum are on from the start. Video and games are there when you switch
+        them on.
       </p>
     </div>
     <ul class="service-grid">
       @for (w of services; track w.name) {
-        <li [style.--service-accent]="w.accent">
+        <li class="holo" [style.--service-accent]="w.accent">
           <a [routerLink]="w.route">
             @if (w.shot) {
-              <img class="service-shot" [src]="w.shot" [alt]="w.shotAlt" loading="lazy" />
+              <img class="service-shot" [src]="w.shot" [alt]="w.shotAlt" loading="lazy" width="560" height="350" />
             }
-            <span class="service-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" [attr.stroke]="w.accent"
-                   stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path [attr.d]="w.icon" />
-              </svg>
+            <span class="service-text">
+              <span class="service-icon" [style.color]="w.accent"><hug-icon [name]="w.icon" /></span>
+              <strong>{{ w.name }}</strong>
+              <em>{{ w.blurb }}</em>
             </span>
-            <strong>{{ w.name }}</strong>
-            <em>{{ w.blurb }}</em>
           </a>
         </li>
       }
     </ul>
     <p class="service-note">
-      Every screenshot is real software. Some come from a running mesh, some from the
-      real interface on fixture data.
+      Every picture here is a screenshot of the real software. Some come from a
+      running mesh, some from the real interface filled with sample data.
     </p>
   </section>
 
-  <!-- ── it is yours ────────────────────────────────────────────────────── -->
-  <section class="yours" aria-labelledby="yours-title">
-    <h2 id="yours-title" class="visually-hidden">What you keep</h2>
-    <div class="yours-grid">
-      <article>
-        <span class="kicker">Your metal</span>
-        <p>
-          Three Raspberry Pis and an x86 host. Or one box under a desk. The Studio
-          builds the images, a KEYS stick carries each node's keys, and the cluster
-          brings itself up.
-        </p>
-      </article>
-      <article>
-        <span class="kicker">Your identity</span>
-        <p>
-          One identity provider, and you run it. One session across every service.
-          Sign-in happens on your cluster.
-        </p>
-      </article>
-      <article>
-        <span class="kicker">Your exit</span>
-        <p>
-          MIT licensed. Nothing here is an account someone can lock you out of.
-        </p>
-      </article>
+  <!-- ── how you get there: a diagram ─────────────────────────────────────── -->
+  <section class="journey" aria-labelledby="journey-title">
+    <div class="head">
+      <h2 id="journey-title" class="pill-title">From a download to your own mesh</h2>
+      <p class="section-lede">
+        You do four things. The computers do the rest by themselves the first time
+        they start.
+      </p>
     </div>
+    <ol class="flow">
+      @for (step of journey; track step.title; let i = $index; let last = $last) {
+        <li class="flow-step win" [style.--step-accent]="step.accent">
+          <span class="flow-num pixel" aria-hidden="true">{{ i + 1 }}</span>
+          <span class="flow-icon"><hug-icon [name]="step.icon" /></span>
+          <strong>{{ step.title }}</strong>
+          <span class="flow-text">{{ step.text }}</span>
+          <span class="flow-where">{{ step.where }}</span>
+        </li>
+        @if (!last) {
+          <li class="flow-arrow" aria-hidden="true">
+            <svg viewBox="0 0 40 24"><path d="M2 12h32m-8-8 8 8-8 8" fill="none" stroke="currentColor"
+              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </li>
+        }
+      }
+    </ol>
+    <div class="flow-result win">
+      <div class="win-bar" aria-hidden="true">
+        <span class="win-title">mesh is up ♡</span>
+        <span class="win-btns"><i></i><i></i><i></i></span>
+      </div>
+      <div class="win-body flow-result-body">
+        <p>
+          <strong>Then the mesh sets itself up.</strong> Each computer reads its stick, joins
+          your private network, and the cluster installs every service. When it settles,
+          your sign-in page answers and your people can come in.
+        </p>
+        <a class="btn btn-ghost" routerLink="/overview/how-it-works">See each step in detail</a>
+      </div>
+    </div>
+    <aside class="try-first holo" aria-labelledby="try-title">
+      <hug-mascot class="try-dragon" />
+      <div>
+        <h3 id="try-title">Just want a look first?</h3>
+        <p>
+          Run every service on one computer in Docker. No images to build, nothing to
+          flash. It takes one evening, most of it waiting for the first build.
+        </p>
+        <a routerLink="/tutorials/local-docker-stack">Run the whole stack on one computer →</a>
+      </div>
+    </aside>
   </section>
 
   <hug-machines />
 
+  <!-- ── it is yours ────────────────────────────────────────────────────── -->
+  <section class="yours" aria-labelledby="yours-title">
+    <h2 id="yours-title" class="pill-title">What stays yours</h2>
+    <div class="yours-grid">
+      @for (y of yours; track y.title) {
+        <article class="win">
+          <div class="win-bar" aria-hidden="true">
+            <span class="win-title">{{ y.file }}</span>
+            <span class="win-btns"><i></i><i></i><i></i></span>
+          </div>
+          <div class="win-body">
+            <h3>{{ y.title }}</h3>
+            <ul class="paws">
+              @for (line of y.lines; track line) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
   @if (firstSteps().length) {
     <section class="start" aria-labelledby="start-here">
-      <h2 id="start-here">Start here</h2>
-      <p class="section-lede">Four steps from the download to a mesh you can sign in to.</p>
+      <h2 id="start-here" class="pill-title">Start here</h2>
+      <p class="section-lede">Read these four pages in order and you will have a mesh you can sign in to.</p>
       <ol class="steps">
         @for (doc of firstSteps(); track doc.route; let i = $index) {
           <li>
             <a [routerLink]="doc.route" [attr.data-testid]="'home-step-' + (i + 1)">
-              <span class="step-num" aria-hidden="true">{{ i + 1 }}</span>
+              <span class="step-num pixel" aria-hidden="true">{{ i + 1 }}</span>
               <span class="step-body">
                 <strong>{{ doc.title }}</strong>
                 <em>{{ doc.summary }}</em>
@@ -130,12 +211,31 @@
     </section>
   }
 
+  <section class="wip win" aria-labelledby="wip-title">
+    <div class="win-bar" aria-hidden="true">
+      <span class="win-title">under_construction.gif</span>
+      <span class="win-btns"><i></i><i></i><i></i></span>
+    </div>
+    <div class="win-body">
+      <h2 id="wip-title"><span class="tape"><span>Still being built</span></span></h2>
+      <p class="section-lede">
+        HugMesh works, and some of it is not finished. The pages say so where it matters.
+      </p>
+      <ul class="paws wip-list">
+        <li><strong>Boards other than the Raspberry Pi 5.</strong> Jetson and Orange Pi images build, but nobody has booted them on real hardware yet.</li>
+        <li><strong>Publishing to a cloud provider.</strong> AWS, Azure and OpenShift have not been tried end to end.</li>
+        <li><strong>Different services per community.</strong> The Studio records the choice; the cluster does not enforce it yet.</li>
+      </ul>
+      <a routerLink="/overview/what-is-hugmesh">What works today, and what does not</a>
+    </div>
+  </section>
+
   <section class="sections" aria-labelledby="all-sections">
-    <h2 id="all-sections">Browse the documentation</h2>
+    <h2 id="all-sections" class="pill-title">Browse the documentation</h2>
     <div class="cluster-grid">
       @for (cluster of clusters; track cluster.id) {
         <div class="cluster-col">
-          <h3>{{ cluster.title }}</h3>
+          <h3 class="pixel">{{ cluster.title }}</h3>
           <ul>
             @for (section of cluster.sections; track section.id) {
               <li>
@@ -157,13 +257,13 @@
   </section>
 
   <section class="repos" aria-labelledby="repos-title">
-    <h2 id="repos-title">Everything is source</h2>
+    <h2 id="repos-title" class="pill-title">All of it is open source</h2>
     <p class="section-lede">
-      Every service is a separate repository with its own build and its own release.
-      Start with the generator if you are standing up a cluster; the
-      <a routerLink="/reference">Reference section</a> has a page per service. The
-      <a routerLink="/board" data-testid="home-board">project board</a> lists what is
-      being worked on across them.
+      Each service lives in its own repository and is released on its own. To build a
+      mesh you only need <code>hugmesh-generator</code>; the Studio uses it for you. The
+      <a routerLink="/reference">Reference</a> has a page for each service, and the
+      <a routerLink="/board" data-testid="home-board">project board</a> shows what is
+      being worked on.
     </p>
     <ul class="repo-grid">
       @for (repo of repos; track repo.name) {
@@ -175,90 +275,65 @@
         </li>
       }
     </ul>
-    <p class="field-help">
-      Pages generated from the Markdown inside these repositories link the file they
-      came from. Pages written for the site link the files they were checked against,
-      when they have any.
-    </p>
   </section>
 
   <section class="tiers" aria-labelledby="tiers-title">
-    <h2 id="tiers-title">Free and open, with a managed option</h2>
+    <h2 id="tiers-title" class="pill-title">Free, with help if you want it</h2>
     <p class="section-lede">
-      HugMesh is MIT-licensed and will always have a fully free, self-hosted tier. For
-      teams who want a managed cluster, support SLAs, or custom-domain multi-tenancy at
-      scale, an Enterprise Platform option is available.
+      HugMesh is MIT licensed and the self-hosted version is free for good. For groups
+      who would rather someone else ran it, there is a managed option.
     </p>
     <div class="tier-grid">
-      <article>
-        <h3>Community</h3>
-        <p class="price">Free forever</p>
-        <ul>
-          <li>Full source, MIT licensed</li>
-          <li>Self-hosted on your own hardware</li>
-          <li>Community support via GitHub issues</li>
-          <li>All core services: chat, fediverse, wiki, forum, video, games</li>
-        </ul>
-        <a class="btn btn-ghost" routerLink="/tutorials">Start here</a>
+      <article class="win">
+        <div class="win-bar" aria-hidden="true">
+          <span class="win-title">community.txt</span>
+          <span class="win-btns"><i></i><i></i><i></i></span>
+        </div>
+        <div class="win-body">
+          <h3>Community</h3>
+          <p class="price pixel">free forever</p>
+          <ul class="paws">
+            <li>All the source, MIT licensed</li>
+            <li>Runs on your own hardware</li>
+            <li>Help through GitHub issues</li>
+            <li>Every service: chat, fediverse, forum, wiki, video, games</li>
+          </ul>
+          <a class="btn btn-ghost" routerLink="/tutorials">Get started</a>
+        </div>
       </article>
-      <article class="featured">
-        <p class="badge">Enterprise Platform</p>
-        <h3>Managed &amp; supported</h3>
-        <p class="price">Contact us for pricing</p>
-        <ul>
-          <li>Managed cluster provisioning &amp; upgrades</li>
-          <li>Multi-tenant custom-domain onboarding</li>
-          <li>SLA-backed support &amp; incident response</li>
-          <li>Private roadmap input &amp; priority features</li>
-        </ul>
-        <a class="btn btn-primary" href="mailto:sales@hugmesh.net">Contact sales</a>
+      <article class="win featured">
+        <div class="win-bar" aria-hidden="true">
+          <span class="win-title">managed.txt</span>
+          <span class="win-btns"><i></i><i></i><i></i></span>
+        </div>
+        <div class="win-body">
+          <h3>Managed and supported</h3>
+          <p class="price pixel">ask us for a price</p>
+          <ul class="paws">
+            <li>We set up and upgrade the cluster</li>
+            <li>Several communities, each on its own domain</li>
+            <li>Support with agreed response times</li>
+            <li>A say in what gets built next</li>
+          </ul>
+          <a class="btn btn-primary" href="mailto:sales@hugmesh.net">Write to us</a>
+        </div>
       </article>
     </div>
   </section>
 
   <section class="platform" aria-labelledby="platform-title">
-    <h2 id="platform-title">A generator-first platform, not a SaaS you rent</h2>
+    <h2 id="platform-title" class="pill-title">Under the hood</h2>
     <p class="section-lede">
-      The <code>hugmesh-generator</code> repository builds hardened OS images for every
-      cluster role. Each node provisions itself at first boot from a FAT32
-      <code>KEYS</code> USB partition. Once the cluster is up, you manage it through
-      role-gated UIs and BFF APIs.
+      For the curious and for developers. The <a routerLink="/architecture">Architecture</a>
+      section has the full story.
     </p>
     <div class="arch-grid">
-      <article>
-        <h3>Frontend</h3>
-        <p>
-          Angular micro-frontends loaded at runtime via native federation. Login, user,
-          mod, admin, Matrix, fediverse, forum, wiki, video, games — each its own
-          deployable remote, greyed out automatically when a service is not installed.
-        </p>
-      </article>
-      <article>
-        <h3>Backend</h3>
-        <p>
-          Spring WebFlux BFFs, one per surface, each scoped to what its role needs.
-          Spring Cloud Gateways, one image deployed per role and namespace, validate
-          every request and enforce a data-driven, per-brand route-access policy before
-          anything reaches a service.
-        </p>
-      </article>
-      <article>
-        <h3>Identity &amp; control plane</h3>
-        <p>
-          Casdoor as the OIDC IdP behind a native login flow — the browser never sees a
-          redirect or a raw token, only an opaque session cookie. Cassandra, Vault and a
-          private mesh network round out the control plane.
-        </p>
-      </article>
-      <article>
-        <h3>Multi-tenant by design</h3>
-        <p>
-          One fleet, many brands. Each domain gets its own namespace, mTLS boundary,
-          identity organisation and role hierarchy. A superadmin Service Catalog, reachable
-          only over the private mesh, curates the services. Its build step ships switched
-          off.
-        </p>
-      </article>
+      @for (a of underTheHood; track a.title) {
+        <article class="holo">
+          <h3>{{ a.title }}</h3>
+          <p>{{ a.text }}</p>
+        </article>
+      }
     </div>
   </section>
 </main>

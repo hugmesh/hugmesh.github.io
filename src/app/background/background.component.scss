@@ -30,24 +30,23 @@
 // Tier 1: the CSS wash. Painted immediately, on every machine, and the fallback
 // every failure path in background.component.ts returns to.
 .wash {
-  background: linear-gradient(
-    135deg,
-    t.$black 0%,
-    #12121e 22%,
-    rgba(t.$pastel-lavender, 0.16) 45%,
-    rgba(t.$pastel-sky, 0.12) 62%,
-    #12121e 82%,
-    t.$black 100%
-  );
-  background-size: 300% 300%;
-  animation: bg-shift 42s ease-in-out infinite;
+  // Dark, with a purple heart and four soft glows in the flag's colours and the
+  // shell's pastels. They drift; the line-net (tier 2) floats over them.
+  background:
+    radial-gradient(40vmax 30vmax at 12% 18%, rgba(156, 89, 209, 0.38), transparent 70%),
+    radial-gradient(34vmax 26vmax at 88% 12%, rgba(252, 244, 52, 0.13), transparent 70%),
+    radial-gradient(38vmax 30vmax at 80% 85%, rgba(107, 199, 255, 0.20), transparent 70%),
+    radial-gradient(30vmax 24vmax at 20% 90%, rgba(255, 200, 221, 0.18), transparent 70%),
+    linear-gradient(160deg, #0d0a14 0%, #17102a 45%, #0d0a14 100%);
+  background-size: 160% 160%, 160% 160%, 160% 160%, 160% 160%, 100% 100%;
+  animation: bg-shift 48s ease-in-out infinite;
 }
 
 // Tier 2: the Vanta canvas, when it loads. It stacks OVER the wash and is
 // deliberately translucent, so the wash's colour still shows through and a
 // half-initialised effect never reads as a blank rectangle.
 .effect {
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 // Reduced motion stops the wash too, not just the effect layer (which is never
