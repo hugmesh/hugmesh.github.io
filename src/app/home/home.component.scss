@@ -138,14 +138,15 @@ section {
   z-index: 2;
   display: grid;
   justify-items: center;
-  align-self: center;
+  align-self: start;
   gap: 0.25rem;
-  // Mochi sits in the open space beside the copy, inside the pane
-  margin-inline-end: clamp(0rem, 2vw, 1.5rem);
+  // pulls Mochi up so the head and wings rise out past the pane's top edge
+  margin-top: clamp(-7.5rem, -9vw, -3rem);
   --portal-w: clamp(10rem, 24vw, 16.5rem);
 
   @media (max-width: 48rem) {
     order: -1;
+    margin-top: -3.5rem;
   }
 }
 
@@ -217,16 +218,13 @@ section {
   to { transform: rotate(360deg); }
 }
 
-// The broken glass round the hole: kept close to the rim and fading out, so the
-// cracks never run past the pane.
+// The broken glass round the hole.
 .portal-cracks {
   position: absolute;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
-  overflow: hidden;
-  -webkit-mask: radial-gradient(closest-side, #000 62%, transparent 100%);
-  mask: radial-gradient(closest-side, #000 62%, transparent 100%);
+  inset: -30%;
+  width: 160%;
+  height: 160%;
+  overflow: visible;
 
   path {
     fill: none;
