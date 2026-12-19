@@ -1,8 +1,8 @@
 ---
-title: "Edge-AI — GPU inference node serving a model API to the mesh"
+title: "Run AI models on a GPU node"
 section: "operations"
 slug: "edge-ai-node"
-summary: "Adding a GPU inference node running Ollama and exposing an OpenAI-compatible model API to the whole mesh."
+summary: "Add a GPU node that serves an OpenAI-compatible model API to the whole mesh."
 source_repo: "hugmesh-generator"
 source_path: "docs/EDGE-AI.md"
 source_ref: "hugmesh/hugmesh-generator@HEAD"
@@ -60,7 +60,8 @@ All three front-ends expose the same knobs (**all-menus parity**):
   / edge_ai_model_default` → `to_cli_args()`.
 
 The `edge-ai` role defaults `--gpu-driver nvidia` and turns CUDA on; pass an explicit
-`--gpu-driver` to override (an AMD/Intel ROCm edge node is a future path).
+`--gpu-driver` to override. GPU inference is CUDA only: with any other `--gpu-driver`
+the builder does not turn CUDA on and bakes no GPU inference stack.
 
 **CUDA host compiler = clang, on purpose.** `dev-util/nvidia-cuda-toolkit` caps its host
 compiler below the toolchain the amd64 hardened stage3 seed ships (12.9.2 caps at gcc 14;
@@ -191,6 +192,17 @@ Tenancy: the gateway-validated `X-Tenant-ID`/`X-User-ID` headers stamp every ver
 Config (task→model map, NSFW/abuse thresholds, `moderate-action`) is the
 `edge-ai-analysis` ConfigMap; the stable verdict schema is documented there.
 
+**Image input.** The image endpoints take `image_b64` or `image_url`. The service
+fetches an `image_url` only when every address its host resolves to is globally
+routable. It refuses private, loopback, link-local, reserved, multicast and CGNAT
+(`100.64.0.0/10`) addresses. CGNAT is the mesh's own headscale tailnet, MagicDNS
+`100.100.100.100` included. The fetch connects to the address that was checked, so the
+name is not resolved a second time. It does not follow redirects, ignores proxy
+variables, and reports every failure with the same generic message.
+`tests/scripts/test-edge-ai-analysis-ssrf.sh` pins this behaviour. Where the CNI enforces
+the service's NetworkPolicy, egress is limited to Ollama and DNS, so an `image_url` fetch
+cannot leave the pod at all. Send `image_b64` there.
+
 ```bash
 # add the analysis API onto an edge-AI cluster (needs the edge-ai model server):
 ./build-x86-host-stage4.sh --role edge-ai --with-edge-ai-analysis
@@ -310,7 +322,7 @@ node and could not be exercised in CI. On first GPU-cluster bring-up, verify:
    becomes Ready; `curl http://<svc>:11434/v1/models` lists the preloaded models;
    `curl https://ai.<domain>/v1/chat/completions` (with a mesh token) returns a
    completion.
-5. **Model cache PVC** binds (local-path) so weights survive a pod restart.
+5. **Model cache PVC** binds (StorageClass `hugmesh-local`, the local-path provisioner) so weights survive a pod restart.
 
 ---
 

@@ -1,908 +1,908 @@
 {
   "_comment": "Integrity record for the vendored content/ tree, written by scripts/sync-content.mjs. scripts/check-content-integrity.mjs verifies every file against it WITHOUT network access, which is what makes hand-editing a vendored document a build failure rather than silent drift. Do not edit by hand.",
-  "syncedAt": "2026-10-22T20:15:33.314Z",
+  "syncedAt": "2026-12-19T00:46:45.349Z",
   "docs": [
     {
       "path": "content/architecture/brand-profiles.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "brands/README.md",
-      "sourceRef": "94f21156",
-      "sha256": "e7cf6ee9b68493c8920bda0ee642f780b4e4d7e1924fdc09b250fac13e52f093"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "7b19da9b989f51b2973f4bc104a7f97ffe91070d12d2031a28e33f6d6ff5fbd8"
     },
     {
       "path": "content/architecture/cluster-architecture.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/ARCHITECTURE.md",
-      "sourceRef": "94f21156",
-      "sha256": "ac52a3512c7a3c76a0466a2ecd23a0fc9839f236b7fac1914826b797385c0733"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "0e93e8697313cd43587db99c6cea6de8076995be10ac66f49d4f347265d218de"
     },
     {
       "path": "content/architecture/federation-api.md",
       "sourceRepo": "hugmesh-federation-api",
       "sourcePath": "README.md",
-      "sourceRef": "c41c061",
-      "sha256": "478f6cb4af2bbcf1db7c90a6e3d5edb4ddcaaf2178b5f3a7e8f47a788c7131dd"
+      "sourceRef": "hugmesh/hugmesh-federation-api@HEAD",
+      "sha256": "8993c4aec6f6dadf8dd600364c89767b9e8073568456e7393228112662bc6e90"
     },
     {
       "path": "content/architecture/heavy-tier.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/HEAVY-TIER.md",
-      "sourceRef": "94f21156",
-      "sha256": "b5d5b1df2c8c7445ab94007db585146f9ad915e5599066ad4176b50396f60e5d"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "cbc82ba0562e78cbe117e425e76707ee05d687231ddb7cc9d43896dce0b9323d"
     },
     {
       "path": "content/architecture/host-shell.md",
       "sourceRepo": "hugmesh-host-shell",
       "sourcePath": "README.md",
-      "sourceRef": "7444474",
-      "sha256": "ea2853c9a36b64b9fb6eb63b9aa7050d490d3b8abbb56055d45b5778ddedd79a"
+      "sourceRef": "hugmesh/hugmesh-host-shell@HEAD",
+      "sha256": "e50b171db98ee0eb773d472f5f7357c9a64a6ce69506aa7428f8605131cc9a34"
     },
     {
       "path": "content/architecture/remote-fragment.md",
       "sourceRepo": "hugmesh-remote-fragment",
       "sourcePath": "README.md",
-      "sourceRef": "aacccd9",
-      "sha256": "2e35139b94541e4e8214c7fbfd8bcdcad145521bd58699b99ba6290ade8d267d"
+      "sourceRef": "hugmesh/hugmesh-remote-fragment@HEAD",
+      "sha256": "04ff7e7ed7d62309fbaff867d2787b0b2a211ccd85cc529dd5c0bf10992dfb74"
     },
     {
       "path": "content/architecture/reserved-prefixes.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/RESERVED-PREFIXES.md",
-      "sourceRef": "94f21156",
-      "sha256": "cc284f76632d73279cebc80fb08020242a04a8d9321e545193cd06cafac07df6"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "35de2f244ff3266c0acffe7a45ca32318ef32eacca2f2d4473d62593e29981f3"
     },
     {
       "path": "content/architecture/route-access-control.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/ROUTE-ACCESS.md",
-      "sourceRef": "94f21156",
-      "sha256": "6da43d2f451b74686deec599a1f21d4d70b368646797180723ce8736fce941e8"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "b8cbe7ee6195c9cd58741e018fb31737ee51196147f22d52380d6fca97fff75a"
     },
     {
       "path": "content/architecture/test-architecture.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/TEST-ARCHITECTURE.md",
-      "sourceRef": "94f21156",
-      "sha256": "715cea9fdfcb9214e2dd9271215b301add3bf4f5c4e6f3cb659ec56d13b080da"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "49cc5e67191efe744e98a7d54145d6fa67519d69620a2c936c15a623cc24bdf9"
     },
     {
       "path": "content/developer-guide/in-cluster-image-builder.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs/cluster/manifests/image-builder/README.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "0555fcfbc34e8ed82f7558eaa97d2e598edeab6d53adb831467278514d32ca3a"
     },
     {
       "path": "content/developer-guide/keda-latency-autoscaling.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs/cluster/manifests/autoscaling-latency/README.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "909bb362ba9028f810540603d2514f77e5c2fab01cf59396c38c78a1047eca60"
     },
     {
       "path": "content/developer-guide/maven-parent-pom.md",
       "sourceRepo": "hugmesh-parent",
       "sourcePath": "README.md",
-      "sourceRef": "dd9ff5d",
-      "sha256": "e7f3d910c79e1b98c14a7f530858182a8a72d769a88fb04f0b67d8c1b4908a96"
+      "sourceRef": "hugmesh/hugmesh-parent@HEAD",
+      "sha256": "878cb95cd50408bab4cb8c1ea48370c49b8eeccf36ac844e896760b7e45b5d62"
     },
     {
       "path": "content/developer-guide/media-poisoner-worker.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs/cluster/manifests/media-poisoner/worker/README.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "1cf372626e987479129b6e3d302b027980ad6490f7ab9cd90f91a7d97489f5f6"
     },
     {
       "path": "content/developer-guide/multi-issuer-slice-pattern.md",
       "sourceRepo": "hugmesh-gateway",
       "sourcePath": "docs/testing/MULTI-ISSUER-SLICE.md",
-      "sourceRef": "9e66f4a",
+      "sourceRef": "hugmesh/hugmesh-gateway@HEAD",
       "sha256": "f348cf2bef2071e67334b2a7c13b1ab5ef0a363e4e4145c40655ed151e1819c9"
     },
     {
       "path": "content/developer-guide/qemu-integration-test.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "tests/qemu/README.md",
-      "sourceRef": "94f21156",
-      "sha256": "b9bf25550830de93434fcc096f5d2406e72ee77069438f327a1e1f24734e3e38"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "66dd8e7c34fbb491ecafd307f6d13717e02144ac8f282d9b2c7bba0db69d869c"
     },
     {
       "path": "content/developer-guide/shared-auth-core.md",
       "sourceRepo": "hugmesh-auth-core",
       "sourcePath": "README.md",
-      "sourceRef": "0237a86",
-      "sha256": "c501f7e9aa4fcdda69fb9dee8acfb2cbab81c1a2f8f95124e348bf6cf1dd8537"
+      "sourceRef": "hugmesh/hugmesh-auth-core@HEAD",
+      "sha256": "94b25902ff7932efa889bf86ddd65700ab1d9a627586b3575cbee5c2b8c74209"
     },
     {
       "path": "content/developer-guide/shared-commons.md",
       "sourceRepo": "hugmesh-commons",
       "sourcePath": "README.md",
-      "sourceRef": "126e85b",
-      "sha256": "12d4a905661e292a0cf0e0d15dff631cffe30509d741b601098a715e5f86ef51"
+      "sourceRef": "hugmesh/hugmesh-commons@HEAD",
+      "sha256": "6a72c00c308bc8321158c53944de3d17dc158a426acf0cd34ce9ad6b7cfddd3e"
     },
     {
       "path": "content/developer-guide/translation-catalogs.md",
       "sourceRepo": "hugmesh-login-ui",
       "sourcePath": "src/locale/README.md",
-      "sourceRef": "6f65aaf",
+      "sourceRef": "hugmesh/hugmesh-login-ui@HEAD",
       "sha256": "212f9fce24e5d5a21fa7262ba44248ffcc52372e3765f59eb12a4bd8475eccc7"
     },
     {
       "path": "content/devices/client-images.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/CLIENT-IMAGES.md",
-      "sourceRef": "94f21156",
-      "sha256": "cbade47d32cad5d344678880ba20e307f7bb0ba3431d6817dacbc502f4c55890"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "a571ea36659925d01bf0780439f0584d5e88fcbda9f6ff20458eabcd70d1db27"
     },
     {
       "path": "content/devices/hugmesh-auditor.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "clients/hugmesh-auditor/README.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "e7725d9557178836b44cd7b61b2a3385543da94723ddec806307c5a2f799d50e"
     },
     {
       "path": "content/devices/jetson-orin.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs-jetson/README.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "8187250ca586784272ef63725265f539d561c87285025d39c5ff40d3ef082c39"
     },
     {
       "path": "content/devices/mobile-device-management.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/MDM.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "68612f53f8c442a57a4f850402c4371b0453320cb42508ca42441c27926bb8e0"
     },
     {
       "path": "content/devices/orangepi-3-lts.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs-orangepi3-lts/README.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "cb66c436f6d360cc4bbc292aee7375b72b15bad4e3084da4e1719d12dbc6249d"
     },
     {
       "path": "content/devices/orangepi-4-lts.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs-orangepi4-lts/README.md",
-      "sourceRef": "94f21156",
-      "sha256": "0a98bf051f221b92bda4af0ac6797898932d648e157710c6b8a5b756c4a1a183"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "ad06e8637d7bfe1091b1472952188673f1d67d433841098bd15f700eb6ac4817"
     },
     {
       "path": "content/devices/orangepi-5.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs-orangepi5/README.md",
-      "sourceRef": "94f21156",
-      "sha256": "4c426d066e4e326c784c4c93d4ca989de4d71789a8855ea2bf4e6ba133a50a67"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "0e6e7fd59c2de24e26c55ea044e1910ebd31f84909f786e80cfae843a2cd14b0"
     },
     {
       "path": "content/devices/orangepi-zero2.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs-orangepi-zero2/README.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "5f417bfe2c7a560d01fc37135b6644c4b2231c34e2b91d23ecdbb987d7de2aa0"
     },
     {
       "path": "content/devices/orangepi-zero2w.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs-orangepi-zero2w/README.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "ebbc80a0d38d5c1038fab491742a32ce9e09d6c150f0e172d76f9e28279fb51d"
     },
     {
       "path": "content/devices/orangepi-zero3.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs-orangepi-zero3/README.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "5ab2049bfcda1ff534565b8a81002c1d08dd1c0c7affa9b7a5e2af749e8c2291"
     },
     {
       "path": "content/devices/standalone-desktop.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/STANDALONE-DESKTOP.md",
-      "sourceRef": "94f21156",
-      "sha256": "1e001944569309a1be3515f63344b5a03f2e1370628c56a6674cbdb3448ec85b"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "942e77ebea78a9c97f5fb00af00be60ea1e774beb2a304207616bbd48e18522e"
     },
     {
       "path": "content/games/001-native-federation.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/001-native-federation.md",
-      "sourceRef": "443605d",
-      "sha256": "35356f515c4b10abe0f204e789624f83442d3a499da9d1ab624c6442903c348e"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "d3e5102583a173308c9943c95e7b77b0bfd755acbf1698ac0e099d1c3b24c0d4"
     },
     {
       "path": "content/games/002-r2dbc-jdbc-coexistence.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/002-r2dbc-jdbc-coexistence.md",
-      "sourceRef": "443605d",
-      "sha256": "dc81471c405577a565a108fe1020e6d9a1029cbda706a4a9dd60e75aa3981d46"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "f482952ceb665e0bbe2dffb067765903b64966f994893182406fdacdab97b4aa"
     },
     {
       "path": "content/games/003-autocancel-false.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/003-autocancel-false.md",
-      "sourceRef": "443605d",
-      "sha256": "86de5c9acd9dda7b9dc66d1d031f2e3c6661e83ea5e2b0f2ddfb1a4c28999d9c"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "eb049c6bb74fa6e4cc5dd864150327eb8e3951c4b2606628776b15a1d66ec6c7"
     },
     {
       "path": "content/games/004-graalvm-native.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/004-graalvm-native.md",
-      "sourceRef": "443605d",
-      "sha256": "5d41212ef7eec34b963b2b464dfe0da62a11dc0e9b46be2ca7c254f9b4e58157"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "019eb4c68efc4c2812b049fb3587f8eb99d168c510334dd6c622a59ede081b77"
     },
     {
       "path": "content/games/005-launch-uid-versioning.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/005-launch-uid-versioning.md",
-      "sourceRef": "443605d",
-      "sha256": "1bc2ede7afc63476b737222c7410ccbf73e6c324a984eeb7f4c5e90f958d400f"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "a5d56f421d58001ef3517bad1429c5a05d991743d6a0ed8b858dd8eab98af252"
     },
     {
       "path": "content/games/006-naming-rename.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/006-naming-rename.md",
-      "sourceRef": "443605d",
-      "sha256": "f99c625dcdfba1cfc3c0845cb6fa1fab8c8745ded83a3495f215fdfef657fd01"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "c050916b38901785db14e86f006f47accc0f52fc8df5722af7c3de853398b8db"
     },
     {
       "path": "content/games/007-cassandra-position-cache.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/007-cassandra-position-cache.md",
-      "sourceRef": "443605d",
-      "sha256": "d0ddae4686054ed2c962b332e545d928c9311263770d895fb544c7283a8293da"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "7b7a9c65a99c00188476aa1ec0e122ff33979b81748e188431fdaa46041e3122"
     },
     {
       "path": "content/games/008-casdoor-internal.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/008-casdoor-internal.md",
-      "sourceRef": "443605d",
-      "sha256": "c7cb82394eb736ad39a8b6733a2c15876b60bb458855c5c54361d43f8bf2d372"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "0e31d77f91658d730d346e0a31b4eb937d3dea581f4816c532805c9a94c87e94"
     },
     {
       "path": "content/games/009-game-access-scopes.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/009-game-access-scopes.md",
-      "sourceRef": "443605d",
-      "sha256": "2f48cf61ec64c93f461749f4e3443eb9561f1a2c9687a160f572f7749fdaba3a"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "2cbb90dc32f04b1aa0ae970abff115a7bab36e20c504f7462d2c037130549056"
     },
     {
       "path": "content/games/010-per-session-sse-sinks.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/010-per-session-sse-sinks.md",
-      "sourceRef": "443605d",
-      "sha256": "be530abf2d332167df21125331c8157ae6006ecc748733631aea43a0b1e90a0e"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "4d7fa8a202e52613fff75f0236e012c30e5a2b66cb90b1f1676b22a45f5493dc"
     },
     {
       "path": "content/games/011-mod-publisher-rbac.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/011-mod-publisher-rbac.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "e22674b3599ab18609031814312254124947f46e3de48054877b1e95b57efe85"
     },
     {
       "path": "content/games/012-debug-mode-gate.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/012-debug-mode-gate.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "bf817c1fe661be47dbc0b49e8c2054d4b0e59ad3020c170ec798aa8515f9493e"
     },
     {
       "path": "content/games/013-player-view-channel.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/013-player-view-channel.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "43d4420a7f6058d614f623eb40288edf14ec9e40c3ad9decfb9c153dfe5b42dc"
     },
     {
       "path": "content/games/014-bridge-routed-networking.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/014-bridge-routed-networking.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "8a0d0582176b7d569862bc367e53de9789658c0e41d1f4fab4e498197bcb01d4"
     },
     {
       "path": "content/games/015-friends-blocks-and-session-visibility.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/015-friends-blocks-and-session-visibility.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "6cbb5ef4d75f2da51b5bd58c1fc9580b47248560a06cf271a02afb914d1f0482"
     },
     {
       "path": "content/games/016-rust-extension-and-fragment-relay.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/016-rust-extension-and-fragment-relay.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "4df4e4bfe70d83ad59ebd263bd415c9b292a20cd87284af40bcbe0c2658619db"
     },
     {
       "path": "content/games/017-cross-pod-rate-limit.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/017-cross-pod-rate-limit.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "8269af00204720c3227c89942305beda147bf373ace3bd7dfc3a390fa6dd34e3"
     },
     {
       "path": "content/games/018-rpg-and-vn-makers.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/018-rpg-and-vn-makers.md",
-      "sourceRef": "443605d",
-      "sha256": "e38d57499eae4f7fb14c3586881a476ac0e31c92b61f5d62fd9c4a02f2d4cfbc"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "f2087802e56141f8c49d09e156558b3f25cc6dcfb9cce6a836f3746eabfc7d9d"
     },
     {
       "path": "content/games/019-production-rate-limits.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/019-production-rate-limits.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "3404c1e94dc2a803c7ca3c02e450137d3f3dbde86b88f39c0d530d36d79fac9f"
     },
     {
       "path": "content/games/020-object-storage-uploads.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/020-object-storage-uploads.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "51a7d9ff42e8dfe48abc16027a3076a1173b59a9cc43a65d1974252ec88f8032"
     },
     {
       "path": "content/games/021-kafka-clickhouse-pipeline.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/021-kafka-clickhouse-streaming-pipeline.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "189bdb1b2c5f443c4f82e9dcbfba383a5aff730997adda2499bb798b83987550"
     },
     {
       "path": "content/games/022-postgres-read-replica.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/022-postgres-read-replica.md",
-      "sourceRef": "443605d",
-      "sha256": "156ddbb7d1a8237f8d2e6a635783ec113727e044011d4c98189adba22a8d0fca"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "f97a4297e6cbd874686941089d515a4ac8be18ddfc67d8af5562b515aa4b06a2"
     },
     {
       "path": "content/games/023-content-security-policy.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/023-content-security-policy.md",
-      "sourceRef": "443605d",
-      "sha256": "c4ab206d4202b0650aa0142f39ee970cca2426b84ceab507543fc9bd935b4b7f"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "5995ac277dd2798effbac8d63a61ff1bfcaeaf852bc5779cc8ce4144ebc99b5b"
     },
     {
       "path": "content/games/024-wcag-palette-audit.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/024-wcag-palette-audit.md",
-      "sourceRef": "443605d",
-      "sha256": "e54d152e33ff7963f783ae14694beb4edc771a933a08aca2f913b9f47cba6fa6"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "17ca2f75392d1e2b7114703492d7a9774fd81b52c4bb11df69a3de4f73521335"
     },
     {
       "path": "content/games/025-bff-domain-guard.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/025-bff-domain-guard.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "46192d8094f9d73b7b690890d0d74e98f661faf02ed6e55100df4bf280474cef"
     },
     {
       "path": "content/games/026-catalog-domain-partitioning.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/026-games-catalog-domain-partitioning.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "79768baa49cef8a5b69ced67adb2ad895c605afae3ca61cd8ce90f6b1c027eed"
     },
     {
       "path": "content/games/027-biome-themes-and-godot-e2e.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/027-biome-themes-and-real-godot-e2e.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "481d2bd7cdabf2b3498b3788efb67dbc70e629f49ba458fe8c6c7bf55b9747d0"
     },
     {
       "path": "content/games/028-parametric-humanoid-avatars.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/decisions/028-parametric-humanoid-avatars.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "b66f7951e25ec29b3c8cdbfce4420d00a8c540876281d2f22ebc523df1585a05"
     },
     {
       "path": "content/games/add-a-database-column.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/add-db-column.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "dfc1486b0a7e0d47229e2c8fcbdfb2e0e218cf82531edca30ab009a30c984c0c"
     },
     {
       "path": "content/games/add-a-federated-route.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/add-federated-route.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "71de2d2fd20bf9bf23e53bbdce861be6df11c5c952dcc0b492501872defd3b39"
     },
     {
       "path": "content/games/add-a-role.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/add-role-and-grant.md",
-      "sourceRef": "443605d",
-      "sha256": "bcd2956099301cb5e8079535f2d93e17461e99c07ee67de061cb06b7f5d3592e"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "7ac37b35bfd3a8cfe6c9ca1e0d59b7d0bf951d95a07a863a067d2ac6c45760c8"
     },
     {
       "path": "content/games/add-an-admin-view.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/add-admin-view.md",
-      "sourceRef": "443605d",
-      "sha256": "87d49dfa4d77fbf1b2d45f23663c0a628b7c543b1d7eb17a139fec8340ae46fb"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "61971540f353a9d828b38f7df01714c3ce7d72d3b2ae1f124adec3e91e88b8bc"
     },
     {
       "path": "content/games/add-an-sse-channel.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/add-sse-channel.md",
-      "sourceRef": "7463db4",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "08f4a8fd352582ad913010b79b3ba1f2f977a3350ab917cd8e7a88c90aa7b3dd"
     },
     {
       "path": "content/games/administration.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/guides/administration.md",
-      "sourceRef": "443605d",
-      "sha256": "bd2ed9d9e5ec90740adfe6f81ed3189da296357660ff567ffedbf39e14adaf63"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "1363a35e00a1ad5235af55af44034bed30692243613ea35b4f253ef4484e2445"
     },
     {
       "path": "content/games/api-reference.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/architecture/05-api-reference.md",
-      "sourceRef": "7463db4",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "ae6c0bddfaeb68a9456ef64c9d46bbe8c09cc92a4eb4cf123e5c1437eb3712be"
     },
     {
       "path": "content/games/build-and-deploy.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/architecture/06-build-and-deploy.md",
-      "sourceRef": "7463db4",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "3050d744e810ecd5865996a74ccc8c8a530da5d0c3ade0f712073fd3394b218f"
     },
     {
       "path": "content/games/create-or-join-a-session.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/create-or-join-session.md",
-      "sourceRef": "443605d",
-      "sha256": "496436c4b52b5511707323590e7b971ca37efbfecb494eabb3c02a9c4822f080"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "561cdb79069a92234d11808c308a072623dac3c5202c7d2456ef0b9d883ead09"
     },
     {
       "path": "content/games/data-architect.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/guides/data-architect-overview.md",
-      "sourceRef": "443605d",
-      "sha256": "2ff2cd3503f35ebc42edf94f5655501c8f46dd50d51ea53aa865fc3d2ad2bcfe"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "8d28c14f9bb37310d57914d2faa36dc64b941141cb300a5ceecafa778bde6eed"
     },
     {
       "path": "content/games/data-model.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/architecture/04-data-model.md",
-      "sourceRef": "443605d",
-      "sha256": "3c7c2d35d5a664ce6812429cef2fc0ec92c36c0e8cfdcc76f7be329bb8d2e88e"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "dfbf5e98524940e4eed5ed79780c55a6e56538c115075b589c1402688fde7cdb"
     },
     {
       "path": "content/games/export-and-reuse-a-character.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/export-and-reuse-a-character.md",
-      "sourceRef": "443605d",
-      "sha256": "1cd773c058e024d23a75772d9f5e419134cada921a3bb920e1abddb28cd3d1e9"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "7ea03dcee54893d5e4a3f9d61037c261266c2d56c069d9c8dd54a476c4e22729"
     },
     {
       "path": "content/games/fullstack-developer.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/guides/fullstack-developer.md",
-      "sourceRef": "443605d",
-      "sha256": "cb797482eca5d29705f65167906c83a84f945d615e73c4b653454369c0210399"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "a1a13487745ba73f6bdda84c33df1b78691c57779477b28d36c23660f42ae1ab"
     },
     {
       "path": "content/games/godot-export-tools.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "tools/godot-export/README.md",
-      "sourceRef": "443605d",
-      "sha256": "a17352b9cad8aecc19708be1316aadbfdebe4e49db66a2279e128e700df66c0c"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "20a5414b31effa3627765b223dbf13d8dec2852624b9f836d82af7ea011ae030"
     },
     {
       "path": "content/games/godot-game-template.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "games/_godot-template/README.md",
-      "sourceRef": "443605d",
-      "sha256": "4a5d3d45e0590e7c32db605890bc0ab3e7fc4dcb863f0209aa0ad13962783d29"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "d887730023bc06ebd6cf0f0f6c91842d13473d594c806d69ba4924f4c88539f4"
     },
     {
       "path": "content/games/grant-mod-or-publisher.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/grant-mod-or-publisher.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "7d3bd8b227eaf6659a07e89c341ff43a3a40d93b4cb581ed22651fcd38f80afc"
     },
     {
       "path": "content/games/hugmesh-bridge-addon.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "extensions/hugmesh-bridge/addons/hugmesh_bridge/README.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "9ac5b1de97d29f7e6a0ae90719a7acacbb392a989561b480b7afcabe61e93083"
     },
     {
       "path": "content/games/intro-for-coders.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/guides/intro-for-coders.md",
-      "sourceRef": "443605d",
-      "sha256": "2085d97abac256c80886c596d42928a5ad14050c698914b9ddb0d3dc303e014a"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "cd06583b1e6778cd57b88fbcccd076c373848c836543070c4be3fb97916aa0f0"
     },
     {
       "path": "content/games/kick-or-ban.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/kick-or-ban.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "f516713af2fbfeac65da46a5b19f89710fb3eb3e2dd7d474f169d2c3886fdcc1"
     },
     {
       "path": "content/games/maintainer-runbook.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/guides/maintainer-runbook.md",
-      "sourceRef": "443605d",
-      "sha256": "fd76f73a61488058eceec15ea8dc4738c677815466bc63f2a3e0a4f55aee03e7"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "3408498c856afb6cb71afed34c4b2d9d098ade60ccfe3ecfced48992e7b775b8"
     },
     {
       "path": "content/games/moderator.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/guides/moderator.md",
-      "sourceRef": "7463db4",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "379d16820c5b41f820fe34b4717d6c68166758433bfe1f50aaafd1db58cd6165"
     },
     {
       "path": "content/games/module-federation.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/architecture/03-federation.md",
-      "sourceRef": "443605d",
-      "sha256": "d38255ac5ce7cf04a4be388f63a54d7ffe3c3621a7c03f9477307ff4a5272518"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "1199784ef297a0544864db6394a578a0cec59c09626db284cee899be04d27a55"
     },
     {
       "path": "content/games/overview-games.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/architecture/01-overview.md",
-      "sourceRef": "443605d",
-      "sha256": "9e404a1b61d209f1df6c93305006b3adc0c623715f845af01f64821fdd9faa12"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "13cf19c5b1440cde6228aef9d90ae21b4bf7a59547f38ec3746bf0c0d702959d"
     },
     {
       "path": "content/games/per-role-schema-split.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/decisions/020-per-role-schema-split.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "f6366e1ebfacd2d29ccdf589517c7d75f95ae5ecab382357570a43a7f17539b4"
     },
     {
       "path": "content/games/publisher.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/guides/publisher.md",
-      "sourceRef": "7463db4",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "95b71d9cbecfa9599b96483eb28b76c367e7c10fe7627e88e054f088cbf6d3af"
     },
     {
       "path": "content/games/realtime-server-authoritative.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/realtime-server-authoritative-design.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "49cb7d890126e06952ad31e3e40bcdcfb627f343c768aba0bf08cd23c2091924"
     },
     {
       "path": "content/games/realtime-sim-wiring.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/realtime-sim-wiring-p4.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "ef092c3b13f592651e4776a4cb3b79ae4159dfeb54b078fda2d1eef01c303d80"
     },
     {
       "path": "content/games/run-multi-user-e2e.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/run-multi-user-e2e.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "9221173b8d05b74aafc26061de7d99a7b698dbd6e8da6436c4b792ee37e1e708"
     },
     {
       "path": "content/games/runtime.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/architecture/02-runtime.md",
-      "sourceRef": "443605d",
-      "sha256": "8bf6a8856caf78338d2fa6c0a9a76658d6ccdd612de85ec76539e0375a6b4dc7"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "0fd102ff0565452c38c864165ec6e592c700a56a97058e7887d805f341d2f6cd"
     },
     {
       "path": "content/games/shadows-of-the-net.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "games/shadows-of-the-net/README.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "bf1c3f8f982c263254ea1c2fcbc875ece36c0c0af5a093731a01783205489735"
     },
     {
       "path": "content/games/shared-web-game-shell.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "games/_shared/README.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "abaf43b36ecfc8e1d672aba90f0a8a81873edd96196ee5403e3484db70fa2414"
     },
     {
       "path": "content/games/toggle-wasm-debug-mode.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/toggle-wasm-debug-mode.md",
-      "sourceRef": "443605d",
-      "sha256": "5edfeb02d148935ce3dffad0c2155b1a8824454126eeb8a3d41e6f3ed710b032"
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
+      "sha256": "6fab6c455e74cb121333dc3cef024629a565b438c2c2272a9cfee39a3391c82c"
     },
     {
       "path": "content/games/upload-and-roll-back.md",
       "sourceRepo": "hugmesh-games",
       "sourcePath": "docs/wiki/howto/upload-and-rollback-game.md",
-      "sourceRef": "443605d",
+      "sourceRef": "hugmesh/hugmesh-games@HEAD",
       "sha256": "9ab47405b1901c9c3d8a31f12d4f3971fa58eafa92f2e3e266720f74e8dddf9a"
     },
     {
       "path": "content/operations/admin-consoles.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/ADMIN-CONSOLES.md",
-      "sourceRef": "94f21156",
-      "sha256": "c49b1878e22e894f96d90b7c75644e44479cd8963e821f31bcb7fc08c35dc2d1"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "45c33cc17e77904b8c65761082d924b0cbd8819a68fdc1bbc5528d51c5b4a670"
     },
     {
       "path": "content/operations/backup-recovery-worker.md",
       "sourceRepo": "hugmesh-admin-bff-api",
       "sourcePath": "src/main/resources/jobs/README.md",
-      "sourceRef": "ecc9c7b",
+      "sourceRef": "hugmesh/hugmesh-admin-bff-api@HEAD",
       "sha256": "6bf6a5f2f70f6f884838795840e90adc2ae6c31bb8f57b3d1ff12bcc5a9d2dfd"
     },
     {
       "path": "content/operations/cloud-backups.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/CLOUD-BACKUPS.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "ea53dc7b724d99a1216b296bf5646a96edf2a37bdc7fa02a8f03586e7ab21c1e"
     },
     {
       "path": "content/operations/cloud-deploy.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/CLOUD-DEPLOY.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "638fb41e53679c6d288d70c9771022bb180ced0a1cc2a955658762e8fb397ffc"
     },
     {
       "path": "content/operations/coturn-turn-relay.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/COTURN.md",
-      "sourceRef": "94f21156",
-      "sha256": "385d16300e5ab10f68faa8d7d726a7bfe72c06f24dbe81a42ea453d5a41951f0"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "464daec481befb89e2b98f1fbca4403f1861464fbbf7e90f592188a89407f97f"
     },
     {
       "path": "content/operations/docker-mesh-node.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "clients/docker-mesh-node/README.md",
-      "sourceRef": "94f21156",
-      "sha256": "c3febce95564c60a1fd868585ecb095305669bc41154ee794402a8144867a473"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "8cc6441bf055fb08617165b046736fc8f87e5618768f916f40326de5d7456eed"
     },
     {
       "path": "content/operations/edge-ai-node.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/EDGE-AI.md",
-      "sourceRef": "94f21156",
-      "sha256": "6efcc45869c5ee6ffdfcbc607cceffb8f5da8edd10fa8e0a23bf695788736a9e"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "cb8af070984adf3df7dd26602b8a721ad46f1e7f5bc4e709cfc491d1177fd9b0"
     },
     {
       "path": "content/operations/egress-vpn.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/EGRESS-VPN.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "fb27743431043c826750d3b0522ebcae8e43865151881e0bea3c99d0be2e1783"
     },
     {
       "path": "content/operations/games-appstore.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/GAMES-APPSTORE.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "437585b6df1aae305be5f7018ceca2b15e7b16353e86eae23702b5e4efaa61d4"
     },
     {
       "path": "content/operations/gitops-payload.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs/cluster/README.md",
-      "sourceRef": "94f21156",
-      "sha256": "53e65c625b3b75239c86b6055d0d2852d37d3baca779fa6a7190da1bcb1b7c60"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "fce5cc1b1cd38ca666945e112043b437ef111f1873c0c57107f17d011118f403"
     },
     {
       "path": "content/operations/go-live-wizard.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/GO-LIVE-WIZARD.md",
-      "sourceRef": "94f21156",
-      "sha256": "debb69a55090cf932fc18cdb1a7d5f649da74df7697943989160f0b77304e735"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "c84db2d1a217314947f92d2cc7d782e423fbc973e1db9563774fb04d9c5d8ae9"
     },
     {
       "path": "content/operations/identity-providers.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/IDENTITY-PROVIDERS.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "9840517c5710dbfc182dba5d9de90bb4cb443019273b5fd085d7f0fd0edcdb1c"
     },
     {
       "path": "content/operations/keys-usb.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "keys-template/README.md",
-      "sourceRef": "94f21156",
-      "sha256": "9606a2b7af09aaf167ee412af0ccc647b36891d6d30e8ea45f4b254231fa6f68"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "49e90c117dcc929c5559843d7dd36176ffae2353c85e54c1817bbadb476b954f"
     },
     {
       "path": "content/operations/kind-local-bringup.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "specs/cluster/bootstrap/kind-local/README.md",
-      "sourceRef": "94f21156",
-      "sha256": "b6feb31ea96ce586a3949d7f4b848c80b314450616e91951ee6a0bb28e3ed23e"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "078e25b9695ab5dda97079470d7975fa4d9327bfdf3252f3efe153b29161ff67"
     },
     {
       "path": "content/operations/managed-backing-services.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/MANAGED-SERVICES.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "0199a0fa981b4add9e15c8ac89386683bb4df56d015930edea6a61792983ecce"
     },
     {
       "path": "content/operations/node-storage.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/NODE-STORAGE.md",
-      "sourceRef": "94f21156",
-      "sha256": "e77372f1093f854b4a57201b5920d40acab7554afe5cadf73f2ae34f04b2d661"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "7a8be2544a73ad28680c8668a2bbba18814030cf3fdbc6d954fd71b737d56220"
     },
     {
       "path": "content/operations/nvd-api-key.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/NVD-API-KEY.md",
-      "sourceRef": "c20b9828",
-      "sha256": "2ceef540f80420de298db74ce2557786ae6e89b9610ecd8e27c8f44852d11060"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "6c09fea276822dec843404d18242a84a0c193b0da36c8a06db1a495f158b54db"
     },
     {
       "path": "content/operations/optional-services.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/OPTIONAL-SERVICES.md",
-      "sourceRef": "94f21156",
-      "sha256": "6932c432fe66b1e33897f6f87e047de1917acbc2d1e20d0c6ca43fa045924319"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "77bf0010fef86ce4013899c48f2fc67259753eeccba8694af0e6f45783a1740f"
     },
     {
       "path": "content/operations/per-domain-idp.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/DOMAIN-IDP.md",
-      "sourceRef": "94f21156",
-      "sha256": "f9a0290a34b16a6bdb960b4d66cb22159b922b3027fb657d3f4487d039c21139"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "17e117bed91a9c8efb5c381edd8207f24dbb046f44394a618501502bbbe17b1d"
     },
     {
       "path": "content/operations/resource-limits.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/RESOURCE-LIMITS.md",
-      "sourceRef": "94f21156",
-      "sha256": "c1250eb2272ea5322951d1b46d01cd972902e5dc486bbce1b87febf5beb8b0a6"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "a28c3b937143c0060bebcc1c43e38da5a0cd240ff9d815d0c356e5e7e80e3699"
     },
     {
       "path": "content/operations/superadmin-mesh-access.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/SUPERADMIN-MESH-CLIENT.md",
-      "sourceRef": "94f21156",
-      "sha256": "a5a864f8e7a18bc4755136ab0beec21819a5ad72fffa2d71bdcda1024ea3fa4d"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "c4fe246e93b0804ef6881181eb2dcfa6c2efbd86082fdeeb8316bea240f35e8d"
     },
     {
       "path": "content/operations/tor-hidden-service.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/TOR-HIDDEN-SERVICE.md",
-      "sourceRef": "94f21156",
-      "sha256": "dc36d2601a086c13eee668866660f69bcfeb99aed3e78b539a8f2e7509035b68"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "2198bfb35676ce5ce13ad326e85c751a1f76c96546d721a0cee76979169a55b1"
     },
     {
       "path": "content/reference/api-docs.md",
       "sourceRepo": "hugmesh-api-docs",
       "sourcePath": "README.md",
-      "sourceRef": "f36730c",
-      "sha256": "f7dcd7f4d38d404a01db92e02a23cf5abe9ebcc66a0122132469bdeaa093819a"
+      "sourceRef": "hugmesh/hugmesh-api-docs@HEAD",
+      "sha256": "5c0ebf33e323f9a27dd4ad3e1e835afd14c9bf4d3ebbe4c8d57cfec5743e1446"
     },
     {
       "path": "content/reference/branding-palette.md",
       "sourceRepo": "hugmesh-host-shell",
       "sourcePath": "docs/BRANDING.md",
-      "sourceRef": "7444474",
+      "sourceRef": "hugmesh/hugmesh-host-shell@HEAD",
       "sha256": "f6611f5504ea27bc32d692c75caafb46ad7e8fe6c3cd798a4bc6b19aff1196d7"
     },
     {
       "path": "content/reference/build-matrix.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/BUILD-MATRIX.md",
-      "sourceRef": "94f21156",
-      "sha256": "e8f3fed90b0821f023589db0777f85ceccf762224023de7d0e1982bfff89b97e"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "5c582f9c7a234800bc098c7e10083d45e7e81532f625f5530da73ec71060662f"
     },
     {
       "path": "content/reference/chibi-art-style-guide.md",
       "sourceRepo": "hugmesh-character-studio-ui",
       "sourcePath": "docs/ART-STYLE-CHIBI.md",
-      "sourceRef": "82522a0",
+      "sourceRef": "hugmesh/hugmesh-character-studio-ui@HEAD",
       "sha256": "067eee555c990c4d93ec3922fb9c04634208858adb44b40c43b40546b74cd8f5"
     },
     {
       "path": "content/reference/image-inventory.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/IMAGE-INVENTORY.md",
-      "sourceRef": "94f21156",
-      "sha256": "292dfeede8b5698020a96b490fa49568d1ce7f9792d88e084c2428b30caeb21a"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "318ed8ee9b58150f92d130517385d35be898bdf5c0649af420ea78f9e334d10d"
     },
     {
       "path": "content/reference/shared-binpkg-pools.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/SHARED-BINPKG.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "876a8f3aed77a3b9b485a1968e0142ea6e8b8500f99222e50e5cda181a8c4c34"
     },
     {
       "path": "content/security/cert-chain-hierarchy.md",
       "sourceRepo": "hugmesh-gateway",
       "sourcePath": "docs/decisions/001-cert-chain-hierarchy.md",
-      "sourceRef": "9e66f4a",
+      "sourceRef": "hugmesh/hugmesh-gateway@HEAD",
       "sha256": "b5324f9c7a1e26539bee0ed4d47069de85c7591dcc7a16fe5e7aeea6048a50b1"
     },
     {
       "path": "content/security/crypto-audit.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/CRYPTO-AUDIT.md",
-      "sourceRef": "94f21156",
-      "sha256": "4d38fd0bc9c67636f3932e9d0071da9208eedffd4f6890e08ae72c37bbed1d0e"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "7242cc6103de2c9de0b0fa00ef20b0cfdc995544804b892baacd4f2bae804957"
     },
     {
       "path": "content/security/device-registry-key-rotation.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/DEVICE-REGISTRY-KEY-ROTATION.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "8e7a130514f2d7beee56a020cee54c46f864b985e7a28d4fc7fc11e0b3724f86"
     },
     {
       "path": "content/security/domain-lock.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/DOMAIN-LOCK.md",
-      "sourceRef": "94f21156",
-      "sha256": "75774b59479887da1c99ab1b862be7652e61e3a7a41a62681ed1793819ae638c"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "f9c8308d3ef8857f2a874913ea085699dc2c2280b1c9b4d5117f68ade9d440ef"
     },
     {
       "path": "content/security/encryption-at-rest.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/ENCRYPTION-AT-REST.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "44b729abdcbc56c38b230e82753f04034a50a55ef546c4b5088c2c7b2bf7084d"
     },
     {
       "path": "content/security/mfa-rollout.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/MFA-ROLLOUT.md",
-      "sourceRef": "94f21156",
-      "sha256": "804a9f6da462c5438c81240347b29c4175eab470a38aafb1fc6c19d9b22b77d7"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "9e17fd277d35e8e9c3f1462dd5c3bf72e49be9894ad9fae966520f94f5ff0c86"
     },
     {
       "path": "content/security/postgres-hardening.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/POSTGRES-HARDENING.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "cfe1bc85396a11b3f160d2cb6b36511e3029739ba283d23fb57fc6ac87624448"
     },
     {
       "path": "content/security/reporting-a-vulnerability.md",
       "sourceRepo": ".github",
       "sourcePath": "SECURITY.md",
-      "sourceRef": "b8e835c",
+      "sourceRef": "hugmesh/.github@HEAD",
       "sha256": "6dc368c88aee5f34429ee1b2d87b0c007ce32363344841e45bdb7941f3949107"
     },
     {
       "path": "content/security/security-model.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/SECURITY.md",
-      "sourceRef": "94f21156",
-      "sha256": "773bf870363eb8140224873c87337cfeaa22f6aa7dfb20a187e4d206237cdcaa"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "f88a222c0439a2b3c52c1219b49c77b0ff93b043f1167fa38600ea3ecb780089"
     },
     {
       "path": "content/security/selinux-module-loading.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/selinux-module-loading.md",
-      "sourceRef": "94f21156",
-      "sha256": "c9c397b75e4d5362350cf5f7b3b266cd6cec97df92c6d7cc3f49adc5402aafe3"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "22851aafa37089fa1bc9c1a24aa5f8e60217fd492cd0869b4e7cd1c3ae74f18e"
     },
     {
       "path": "content/security/username-confusables.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/USERNAME-CONFUSABLE.md",
-      "sourceRef": "94f21156",
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
       "sha256": "71084e4a8941926cd63ed7bb673c7d58cef696c7d5bb02312a01bdc139ac90b0"
     },
     {
@@ -910,56 +910,56 @@
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/STUDIO-INSTALLERS.md",
       "sourceRef": "hugmesh/hugmesh-generator@HEAD",
-      "sha256": "3c9b982c1b60f71183593077c6198412585a16ebd948b83313a350bf72cde20e"
+      "sha256": "803232586b9ab093fac42e1a2f937ac7cab6b907666bb7e995aa931412a34d4e"
     },
     {
       "path": "content/studio/overview.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "studio/README.md",
-      "sourceRef": "94f21156",
-      "sha256": "8075dc2878565041adc1781325482a6d5c88b7944a6f72f9983de22eae44dcec"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "bce42b7489a9eda1af50d1836d29ea2219f00637e12df16abead542b408b5f2d"
     },
     {
       "path": "content/studio/walkthrough.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/STUDIO-WALKTHROUGH.md",
-      "sourceRef": "94f21156",
-      "sha256": "be1b9fd4757a9d92117dd544af35070ac074eeac71740d0a6ca224deee54b906"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "ac347f31daeafbdf956be39bc12fdc3011f67f99c3faffbc97678cde31f92412"
     },
     {
       "path": "content/tutorials/local-docker-stack.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/LOCAL-STACK.md",
-      "sourceRef": "94f21156",
-      "sha256": "0fca8f77c36b66923d2be83bc8e186c329d661bb2dda47b819a298c662aceb83"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "785c8fc11e16ea34737c762651b7e310d670f2df74bc210d3cece1c7adecde98"
     },
     {
       "path": "content/tutorials/local-lan-testing.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/LOCAL-TESTING.md",
-      "sourceRef": "94f21156",
-      "sha256": "94a01684a40c86ee79004a78550fcb33266c0030100975c9f9c8b27511d6b3af"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "1d49e275a879c5ec79e4e62dbf020a591d4cc94af3fa5d60bbc2b04b09390128"
     },
     {
       "path": "content/tutorials/nixos-steamos-launchers.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/NIXOS-STEAMOS.md",
-      "sourceRef": "94f21156",
-      "sha256": "88bc5633854579f8f8c47b961cce47e36017582047780c0c3d9f03fbf0501579"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "1e5795c4a0e4af1a2d2db59c78f40c208bee59e3b4dd5c1e4b8de32178f22cf1"
     },
     {
       "path": "content/tutorials/run-a-mesh.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/RUNNING.md",
-      "sourceRef": "94f21156",
-      "sha256": "51179e277d8e44c1921bbc1042f538d800443747b9988305b5cfb915271495e0"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "a782333c0d90c09df5c43bf2bd71d76c2cbeb160334d60422497583d4953be2f"
     },
     {
       "path": "content/tutorials/serve-your-mesh.md",
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/SERVE-YOUR-MESH.md",
-      "sourceRef": "94f21156",
-      "sha256": "67b37eae614430e2da5880eedfe700081be69ec66214b02f428cc84fdde6e750"
+      "sourceRef": "hugmesh/hugmesh-generator@HEAD",
+      "sha256": "1630328039af3662decb3db61c1683beed706929cb26e486a1aa378c97eb40cc"
     }
   ]
 }

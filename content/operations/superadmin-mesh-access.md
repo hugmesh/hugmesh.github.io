@@ -1,8 +1,8 @@
 ---
-title: "Superadmin mesh client — join & SSH reach (v1)"
+title: "Reach every node as superadmin"
 section: "operations"
 slug: "superadmin-mesh-access"
-summary: "Operator runbook for a superadmin joining the tailnet mesh and reaching nodes over SSH using the seeded bootstrap identity."
+summary: "Join the mesh's private network as superadmin and reach nodes over SSH."
 source_repo: "hugmesh-generator"
 source_path: "docs/SUPERADMIN-MESH-CLIENT.md"
 source_ref: "hugmesh/hugmesh-generator@HEAD"
@@ -68,9 +68,17 @@ tailscale up \
 ```
 
 Resolve `<headscale-url>` the way the fleet does. In order of precedence:
+`provision.json .headscale.server_url`, then `provision.json .mesh.endpoint`, then,
+before go-live (the node is not past go-live and the baked URL does not answer as a
+control server), the pki node's fixed LAN address `http://<.mesh.pki_lan_ip>:8080`,
+then the baked brand var `HEADSCALE_URL` (`/etc/hugmesh/headscale-url`), then
+`http://<primary-LAN-IPv4>:8080`. See
 `provision.json .headscale.server_url`, then `provision.json .mesh.endpoint`, then
 the baked brand var `HEADSCALE_URL` (`/etc/hugmesh/headscale-url`), then
-`http://<primary-LAN-IPv4>:8080`. See
+`https://<primary-LAN-IPv4>:8080` (headscale serves TLS there with a certificate from
+the mesh CA, so this machine must trust that CA: install the pki stick's
+`certs/cluster-ca.crt` into its trust store first; see
+[`HEADSCALE-DERP.md`](HEADSCALE-DERP.md#every-node-needs-the-mesh-ca)). See
 [`keys-template/headscale/config.yaml`](../keys-template/headscale/config.yaml)
 and `specs/etc/keys-provision/provision.sh` for endpoint resolution.
 
@@ -117,9 +125,18 @@ To give the newly joined device SSH reach, do this on the control node:
    hugmesh-headscale-forcetags
    ```
 
-   It force-assigns `tag:superadmin` on every machine key in the allowlist. Once set,
-   the tag **overrides** any `--advertise-tags` the node sent, so nobody can forge
-   the SSH destination.
+   It force-assigns `tag:superadmin` on every machine key in the allowlist. Forced
+   tags bypass `tagOwners`; a node that only *advertises* `tag:superadmin` gets it in
+   `invalid_tags`, because the policy lists `tag:superadmin` with the empty owner list
+   `[]`. So nobody can forge the SSH source.
+
+4. **Open a session.** From the tagged device, `ssh <privileged user>@<node's tailnet
+   IP>` (or `tailscale ssh`). Every shipped policy carries one `acls` rule for this,
+   `tag:superadmin → tag:hugmesh:22`, so the connection reaches the node; before
+   2026-11-11 no policy had it and the session timed out. Root is refused, and so is
+   every node that is only a mesh member: `tag:superadmin` is the only source any
+   `ssh` rule names. The netmap updates without a reconnect (measured on headscale
+   0.23.0 + tailscale 1.78.1: about a second after the force-tag pass).
 
 ## Why the allowlist step is deliberately manual (not a bug)
 
@@ -127,7 +144,9 @@ v1 **deliberately leaves** the `superadmin-machines.txt` step manual. It is the
 control that keeps `tag:superadmin` **non-forgeable** (hardening ref:
 **FIX-SERVERTAG**). Before the hardening, nodes applied their own tags at join
 (`--advertise-tags=tag:...`), so any node could advertise `tag:superadmin` and pose as
-a privileged SSH destination. Forcing the tag from a **manual allowlist that only the
+a privileged SSH source. Until 2026-11-04 the policy still listed `tag:superadmin` as
+owned by `hugmesh`, the user every node registers as, so the advertisement was
+accepted; it is now owned by nobody (`[]`). Forcing the tag from a **manual allowlist that only the
 control node holds**, keyed to a **known machine**, closes that hole. Filling the
 allowlist from anything the joining node asserts would reopen it. So OIDC mesh-join
 (Step 1) is automated. Binding SSH reach to a specific operator machine (Step 2)

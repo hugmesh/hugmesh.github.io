@@ -1,11 +1,11 @@
 ---
-title: "HugMesh cluster GitOps payload"
+title: "What the cluster deploys (GitOps payload)"
 section: "operations"
 slug: "gitops-payload"
-summary: "The cluster GitOps payload baked into every image at /var/lib/hugmesh/cluster, the single source of truth ArgoCD syncs from."
+summary: "The cluster configuration baked into every image, which ArgoCD keeps the cluster in line with."
 source_repo: "hugmesh-generator"
 source_path: "specs/cluster/README.md"
-source_ref: "1fa39582"
+source_ref: "hugmesh/hugmesh-generator@HEAD"
 ---
 
 This tree is baked into every image at `/var/lib/hugmesh/cluster`. Everything
@@ -335,6 +335,8 @@ ClusterSecretStore **`hugmesh-vault`** (provider `vault`, token auth from the
 | `harbor-robots` (`pull_name`/`pull_secret`) | `hugmesh-registry-pull` (`.dockerconfigjson`) — same cred, **different Secret name**: the Harbor chart is released into this namespace and already owns `harbor-registry` (its own `REGISTRY_HTTP_SECRET`, template `registry/registry-secret.yaml`) | `hugmesh-pki` |
 | `harbor-robots` (`push_name`/`push_secret`) | `image-builder-registry` (`.dockerconfigjson`, **push**) | `hugmesh-image-builds` (opt-in) |
 | `casdoor-apps` (`fragment-sync`) | `fragment-sync-casdoor` (`clientId`=`app-fragment-sync`/`clientSecret`) | `hugmesh-frontend` |
+| `casdoor-apps` (`test-ingest`) | `test-ingest-casdoor` (`clientId`=`app-test-ingest`/`clientSecret`) | `hugmesh-backend` |
+| `casdoor-apps` (`mod-delegate`) | `mod-delegate-casdoor` (`clientId`=`app-mod-delegate`/`clientSecret`) | `hugmesh-backend` |
 
 The table shows the first set only: `manifests/external-secrets/` holds many more
 (108 `ExternalSecret` objects on origin/main, 2026-10-07).
@@ -377,9 +379,12 @@ unchanged.
   `casbin/casdoor:3.80.0`; its init Job seeds the OAuth2 apps and the Google provider
   from the `casdoor-google` Secret.
 - Cassandra references an upstream chart; Akkoma + tuwunel are raw manifests
-  (no official charts). tuwunel is pinned (`v1.7.0`); Akkoma still uses
-  `git.akkoma.dev/akkomagang/akkoma:stable`, marked "pin a real tag" in
-  `manifests/akkoma/akkoma.yaml`.
+  (no official charts). tuwunel is pinned (`v1.7.0`). Akkoma runs
+  `ghcr.io/hugmesh/hugmesh-akkoma`, which HugMesh builds from upstream source
+  (`images/akkoma/`, released by `.github/workflows/akkoma-release.yml`): upstream
+  publishes no container image. Until its first release every Akkoma ref carries a
+  marked placeholder digest and `akkoma` is DEFAULT-OFF;
+  `tests/scripts/test-akkoma-image-pin.sh` holds both.
 - `hugmesh-federation-api` (the module-federation registry / manifest + bundles API
   upstream of `admin-bff` and the `remote-fragment` sync fleet) stores fragment
   bundle bytes on a **filesystem RWO PVC** (`federation-bundles`, 5Gi), so it runs

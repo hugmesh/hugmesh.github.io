@@ -1,11 +1,11 @@
 ---
-title: "Shared auth core"
+title: "Auth core library"
 section: "developer-guide"
 slug: "shared-auth-core"
-summary: "The shared stateful auth core providing account, session, MFA and Casdoor-admin infrastructure to both the user and admin BFFs."
+summary: "Shared sign-in and token handling, and which service owns which data."
 source_repo: "hugmesh-auth-core"
 source_path: "README.md"
-source_ref: "0237a86"
+source_ref: "hugmesh/hugmesh-auth-core@HEAD"
 ---
 
 The shared **stateful** HugMesh auth core: the account, session, MFA and Casdoor-admin code
@@ -208,16 +208,16 @@ Gaps for their enforcement). Measured 2026-10-15 on this README's branch merged 
 `spotbugs/exclude-filter.xml` triaged the 8 `EI_EXPOSE_REP2` findings (see Known Gaps).
 
 ## Current State
-- **Version 2.6.0-beta.1** on the unified HugMesh baseline: **Spring Boot 4.0.7 / Spring Cloud 2025.1.2 /
-  Java 25 LTS** (eclipse-temurin:25), inherited from `hugmesh-parent` (metapom) **2.9.0-beta.1**. The
+- **Version 2.7.0-beta.6** on the unified HugMesh baseline: **Spring Boot 4.0.7 / Spring Cloud 2025.1.2 /
+  Java 25 LTS** (eclipse-temurin:25), inherited from `hugmesh-parent` (metapom) **2.10.0-beta.3**. The
   version follows the org beta scheme (`MAJOR.MINOR.PATCH-beta.N`, [`RELEASING.md`](RELEASING.md)
   §0): 2.6.0 was never published, so its first published build is the beta. The parent
   runs **PMD + Checkstyle + SpotBugs** during `verify` and pins **testcontainers 2.0.5**. All three
   analysers fail the build (SpotBugs through `failOnError` since the 2.8.0 bump). See Known Gaps for
   how this module's 8 findings were triaged.
-- Depends on `hugmesh-commons` **2.2.0-beta.1** (stateless security and tenancy). A `2.7.0` commons was never
+- Depends on `hugmesh-commons` **2.3.0-beta.1** (stateless security and tenancy). A `2.7.0` commons was never
   published: #23 pinned `2.0.0`, the rebrand (#36) moved the pin to `2.1.0`, and the beta scheme
-  moved it to `2.2.0-beta.1`. **No cycle**:
+  moved it to `2.2.0-beta.1`, and the 0.5.0-beta.1 org release to `2.3.0-beta.1`. **No cycle**:
   commons does not depend on this core.
 - **Consumers: `user-bff` and `admin-bff` only.** Both pin 2.5.1 and move to 2.6.0-beta.1 in their
   own repos. This repo's `main` now builds 2.6.0-beta.1 (see [`CHANGELOG.md`](CHANGELOG.md));
@@ -339,7 +339,9 @@ Gaps for their enforcement). Measured 2026-10-15 on this README's branch merged 
   is a gateway/generator concern and does not touch this module.
 - **Release/CI.** Two GitHub Actions workflows exist. `.github/workflows/release.yml` publishes
   when a person pushes a `v<version>` tag that matches `pom.xml` (and re-runs on a dispatch on that
-  tag); a dispatch on `main` only verifies, and there is no branch-push or pull-request trigger.
+  tag): a beta `vX.Y.Z-beta.N` from `main`, a stable `vX.Y.Z` from `release/X.Y`. A dispatch on
+  `main` and a push to `release/X.Y` only verify; there is no push trigger on `main` and no
+  pull-request trigger.
   `.github/workflows/release-chain.yml` is dispatch-only and re-runs the four library links in order,
   each on its tag. Both pick the self-hosted runner only through the `RUNS_ON_PUBLISH` variable
   ([`RELEASING.md`](RELEASING.md) §0). The Actions runs API reported **zero runs** (2026-10-15). The GitLab path (`.gitlab-ci.yml`) cannot run: no repo carries a
