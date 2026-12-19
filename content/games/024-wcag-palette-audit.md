@@ -1,11 +1,11 @@
 ---
-title: "024 — WCAG 2.1 AA palette audit + centralised colour tokens"
+title: "024: WCAG 2.1 AA palette audit and colour tokens"
 section: "games"
 slug: "024-wcag-palette-audit"
 summary: "Auditing the palette to WCAG 2.1 AA and centralising colour tokens after per-component hex literals spread everywhere."
 source_repo: "hugmesh-games"
 source_path: "docs/wiki/decisions/024-wcag-palette-audit.md"
-source_ref: "f3c3208"
+source_ref: "hugmesh/hugmesh-games@HEAD"
 ---
 
 ## Context
@@ -127,10 +127,3 @@ without re-auditing each component.
 - Document the tokens in `frontend/README.md`, so contributors use the
   named token instead of pasting hex into a new component. Still open:
   `frontend/README.md` does not exist.
-- ~~Once decisions 020-023 (uploads / Kafka / replica / CSP) merge,
-  remove the strike-through item from `CLAUDE.md` "Known gaps / TODO".~~
-  — superseded. All four decisions merged; the strike-through bullets
-  stay in `CLAUDE.md` as a changelog of completed platform work
-  (institutional memory) rather than being deleted. The section header
-  remains `Known gaps / TODO` so future un-struck bullets read as live
-  work.

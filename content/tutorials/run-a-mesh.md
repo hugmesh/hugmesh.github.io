@@ -1,11 +1,11 @@
 ---
-title: "RUNNING — build, key, flash and provision a HugMesh fleet"
+title: "Build, key, flash and boot from the command line"
 section: "tutorials"
 slug: "run-a-mesh"
-summary: "The primary new-operator runbook: prerequisites, clone, configure, build, keys and KEYS USB, flash, provision, cluster bring-up."
+summary: "The same path with the build scripts and make targets, on a Linux host."
 source_repo: "hugmesh-generator"
 source_path: "docs/RUNNING.md"
-source_ref: "1fa39582"
+source_ref: "hugmesh/hugmesh-generator@HEAD"
 ---
 
 One end-to-end runbook for a **new operator**. It walks the whole pipeline
@@ -24,14 +24,12 @@ the source.
 
 The pipeline at a glance:
 
-```
- prereqs → clone → brand.conf + knobs → BUILD images ──┐
-                                                        │  (per arch: Pi5 aarch64 / x86 amd64)
- gen-cluster-secrets ─ gen-provision-keys ─ make-keys-usb (KEYS stick, one per node)
-                                                        │
- flash-disk (OS .img/.iso to SD/USB/NVMe) ─ insert KEYS ─ BOOT (self-provisions)
-                                                        │
- pki node first → ArgoCD app-of-apps → workers join → platform converges
+```mermaid
+flowchart TB
+  a["🧰 prereqs"] --> b["⌨️ clone"] --> c["⚙️ brand.conf + knobs"] --> d["📦 BUILD images<br/>(Pi 5 aarch64 / x86 amd64)"]
+  d --> e["🔑 gen-cluster-secrets"] --> f["🔑 gen-provision-keys"] --> g["🔌 make-keys-usb<br/>(one KEYS stick per node)"]
+  g --> h["💾 flash-disk<br/>(.img/.iso to SD/USB/NVMe)"] --> i["⚡ insert KEYS, BOOT<br/>(self-provisions)"]
+  i --> j["🖥️ pki node first"] --> k["🪄 ArgoCD app-of-apps"] --> l["🖥️ workers join"] --> m["🧩 platform converges"]
 ```
 
 There are **two front doors** to every build step:
@@ -45,6 +43,41 @@ Both produce identical artifacts. This guide leads with `make` and gives the
 direct-script equivalent at each step.
 
 ---
+
+## This page in one picture
+
+This is the complete path for building a real mesh from the command line, in the order you
+do it. If you prefer a desktop app, the Studio runs these same steps for you; this page is
+the same journey with the commands visible.
+
+```mermaid
+flowchart TB
+  subgraph prep["Get ready"]
+    direction TB
+    p0["🧰 0 · Install the tools"] --> p1["⌨️ 1 · Get the generator"] --> p2["⚙️ 2 · Choose your settings<br/>(brand.conf)"]
+  end
+  subgraph build["Build"]
+    direction TB
+    b3["📦 3 · Build an image<br/>for each machine"] --> b4["🔑 4 · Make the mesh's<br/>shared secrets"] --> b5["🔑 5 · Make each machine's<br/>keys folder"]
+  end
+  subgraph run["Run"]
+    direction TB
+    r6["🔌 Write the KEYS sticks"] --> r7["💾 Flash the images"] --> r8["⚡ Start the pki machine first"] --> r9["🧩 The others join;<br/>services install"]
+  end
+  prep --> build --> run
+```
+
+There are two ways to run every build step, and both give the same result:
+
+```mermaid
+flowchart TB
+  you["👤 You"] --> make["⌨️ make targets<br/>(recommended)"]
+  you --> scripts["⌨️ The scripts directly"]
+  make --> docker["🐳 Builds inside a Docker container.<br/>Your computer needs no special tools<br/>and no root."]
+  scripts --> gentoo["🖥️ Runs as root on a Gentoo<br/>build computer (NATIVE=1)."]
+  docker --> same["📦 Identical images"]
+  gentoo --> same
+```
 
 ## 0. Prerequisites
 
@@ -176,12 +209,13 @@ cp brands/example.conf brands/acme.conf
 | `OPTIONAL_SERVICES` | `akkoma tuwunel phpbb` | which optional services to bake (see §2a) |
 | `GAMES_DOMAIN` | `games.<CLUSTER_DOMAIN>` | games portal host + OIDC issuer (see §2b) |
 | `GROW_POLICY` | `fill` | first-boot root-grow policy baked into the `.img` (see §2c) |
-| `DEFAULT_USER` / `DEFAULT_USER_PASS` / `ROOT_PASS` | `pi` / `raspberry` / `gentoo` | **fallback** console accounts when no KEYS stick is present — change for real builds |
+| `DEFAULT_USER` | `pi` | name of the **fallback** console user made when no KEYS stick is present. It gets a random one-time password at first boot and is **not** an administrator unless the build passed `--local-admin` (see §7c) |
+| `DEFAULT_USER_PASS` / `ROOT_PASS` | `raspberry` / `gentoo` | **not used**: no password is baked into an image, and root is locked |
 | `ADMIN_EMAILS` | `admin@<domain>` | seeded Casdoor admin + BFF allowlist (the platform login admin; see §7d) |
 | `MAIL_PROVIDER` | `protonmail` | SMTP preset; `none` disables mail (see §2d) |
 | `TIMEZONE` | `UTC` | image timezone |
 | `HEADSCALE_VERSION` / `TAILSCALE_VERSION` | pinned | mesh binary versions |
-| `VAULT_ADDR` / `VAULT_KV_MOUNT` | empty / `secret` | online secret push (empty = offline/USB-only). `VAULT_KV_MOUNT` is the writer side only: the reader is pinned at mount `secret` with the literal `hugmesh/<service>` key prefix, so a non-`hugmesh` brand writes where the cluster does not read (pre-existing; #285) |
+| `VAULT_ADDR` / `VAULT_KV_MOUNT` | empty / `secret` | online secret push (empty = offline/USB-only). `VAULT_KV_MOUNT` is the writer side only: the reader is pinned at mount `secret` with the literal `hugmesh/<service>` key prefix, so a non-`hugmesh` brand writes where the cluster does not read |
 | `CA_CERT` / `CA_KEY` / `CA_KEY_PASS` | unset | use an **existing** CA as the issuer instead of a self-signed root |
 
 > **Never put secrets in a committed `brands/*.conf`.** Real SMTP/OAuth/Vault/CA
@@ -303,7 +337,7 @@ urwid is entirely optional (see `studio/README.md`).
 ### 3·cli. Headless Studio faces — hardware scan + build-session history
 
 Two Qt-free `python -m hugmesh_studio` faces close the last GUI-only gaps
-(issue #49: everything the GUI can do must be a documented command). Each has a
+(everything the GUI can do is also a documented command). Each has a
 `make` front (listed in `make help`) and needs no display and no Qt binding:
 
 ```bash
@@ -321,6 +355,12 @@ make sessions-delete ID=… YES=1 [ARTIFACTS=1]
 
 Full contract (exit codes, `--json` schemas): `studio/README.md` → "Two more
 Qt-free headless faces".
+
+A saved config can also be checked without the GUI, with the gates the wizard's Review
+step puts in front of a build (dropped keys, names that are no service, the per-domain
+services gate, the identity allowlist, the field scope rules, the root-size floor and
+this host's preflight): `python -m hugmesh_studio --check --config FILE [--json]`. Exit
+0 nothing blocks, 1 problems, 2 no readable config (`studio/README.md` → "Config check").
 
 ### 3a. The roles
 
@@ -369,9 +409,9 @@ Common `make` overrides: `ENV=test|prod`, `BRAND=`, `DOMAIN=`, `HEADSCALE_URL=`,
 > **Ownership after a native build:** a native (root) build through `make` hands its
 > artifacts — the `.img`/`.iso`/`.fs.tar.xz`, logs, keys, `sessions/`, `shared/` — back
 > to your user so host-side qemu and flash need no sudo. It leaves the build system
-> (`<work dir>/snap-build-*/sysroot`) root's on purpose: it used to `chown -R` the whole
-> work directory, and the next `--resume` then built an image whose every directory was
-> yours, with sshd and tor refusing to start (hugmesh-generator#659). Never `chown -R` a
+> (`<work dir>/snap-build-*/sysroot`) root's on purpose: a `--resume` from a build system
+> you own builds an image whose every directory is yours, and sshd and tor refuse to start
+> on it. Never `chown -R` a
 > work directory yourself; to reown artifacts by hand, prune the build system:
 > `sudo find <work dir> -type d -name sysroot -prune -o -exec chown -h $(id -u):$(id -g) {} +`.
 >
@@ -419,7 +459,7 @@ Full flag reference: `./build-rpi5-stage4.sh --help` and
 | `--img-size MiB` |9216 (Pi) / 8192 (x86) | compact ext4 root size |
 | `-w, --work-dir` | `./out` | products dir |
 | `-j, --jobs N` | `$(nproc)` | parallel emerge/make jobs |
-| `--skip-mesh` / `--skip-tailscale` / `--skip-kernel` / `--skip-clean` / `--resume` | off | phases. `--resume` reuses the build system an earlier run left (`<work dir>/snap-build-*/sysroot`) instead of extracting the stage3 again. On x86 it is refused, in one sentence, when that build system is not root's, when the static libraries every build's clean step deletes cannot be put back from the seed the build system came from, when that cached seed no longer verifies against its signed DIGESTS, or when it cannot link a C program; then rebuild **without** `--resume` (see Troubleshooting) |
+| `--skip-mesh` / `--skip-tailscale` / `--skip-kernel` / `--skip-clean` / `--resume` | off | phases. `--resume` reuses the build system an earlier run left (`<work dir>/snap-build-*/sysroot`) instead of extracting the stage3 again. On x86 it is refused, in one sentence, when that build system is not root's, when the static libraries every build's clean step deletes cannot be put back from the seed the build system came from, when that cached seed no longer verifies against its signed DIGESTS, or when it cannot link a C program; then rebuild **without** `--resume` (see Troubleshooting). `--skip-clean` skips only the size clean (docs, locales, static libraries, symbols, firmware pruning); on x86 the build-only sudoers grant for the portage user is removed on every build and checked before every pack either way |
 | `--enable-wifi` / `--enable-bluetooth` | **off** | WiFi + Bluetooth are **disabled by default** (rfkill block + blacklisted modules + no service); these re-enable them. Ethernet + the tailnet are unaffected. (env/brand.conf: `ENABLE_WIFI` / `ENABLE_BLUETOOTH`) |
 | Pi: `--pcie-gen3`, `-c/--cpu`, `-d/--defconfig` | off / cortex-a76 / bcm2712 | board tuning |
 | x86: `--installer-iso`, `--no-live-iso`, `--no-tar` | off / live ISO on / tar on | x86 artifacts |
@@ -491,8 +531,17 @@ lives in `specs-frite/portage/packages-light-desktop.list`; the always-on base i
 # LIVE off USB (La Frite has no SD):
 sudo dd if=out/<brand>-frite-la-frite-arm64-desktop-test-<UTC>.live.iso of=/dev/sdX bs=4M status=progress conv=fsync
 # INSTALLER: boot it off USB, then on the Frite run:
-sudo install-frite.sh /dev/mmcblk0      # write the light desktop to the eMMC module
+sudo /run/initramfs/live/install-frite.sh          # auto-detects the eMMC (/sys/block/mmcblk*/device/type = MMC)
+sudo /run/initramfs/live/install-frite.sh --yes    # unattended (LUKS passphrase via --luks-pass or the seeded file)
+sudo /run/initramfs/live/install-frite.sh /dev/mmcblk1   # explicit target (e.g. microSD on Le Potato)
+# Le Potato / Sweet Potato without SPI u-boot: add --write-uboot-media to put the
+# staged signed u-boot into the target's user area at sector 1 (p1 starts at 8 MiB).
 ```
+
+> The installer refuses partitions, `mmcblkNboot0/1`/`rpmb`, mounted disks and the
+> medium it booted from; it writes one MBR with an explicit random disk id and
+> rewrites `root=PARTUUID=` + fstab from ids read back off the disk. An unlabelled
+> stage4 gets `/.autorelabel` on the target (relabel on first boot).
 
 > **u-boot caveat (HONEST).** Amlogic GXL u-boot needs Amlogic's **proprietary
 > FIP/BL31 blobs** to be flashable; mainline u-boot alone is not. The builder
@@ -616,6 +665,14 @@ toggle. Schema + examples: [`keys-template/README.md`](../keys-template/README.m
 
 ## 6. Write the KEYS USB (`make-keys-usb.sh`)
 
+```mermaid
+flowchart TB
+  secrets["🔑 gen-cluster-secrets.sh<br/>(once per mesh)"] --> keys["🔑 gen-provision-keys.sh -r ROLE<br/>(once per machine)"]
+  keys --> folder["🔑 keys-ROLE/ folder"]
+  folder --> usb["🔌 sudo make-keys-usb.sh /dev/sdX keys-ROLE<br/>(erases that stick)"]
+  usb --> stick["🔌 A FAT32 stick labelled KEYS"]
+```
+
 Format a USB as a single FAT32 partition labelled `KEYS` and copy a keys dir onto
 it. **One stick per node.** Requires root (it partitions/formats a block device).
 
@@ -688,15 +745,23 @@ FAT32 `KEYS` partition, mounts it read-only, and applies (all optional): users,
 SSH host keys + authorized_keys, hostname/timezone/Wi-Fi, certificates/files,
 headscale+tailscale, the Kubernetes PKI + kubeadm init/join, attached
 storage (LUKS), backups and, on the pki node, the GitOps bootstrap. With no
-KEYS stick the image still boots and creates the fallback console user, so you are
-never locked out.
+KEYS stick the image still boots and creates a fallback console user with a random
+one-time password, printed once on the console. That user can log in but **cannot
+administer** the node: it is not in `wheel` and root is locked. To administer a
+node, provision it with a KEYS stick, or build the image with `--local-admin` on
+the builder command line (the Studio offers this as the *Administrator* box on
+desktop images that have a Login Password); see [`docs/STANDALONE-DESKTOP.md`](STANDALONE-DESKTOP.md).
 
 ### 7d. Operator logins after boot
 
 - **Node / SSH**: log in over SSH with the key from the KEYS stick
   (`ssh -i keys-pki/ssh/admin_ed25519 admin@<node>`); login is key-only. The
-  console fallback user (`DEFAULT_USER`/`DEFAULT_USER_PASS`, `ROOT_PASS` from
-  `brand.conf`) exists only when no KEYS stick is present.
+  console fallback user (named `DEFAULT_USER`) exists only when no KEYS stick is
+  present. Its password is random, minted at first boot and printed once on the
+  console; it must be changed at first login. `DEFAULT_USER_PASS` and `ROOT_PASS`
+  in `brand.conf` are not used: no password is baked into the image, and root is
+  locked. The fallback user is not an administrator unless the image was built
+  with `--local-admin`.
 - **ArgoCD**, the GitOps engine, over the VPN: get the initial admin password
   with the command in §8.
 - **Casdoor (the platform identity admin)**: seeded from `ADMIN_EMAILS`
@@ -714,9 +779,41 @@ never locked out.
 
 ## 8. Bring up the cluster
 
-Boot the **pki** node first. It is the Kubernetes control plane. If its KEYS
-`provision.json` sets `hugmesh.gitops.enabled=true`, `keys-provision` runs
-`kubeadm init` + the GitOps bootstrap automatically. Otherwise do it by hand:
+Boot the **pki** node first. It is the Kubernetes control plane. Two keys in its
+KEYS `provision.json` decide what `keys-provision` does at first boot, in this order:
+
+```mermaid
+flowchart TB
+  boot["🖥️ pki node, first boot"] --> q1{"❓ kubernetes.bootstrap<br/>on the stick?"}
+  q1 -->|"false (the template)"| staged["☸️ Stage the kubeadm config and stop.<br/>You run kubeadm init by hand."]
+  q1 -->|true| init["☸️ kubeadm init:<br/>the cluster exists"]
+  staged -. "after kubeadm init" .-> q2
+  init --> q2{"❓ hugmesh.gitops.enabled?"}
+  q2 -->|"true (the template)"| argo["🪄 Install ArgoCD and the root app-of-apps"]
+  q2 -->|false| none["🧩 No services installed"]
+  argo --> join["🖥️ backend, frontend and host nodes join<br/>with the token on their own sticks"]
+  join --> converge["🪄 ArgoCD installs every service"]
+```
+
+1. **`kubernetes.bootstrap`** decides whether it runs `kubeadm init` (on the first
+   control plane; an additional one runs `kubeadm join`). The shipped template
+   (`keys-template/provision.json`) sets it to `false`, so the node stages the
+   kubeadm configuration and logs
+   `K8s config staged; skipping live bootstrap (set kubernetes.bootstrap=true to run kubeadm)`.
+2. **`hugmesh.gitops.enabled`** decides whether it then runs the GitOps bootstrap
+   (ArgoCD and the root app-of-apps). The template sets it to `true`, but the bootstrap
+   needs a cluster: on a control-plane node with no `/etc/kubernetes/admin.conf` it logs
+   `WARNING: No kubeconfig yet — run cluster bootstrap after kubeadm init` and skips.
+   It is skipped, with a line naming why, on a node that is not a control plane
+   (`Not a control-plane — skipping GitOps bootstrap`), when the image carries no GitOps
+   payload (`WARNING: GitOps payload not baked into image`), and when the key is off
+   (`HugMesh GitOps disabled`). A bootstrap that fails logs
+   `WARNING: GitOps bootstrap returned non-zero` and provisioning carries on.
+
+Every line is prefixed `[keys-provision <UTC time>]` in the node's provisioning log.
+So with the template as shipped, nothing starts by itself: set
+`kubernetes.bootstrap` to `true` on the pki node's stick for a hands-off bring-up, or
+do it by hand:
 
 ```bash
 # On the pki node, after kubeadm init:
@@ -843,7 +940,8 @@ so CI builds from a complete in-VPN copy. See [`docs/DEVOPS.md`](DEVOPS.md).
 - **x86 build prints `[build-x86] WARN: PRE-FETCH SKIPPED`** → portage could not *resolve*
   the payload at that point (a keyword/mask/USE/slot wall), so nothing was downloaded and
   the build continues without the pre-fetch floor. This is not a network problem and
-  retrying does not help. Read the named wall, and expect the payload-plan gate (#223) to judge it.
+  retrying does not help. Read the named wall; the payload-plan gate then judges the build
+  against it.
 - **The x86 build spends 30-55 minutes downloading before compiling anything** → expected
   on a cold `DISTDIR`. That is the pre-fetch; it costs almost nothing on a warm one. A
   `PORTAGE_RO_DISTDIRS` fleet cache removes almost all of it.
@@ -890,8 +988,8 @@ so CI builds from a complete in-VPN copy. See [`docs/DEVOPS.md`](DEVOPS.md).
   GPG-checked, and the file's SHA512 compared. The seed cache (`shared/seed/amd64`) is a
   directory `make` hands to your user, so "verified when it was fetched" is not "verified
   now"; root never extracts from a cached file nobody checked. The refusal also fires when
-  the mirror no longer serves that seed's `DIGESTS` (old releases rotate off: measured on
-  2026-10-07, `distfiles.gentoo.org/releases/amd64/autobuilds/` held six weekly releases, so
+  the mirror no longer serves that seed's `DIGESTS` (old releases rotate off:
+  `distfiles.gentoo.org/releases/amd64/autobuilds/` keeps about six weekly releases, so
   a build system whose seed is older than about six weeks cannot be resumed even though
   the tarball is still cached) or the host is offline: fail-closed, at the cost of a
   rebuild without `--resume`. No other cached seed is substituted for the one that failed. The current seed
@@ -901,7 +999,7 @@ so CI builds from a complete in-VPN copy. See [`docs/DEVOPS.md`](DEVOPS.md).
   watching three packages fail with compiler errors minutes in.
 - **A build refuses to start with `mounts are still attached under <sysroot>`** → an
   earlier run was killed with its bind mounts up, or an older builder left its
-  `distfiles-ro` bind behind (every x86 run did, until #659). The message lists EVERY
+  `distfiles-ro` bind behind (older x86 builders always did). The message lists EVERY
   mount under the build system as the `umount` command that removes it, deepest first
   and once per stacked layer (a bind stacked three times is listed, and needs
   unmounting, three times). Read the list — it includes anything you mounted there on
@@ -926,3 +1024,18 @@ so CI builds from a complete in-VPN copy. See [`docs/DEVOPS.md`](DEVOPS.md).
 - **Mail/OAuth not working** → both are absent by default. Supply real creds via
   the KEYS USB / env and re-run `gen-cluster-secrets.sh`. Empty creds mean native
   login + admin-approval, by design.
+
+## Words on this page
+
+| Word | What it means |
+|---|---|
+| generator | This project, `hugmesh-generator`: the build scripts, the KEYS template and the cluster configuration. |
+| `brand.conf` | Your settings file: your brand, your domain and the build options. |
+| role | The job a machine does: `pki`, `backend`, `frontend`, and others. |
+| stage4 image | A complete, ready-to-boot operating system image, built for one role. |
+| KEYS stick | The USB stick that carries one machine's secrets and settings to its first start. |
+| cluster secrets | Secrets the whole mesh shares, made once by `gen-cluster-secrets.sh`. |
+| provisioning keys | One machine's own keys folder, made by `gen-provision-keys.sh`. |
+| flash | Write an image onto an SD card, USB drive or disk. |
+| ArgoCD / GitOps | ArgoCD installs every service from the configuration in the image and keeps it that way. |
+| pki node | The first machine. It creates the cluster and runs sign-in and the private network. |

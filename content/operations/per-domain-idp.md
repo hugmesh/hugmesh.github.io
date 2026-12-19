@@ -1,11 +1,11 @@
 ---
-title: "Per-domain identity provider (issue #47 — Domain.idp)"
+title: "A different sign-in provider per domain"
 section: "operations"
 slug: "per-domain-idp"
-summary: "The per-domain Domain.idp axis and why it must not be conflated with the mesh-level identity stack chosen at build time."
+summary: "Give one domain its own sign-in provider, separate from the mesh-wide choice made at build time."
 source_repo: "hugmesh-generator"
 source_path: "docs/DOMAIN-IDP.md"
-source_ref: "94f21156"
+source_ref: "hugmesh/hugmesh-generator@HEAD"
 ---
 
 Two DIFFERENT "idp" axes exist. Do not mix them up:
@@ -56,6 +56,38 @@ What changes and what does not:
   `casdoor-domains` element writer must select `idp == "own"` **without** an external
   provider, or it would stand up a Casdoor that nobody uses. That writer is not built
   yet (see Open follow-ups).
+
+## Ways to sign in, per domain (`Domain.signin_methods`, hugmesh-generator#1107)
+
+Each domain chooses which ways of signing in it offers its people: **Password**,
+**Google** and **Discord**. The Studio shows them as three check boxes on the domain's
+Identity tab, and the text screen offers them as `methods password google discord`
+in section 1.
+
+- **Where it is stored.** An added domain keeps the list in `domains[].signin_methods`.
+  The mesh's own domain keeps it in `cluster_domain_signin_methods`; the image route
+  can set it, and the Docker and fleet routes keep no such list for row 0 and say so.
+- **The default.** An absent or empty list means password only, which is what every
+  mesh did before the field existed. Both manifests leave the key out in that case,
+  so earlier configs and manifests keep their bytes.
+- **Rules.** At least one way must stay on, and unknown names are refused, at load
+  and in the screens. A domain whose sign-in is an external provider (Entra, Cognito,
+  OIDC) offers no choice, because that provider decides its own ways; switching a
+  domain to one clears the list.
+- **Not applied yet.** The list is kept with the configuration and carried in the
+  mesh manifest. The login page still offers a password only until user-bff's
+  Google/Discord flow and the login page read it (#1107). The screens say so beside
+  the check boxes.
+- **Setting up Google and Discord on a running mesh (Users tab / `sso`).** The Studio
+  stores the app's client id and secret in the mesh's Casdoor, attaches the provider to
+  the sign-in application (with first-time registration through it when asked) and
+  reads that back (`core/mesh_sso.py`). That puts the buttons on **Casdoor's** sign-in
+  page only. The mesh's web login is its own password form and never sends the browser
+  to Casdoor, so it offers a provider only once user-bff serves
+  `GET /bff/login-options` (`{"providers":[{"id":"google"}],"registration":true}`, no
+  authentication, no secrets) and login-ui draws it. The Studio asks that path and says
+  "does NOT offer these yet" until it answers. The same screen issues a generated
+  temporary password for an existing person (`passwd NAME` in the text screen).
 
 ## The issuer contract (proven by tests/stack/compose.brand-b.yaml)
 
@@ -201,8 +233,13 @@ start applies and that the kind lane does not (`SIGNIN_DOCKER_APPLIED`).
   landed; the `appsetRegistered` ack reuse is still open.
 * per-domain gateway/BFF registry env threading (build-time + runtime rollout;
   the row-restamp gate above).
-* `origin` env-interpolation validation against casbin/casdoor:3.80.0 (the
-  documented fallback: ApplicationSet strategic-merge patch of the whole
-  app.conf blob).
+* ~~`origin` env-interpolation validation against casbin/casdoor:3.80.0~~ —
+  closed the other way: app.conf no longer relies on in-app `${ENV||default}`
+  interpolation at all (casbin/casdoor does not expand it inside a value, and
+  the as-shipped dataSourceName could never connect). The `render-app-conf`
+  initContainer in `manifests/casdoor-domain/deployment.yaml` renders
+  `__CASDOOR_DB_USER__`, `__CASDOOR_DB_PASSWORD__` and `__CASDOOR_ORIGIN__`
+  into the real `conf/app.conf` with sed, the shape `manifests/casdoor` has had
+  since #263.
 * kind-local e2e second domain (bootstrap element + seed-vault-kv.sh +
   verify-seeded-identities second-issuer leg).

@@ -1,8 +1,8 @@
 ---
-title: "KEYS USB template"
+title: "The KEYS stick"
 section: "operations"
 slug: "keys-usb"
-summary: "Template for the FAT32 KEYS USB partition the image reads at first boot and how to populate it with secrets before booting."
+summary: "What the KEYS stick holds, how a node reads it at first boot, and how to fill it."
 source_repo: "hugmesh-generator"
 source_path: "keys-template/README.md"
 source_ref: "hugmesh/hugmesh-generator@HEAD"
@@ -23,6 +23,44 @@ sudo ./scripts/make-keys-usb.sh /dev/sdX ./keys-template
 
 …after running `./scripts/gen-provision-keys.sh` to fill in password hashes
 and SSH keys.
+
+## This page in one picture
+
+A **KEYS stick** is a USB stick, formatted as FAT32 and labelled `KEYS`, that carries one
+machine's passwords, keys and settings. The machine reads it once, on its first start.
+The image on the machine holds no secrets at all, which is why one image can be used on
+many machines.
+
+```mermaid
+flowchart TB
+  gen["🔑 gen-provision-keys.sh<br/>fills in password hashes and SSH keys"] --> folder["🔑 A keys folder<br/>for one machine"]
+  folder --> usb["🔌 make-keys-usb.sh<br/>writes it to a stick labelled KEYS"]
+  usb --> boot["⚡ First start: keys-provision<br/>reads the stick, read-only"]
+  boot --> applied["✅ Users, SSH keys, certificates,<br/>network and cluster settings applied"]
+  applied --> marker["A marker stops it running again<br/>(unless you add .provision-force)"]
+```
+
+There are two main kinds of stick, because the first machine and the others need
+different things:
+
+```mermaid
+flowchart TB
+  subgraph pki["pki stick (the first machine)"]
+    direction LR
+    u["👤 users.json: the accounts"]
+    full["⚙️ provision.json: every service setting"]
+    ca["🔑 The cluster's certificate authority"]
+    vault["🔑 The Vault token"]
+  end
+  subgraph worker["worker stick (backend, frontend, host)"]
+    direction LR
+    join["🔑 The cluster join code"]
+    netkey["🔒 The private network key"]
+    cacert["🔑 The cluster's CA certificate"]
+    rootkey["🔑 An emergency root SSH key"]
+  end
+  pki -->|"workers get everything else<br/>from the pki machine"| worker
+```
 
 ## Two KEYS USB types: pki (config) vs worker (keys only)
 
@@ -140,6 +178,9 @@ KEYS/                                 (FAT32, volume label "KEYS")
 | `network.wifi.{ssid,psk,country}` | Synthesises a NetworkManager Wi-Fi profile. |
 | `network` *(or `network/*.nmconnection`)* | Verbatim NM connection profiles are also copied. |
 | `mesh.endpoint` | Mesh control-server URL override. **Empty = local-first**: defaults to the pki node's primary LAN IPv4 (`http://<lanip>:8080`), so the node works before any public DNS exists. |
+| `mesh.pki_lan_ip` | The pki node's **fixed** LAN IPv4 (a static IP or a DHCP reservation), written by `gen-provision-keys.sh --pki-ip` (env `PKI_LAN_IP`; the Studio requires it for a mesh). Before go-live a worker dials `http://<it>:8080` ahead of the baked `HEADSCALE_URL`, which cannot answer yet; once the baked URL answers as a control server (the mesh is live) the worker dials that instead, on any image. `--pki-ip` also sets the pki row of `nodes[]`. Absent: the `nodes[]` pki row (example `10.0.0.10`) stays below the baked URL. |
+| `mesh.control_probe_wait` | Seconds (0-600, default 45; `"30s"` also accepted) keys-provision keeps asking the baked `HEADSCALE_URL` and the pki LAN address while **neither** answers, before it keeps the LAN address. 0 = one round. |
+| `mesh.endpoint` | Mesh control-server URL override. **Empty = local-first**: defaults to the pki node's primary LAN IPv4 (`https://<lanip>:8080`: headscale serves TLS there with a certificate from this stick's mesh CA, see [`docs/HEADSCALE-DERP.md`](../docs/HEADSCALE-DERP.md)), so the node works before any public DNS exists. |
 | `mesh.magic_dns_domain` | The **Tailscale root domain** — the internal MagicDNS zone (headscale `dns.base_domain`) every mesh node joins. **Permanently internal**: it is `<brand>.internal` (default `hugmesh.internal`), distinct from the public `hugmesh.cluster_domain`, and is **never** go-live-flipped. `gen-provision-keys.sh` writes the effective value here (`SUPERDOMAIN` / `--superdomain`, default `<BRAND>.internal`). |
 | `mesh.cp_dns_name` | **Stable** MagicDNS control-plane name (default `kube-api.<magic_dns_domain>`) used as kubeadm `controlPlaneEndpoint` + every join target. |
 | `headscale.enabled` | Start the headscale control server (PKI node). |
@@ -297,3 +338,16 @@ Each entry under `users[]`:
   `./scripts/gen-provision-keys.sh`.
 - Keep the KEYS stick offline / in a safe once provisioning is done — it
   holds the cluster CA and preauth keys. Re-encrypt or wipe before reuse.
+
+## Words on this page
+
+| Word | What it means |
+|---|---|
+| KEYS stick | The FAT32 USB stick labelled `KEYS` that one machine reads at its first start. |
+| `provision.json` | The settings file on the stick: hostname, role, network, cluster, storage, backups. |
+| `users.json` | The accounts to create. Only the pki stick has it. |
+| pki / worker | The first machine, which holds the full configuration, and the others, which only need keys to join. |
+| join code | The token and CA hash a worker uses to join the cluster. |
+| Vault | The cluster's safe for passwords and keys. |
+| `.provision-force` | An empty file that makes a machine read its stick again. |
+| break-glass key | An emergency SSH key for when nothing else works. |

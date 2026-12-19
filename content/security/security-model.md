@@ -1,11 +1,11 @@
 ---
-title: "HugMesh security model"
+title: "Security model"
 section: "security"
 slug: "security-model"
-summary: "The platform security model: every UI/API a distinct identity at three layers, with SELinux, mTLS and the role cascade confining runtime and network."
+summary: "What each layer protects: a separate identity per service, mTLS, SELinux and the role cascade."
 source_repo: "hugmesh-generator"
 source_path: "docs/SECURITY.md"
-source_ref: "1fa39582"
+source_ref: "hugmesh/hugmesh-generator@HEAD"
 ---
 
 Defense in depth: every application UI/API is meant to be a **distinct identity** at
@@ -35,6 +35,47 @@ image has been built or booted with it, so that an attach really succeeds is not
 proven (see the README roadmap). Lockdown selects
 `CONFIG_MODULE_SIG`, so modules built with the kernel are signed and an unsigned
 out-of-tree `.ko` is refused at runtime on every board.
+
+**The module-signing private key never ships (x86 live ISO, fixed 2026-11-11).** That
+signature is only worth something while `certs/signing_key.pem` stays private. The x86
+build system keeps its kernel tree in `/usr/src` (the stage4 tar has always excluded
+it), and the live ISO used to squash the whole build system, key included. Anyone with
+that ISO could sign a module that every kernel of the same build accepts under
+`lockdown=integrity`. The live pack now excludes `usr/src` (`live_squash_excludes`, both
+arms), and `live_root_gate` refuses a squashfs whose listing still names
+`signing_key.pem` or a `usr/src/linux*/certs/` dir, in both its listing arms
+(`unsquashfs`, and `rdsquashfs`, whose paths have no leading slash). The name match
+takes any `signing_key*.pem*` (a `.pem.bak` copy is the same key) and the basename of a
+non-default `CONFIG_MODULE_SIG_KEY`. With neither lister on the host the gate refuses
+instead of passing unchecked. The `--bundle-source` generator tree moved out of
+`/usr/src` to `/usr/share/hugmesh/generator-src` so the whole-directory exclude does not
+take it along. Live ISOs built
+before the fix, and images whose kernel came from the same cache entry, share a key that
+has to be treated as public. Rotating it means invalidating the x86 kernel cache and
+rebuilding.
+
+**The bundled generator source is tracked files only (fixed 2026-11-12).** A generator
+checkout in use holds gitignored secrets: `keys-out/` (cluster CA key, vault token,
+keystore passwords, OIDC client secrets), `tests/stack/.tls-front/ca.key`,
+`.e2e-credentials`, `.stack-src/`, local tool state, and with `-w` pointed inside the checkout
+the Secure Boot key. `--bundle-source` used to tar the whole checkout minus `.git` and
+`out/`, so all of that rode into every artifact built with the bundle. That meant the
+live ISO on older builds, and every artifact once the bundle left `/usr/src`. The Studio
+always asks for the bundle. The builder now stages only what `git ls-files` lists (or, in
+a bundled tree without `.git`, the `.hugmesh-bundle-files` manifest the previous bundle
+wrote). With neither, the build goes on without the bundle and warns. It never falls
+back to tarring the tree. A sysroot reused from an earlier run loses any bundle it holds
+when this build does not bundle. Tracked files shaped like a key or
+credential are left out, and `bundle_source_gate` re-checks the staged tree and fails the
+build on any key- or credential-shaped name or PEM private-key header. Images built with
+`--bundle-source` from a checkout holding such files before this fix carry them, and
+those secrets have to be rotated.
+
+The x86 kernel's post-`olddefconfig` hardening asserts and its compile/install/UKI recipe
+are two plain scripts, `scripts/_x86-kernel-asserts.sh` and
+`scripts/_x86-kernel-install.sh`. The builder runs them in the chroot, and the Studio's
+kernel reconfiguration runs the same two files, so an edited kernel passes exactly the
+asserts a fresh build passes.
 
 - **Pi (cross-built):** SELinux policy packages' `pkg_postinst` runs the *target*
   `semodule`, which can't execute under aarch64 cross-emerge — so `keys-provision`
@@ -125,6 +166,12 @@ columns are the design target; see the status note under the table.
 | `edge-ai` (ollama inference — GPU) | per-app SA | `s0:c73` | — | (non-Java: no JKS) |
 | `edge-ai-analysis` (task-oriented analysis API in front of edge-ai — optional, default-off) | per-app SA | `s0:c87` | — | (non-Java: no JKS) |
 | `character-studio` (ui) | per-app SA | `s0:c74` | — | — |
+| `games-ui` (the `games` federation remote — optional, games slug) | per-app SA | `s0:c88` | — | — |
+| `games-bff-db` (the games BFF's Postgres — optional, games slug) | (pod default SA) | `s0:c89` | (DB) | (non-Java: PEM, no JKS) |
+| `games-cassandra` (the games BFF's session store — optional, games slug) | (pod default SA) | `s0:c90` | (DB) | (non-Java: PEM, no JKS) |
+| `games-portal` (the standalone games site — optional, games slug) | (pod default SA) | `s0:c91` | — | — |
+| `games-cassandra-init` (the keyspace Job for games-cassandra — optional, games slug) | (pod default SA) | `s0:c92` | — | — |
+| `agent-gpu-proxy` (mTLS proxy to a pooled mesh-extension node's Ollama — edge-ai, only on nodes an admin pooled) | (pod default SA, no token) | `s0:c93` | — | (non-Java: PEM, the node's mesh-CA certificate) |
 | `image-builder` (app-image Kaniko build pods) | (per-build) | `s0:c75` | (build pod) | (non-Java: no JKS) |
 | `edge-ai-tts` (Piper TTS) | per-app SA | `s0:c72` | — | (non-Java: no JKS) |
 | meshbridge (Meshtastic ↔ Matrix bridge — optional, default-off) | `sa-meshbridge` | `s0:c76` | (Casdoor machine client — manual, see meshbridge ESO) | (non-Java: no JKS) |
@@ -146,9 +193,11 @@ category-isolated volumes.
 - *Casdoor user / role.* `manifests/casdoor/init-data-configmap.yaml` seeds only
   `svc-pki-gateway`, `svc-be-gateway`, `svc-fe-gateway` (`ROLE_GATEWAY`),
   `svc-api` (`ROLE_API`), `svc-admin-bff` (`ROLE_ADMIN_API`) and `svc-signup-gate`
-  (`ROLE_SERVICE`). The `casdoor-init` job also creates client-credentials
+  (`ROLE_SERVICE`) and `svc-test-ingest` (`ROLE_TEST_INGEST`, the test-runner Job's
+  ingest-only machine role) and `svc-mod-delegate` (`ROLE_MOD_DELEGATE`, mod-bff's ban and
+  domain-lock writes to admin-bff, acting for a verified moderator). The `casdoor-init` job also creates client-credentials
   machine apps for `user-bff` (`ROLE_API`), `matrix` / `mastodon` / `fragment-sync`
-  (`ROLE_USER`), `harbor` and `headscale`. The users and roles shown for the other
+  (`ROLE_USER`), `test-ingest` (`ROLE_TEST_INGEST`), `mod-delegate` (`ROLE_MOD_DELEGATE`), `harbor` and `headscale`. The users and roles shown for the other
   rows (`svc-gateway-superadmin`, `svc-federation`, `svc-mod-bff`, `svc-user-bff`,
   `svc-forum-bff`, `svc-wiki-bff`, `svc-service-catalog-ui`,
   `svc-character-forge-bff`, `ROLE_FEDERATION`, `ROLE_MOD_API`, `ROLE_USER_API`,
@@ -392,7 +441,7 @@ headscale so the rewritten file is the one in force.
   --advertise-tags=...`, which comes from `.tailscale.up_args` in `provision.json`
   (`keys-template/provision.json`, `keys-template/examples/`). `tagOwners` restricts
   those tags to the `hugmesh` headscale user (the preauth-key owner), so only
-  enrolled nodes can claim them. With OIDC join, the Casdoor `hugmesh/headscale`
+  enrolled nodes can claim them. That user owns **only** these membership tags. With OIDC join, the Casdoor `hugmesh/headscale`
   group gates enrolment (`allowed_groups`, matching the group's real
   `<owner>/<name>` claim shape — see `keys-template/headscale/config.yaml`) — two
   independent membership layers.
@@ -405,19 +454,71 @@ headscale so the rewritten file is the one in force.
 - **SSH is a separate, default-deny block.** `tailscale up --ssh` is on by default
   (`.tailscale.ssh`). The `ssh` section of the policy allows only the privileged
   user (`@@TS_SSH_USER@@`, rewritten by keys-provision; root and other accounts are
-  denied). The image bakes `policy.bootstrap.hujson`, which first boot stages as
+  denied), and only from `tag:superadmin`: every `ssh` rule's source in every
+  shipped and rendered policy is `tag:superadmin` and nothing else. Tailscale SSH
+  answers :22 itself, so the device's sshd key checks are not on that path and
+  whoever a rule names as its source gets a privileged session; `tag:hugmesh` and the
+  role tags are self-applied by every node holding a pre-auth key, so they are never
+  a source. The one :22 rule in `acls` is `tag:superadmin → tag:hugmesh:22`; without
+  it the superadmin's session could not reach the node. keys-provision refuses a
+  KEYS-stick policy (and a stick-supplied bootstrap) whose `ssh` rules name any other
+  source, under every spelling headscale reads: it stages the clean bootstrap or
+  removes those sources. The image bakes `policy.bootstrap.hujson`, which first boot stages as
   `/etc/headscale/policy.hujson` unless the KEYS stick carries its own
   `headscale/policy.hujson` (that wins). On the control node, `gen-headscale-policy.sh`
   (Layer A of the device-license registry) re-renders it from
   `policy.hujson.tmpl` after the first signature-verified registry export, with
-  one `ssh` edge per permitted operator and server-forced destination tags
+  one `ssh` edge per permitted operator and server-forced security tags
   (`tag:dev_*`, `tag:dom_*`, `tag:mesh_*`, `tag:superadmin`, set by
-  `hugmesh-headscale-forcetags`, which no node can self-advertise). See
+  `hugmesh-headscale-forcetags`). Every policy gives these tags an **empty owner
+  list**, and that is what stops a node self-advertising them: headscale 0.23 grants a
+  node its forced tags plus every advertised tag its own user owns, so a security tag
+  owned by `hugmesh` could be claimed by anyone holding a pre-auth key.
+  keys-provision refuses to load a KEYS-stick policy that gives one an owner, and a
+  key minted by the Studio may not carry one (headscale forces a key's tags at join).
+  The check reads owners the way headscale does: under a case variant such as
+  `TagOwners` and in every repeat of a `tagOwners` member (headscale's Go JSON
+  decoder honours both; a plain `.tagOwners` query saw neither). A refused policy is
+  replaced by the clean baked bootstrap policy, or, with no clean bootstrap, by the
+  same policy with those owners emptied and checked again. Everything else **fails
+  closed**: a policy that can be neither narrowed nor read, and no policy at all, get
+  a static deny-all policy (no ACL, no SSH rule, no tag owner: nodes join but reach
+  nothing and cannot claim a tag), first-boot health is marked UNPROTECTED in
+  `/run/hugmesh/firewall-health/headscale_policy.unprotected` (with an ERROR line in
+  `/var/log/keys-provision.log` and a `daemon.crit` syslog line), and when even the
+  deny-all policy cannot be written headscale is not started. The first verified
+  Layer-A sync, or re-provisioning with a clean policy, replaces the deny-all policy. See
   [`docs/DEVICE-REGISTRY-KEY-ROTATION.md`](DEVICE-REGISTRY-KEY-ROTATION.md).
+  All of these checks are on `/etc/headscale/policy.hujson`, and headscale loads the
+  file its own configuration names, which comes from the KEYS stick. So right before
+  starting headscale, keys-provision asks headscale itself (`headscale dumpConfig`, the
+  same config search and resolution `headscale serve` does) what it will load, and
+  starts it only on `policy.mode: file` with `policy.path: /etc/headscale/policy.hujson`.
+  A stick config that names another file (another stick file such as `acl.hujson`
+  could own `tag:superadmin`), names none (headscale then runs allow-all), selects
+  database mode, uses a relative path, or cannot be read is **refused**: headscale is
+  not started, health is marked UNPROTECTED with `state=not-started`, and the config
+  is moved aside to `/etc/headscale/config.*.refused`, because OpenRC's `restart`
+  starts a stopped service and later steps restart headscale (the CP DNS record, the
+  Layer-A policy-sync apply leg). `publish_cp_dns_record`, which rewrites
+  `config.yaml` after that first check, runs the same check again before its restart.
+  Measured on
+  headscale 0.23.0, a line-by-line read of `config.yaml` is not enough to know the
+  answer (case-variant and dotted keys, `<<:` merges, CR/NEL/U+2028 line breaks, a
+  quoted scalar that swallows a later `policy:` block, a second YAML document, a
+  `config.json` beside the yaml). The boundary: the check runs `headscale dumpConfig`
+  with every `HEADSCALE_*` variable unset, so it reads the configuration FILES only.
+  headscale also reads `HEADSCALE_*` variables from the daemon's own environment
+  (for example `HEADSCALE_POLICY_MODE`, `HEADSCALE_POLICY_PATH`), and those override the
+  file. What is known: `specs/etc/init.d/headscale` sets none, as of this writing. What
+  is NOT checked, by this check or by any guard: that no variable reaches the daemon
+  after the gate has passed (an `/etc/conf.d/headscale` that exports one, a later init
+  step, a host environment). Such a variable could point the daemon at a different
+  policy file, or at database mode, after the check approved the config. This is a
+  residual risk, not a closed one.
   `specs/etc/headscale/policy.hujson` is a reference copy that the builders no
   longer bake; neither it nor `keys-template/headscale/policy.hujson` carries the
-  any-to-any rule, though the header comments of both still describe the old
-  full-mesh policy.
+  any-to-any rule (their header comments say it was dropped).
 - **Pods/services as one LAN.** Each node advertises the cluster pod
   (`10.244.0.0/16`) and service (`10.96.0.0/12`) CIDRs
   (`--advertise-routes=...`) and accepts approved routes (`--accept-routes`).
@@ -452,9 +553,81 @@ is only an ultimate fallback.
 
 The tailscale **client** mirrors this. An empty `.tailscale.login_server` defaults to
 the same resolved endpoint on the control node. On a worker or additional control
-plane it defaults to `resolve_control_endpoint`, which takes the override, then the
-baked `HEADSCALE_URL`, then the pki node's LAN IP from `.nodes[]`. A worker never
-points at its own LAN IP.
+plane it defaults to `resolve_control_endpoint`. A worker never points at its own LAN
+IP. Precedence, highest first:
+
+1. `provision.json .headscale.server_url`;
+2. `.mesh.endpoint`;
+3. **before go-live only**: the pki node's confirmed LAN address,
+   `http://<.mesh.pki_lan_ip>:8080`. "Before go-live" means both of these hold:
+   - this node is not past go-live itself, by the predicate `hugmesh-go-live`
+     uses: `/etc/hugmesh/release-state` is not `public` and the
+     `/etc/hugmesh/go-live` marker is absent (an absent release-state file is
+     internal);
+   - the baked `HEADSCALE_URL` does **not** answer as a control server. The
+     node's image cannot know that the mesh went live after the image was built,
+     so keys-provision asks: `GET <baked URL>/key?v=<the client's capability
+     version>`, the first request `tailscale up` makes, must return a Noise
+     machine key (`mkey:` + 64 hex). curl verifies https against the node's trust
+     store, follows no redirect and is bounded (4 s; the LAN address 3 s). A
+     captive portal, a parked name, an HTTP error or a certificate that does not
+     verify is "does not answer";
+4. the baked brand `HEADSCALE_URL`;
+5. the pki row of `.nodes[]` (`http://<ip>:8080`).
+
+Why step 3 exists: a worker's first boot happens before any public name answers, so
+a baked public `HEADSCALE_URL` in step 4 left a LAN-first mesh (no public DNS, IP or
+port-forward) with workers that never reached their control plane.
+`.mesh.pki_lan_ip` is written only by `gen-provision-keys.sh --pki-ip` (the Studio
+requires it for a mesh, with a static IP or a DHCP reservation behind it). The pki
+row of `.nodes[]` is the template's example address (`10.0.0.10`) unless someone
+edited it, so it stays below the baked URL. A malformed value in either is dropped,
+never interpolated.
+
+After go-live, step 3 is skipped and the baked URL wins again: on a node past
+go-live itself without asking anything, and on **every** other node as soon as the
+baked URL answers, whatever its image and whether or not it is on the pki's LAN.
+The baked URL is asked first in every round and wins when both answer, so a worker
+of a live mesh never contacts the pki LAN address at all (a worker on some other
+LAN does not offer its pre-auth key to whatever holds that RFC1918 address there).
+Before go-live it does: a worker on the pki's LAN offers its pre-auth key to
+`http://<pki_lan_ip>:8080` over plain HTTP, as a mesh with no baked URL always has
+(headscale's Noise channel protects the exchange, but anything that holds that
+address on that LAN receives the key). The static IP or DHCP reservation the Studio
+requires is what keeps that address the pki's.
+
+keys-provision runs once and tailscaled keeps the login server it is given, so the
+two are asked in rounds (2 s apart) until one answers, for at most
+`.mesh.control_probe_wait` seconds (0-600, default 45): a Wi-Fi profile the same run
+installed, or a NIC still waiting for DHCP, does not pin the wrong answer. The usual
+first boot pays one round. When neither answers within the wait the LAN address is
+kept (before go-live is the default), with a WARNING saying that a node of a live
+mesh off the pki's LAN will not join until it is provisioned again with a working
+uplink (`.provision-force`) or its stick names `.mesh.endpoint`. Every platform's
+base `packages.list` requests `net-misc/curl` (it is also in every stage3 seed), so
+the question can be asked on every image; an image with no curl keeps the LAN
+address and says so. A worker that joined over the LAN keeps that login server;
+changing it later needs `tailscale up --login-server=<new> --force-reauth`.
+
+**The pki side.** The pki node's own `server_url` still follows `resolve_endpoint`
+above, so a pki baked with a public `HEADSCALE_URL` advertises that URL while its
+workers dial its LAN address. Registration and the netmap do not depend on it; the
+embedded DERP region's host and the OIDC callback do. Before go-live the LAN peers
+connect directly, so relay through that host is what is lost.
+
+**The firewall.** As built, nothing blocks the LAN dial: no shipped image enables
+firewalld (x86 ships it but does not enable it; ARM leaves it out), and the nftables
+tables (`hugmesh-firewall-reconcile`, `hugmesh-coturn-firewall`) do not drop
+headscale's port. An operator who enables firewalld on an `ENV=prod` x86 image gets
+its baked `DefaultZone=drop` with only `tailscale0`/`lo` trusted, which would drop
+a worker that has not joined yet. For that case `provision_headscale` writes
+headscale's listen port to `/etc/hugmesh/headscale-lan-control`, and
+`hugmesh-coturn-firewall` (boot and a 60 s cron) admits that port over TCP **from
+the RFC1918 ranges only** (one runtime rich rule each for `10.0.0.0/8`,
+`172.16.0.0/12` and `192.168.0.0/16`). It records the port it admitted in
+`/run/hugmesh/headscale-lan-control.fw` and, when the marker goes or the port
+changes, removes only rules of that exact shape for a recorded port: an operator's
+rich rule for any other port is never touched.
 
 A public facade (`scale.<domain>`) can be published later without re-imaging. The
 MagicDNS control-plane name stays stable across the IP→domain transition, so clients

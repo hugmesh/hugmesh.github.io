@@ -1,11 +1,11 @@
 ---
-title: "The build matrix — every option, every channel, verified"
+title: "Build matrix"
 section: "reference"
 slug: "build-matrix"
-summary: "The canonical platform x role x env build matrix, four build channels, the all-options-in-all-menus rule and the matrix-check harness."
+summary: "Every platform, role and environment you can build, and through which channel."
 source_repo: "hugmesh-generator"
 source_path: "docs/BUILD-MATRIX.md"
-source_ref: "94f21156"
+source_ref: "hugmesh/hugmesh-generator@HEAD"
 ---
 
 _State key: **✅ shipped** (on `main`) · **🚧 in-flight** · **🔭 planned**._
@@ -98,7 +98,7 @@ new builders" below.
 **Arch-first device taxonomy** ✅ (Studio) / 🔭 (menu, CLI guided help): the
 Studio's machine tier now offers an architecture selector over a family-grouped
 **device catalog** (`studio/hugmesh_studio/core/device_catalog.py` +
-`core/device-catalog.json`). The catalog carries the #351 honesty statuses:
+`core/device-catalog.json`). The catalog carries three honesty statuses:
 supported; experimental (labelled); unsupported (visible but not selectable, with
 the reason shown). A device is exactly a `(platform, board)` pair, and its roles
 are **derived** from `ROLE_CHOICES` + `rpi_boards_for_role()`. This regroups
@@ -109,6 +109,18 @@ selection and leaves emission untouched; the GUI column and the byte-identical
 (6 assertions) pins its honesty. The ncurses menu and CLI guided help should
 render from that committed JSON; see the PARITY-TODO in
 [`docs/STUDIO-WIZARD-FLOW.md`](STUDIO-WIZARD-FLOW.md).
+
+**Promoting a board needs mainline evidence.** A catalog row that is not x86-64
+cannot move from unsupported to experimental or supported unless
+`studio/evidence/mainline-evidence.json` gives it a "found" verdict: a mainline U-Boot
+defconfig and a Linux device tree, each found at a named release tag (hugmesh-generator#1057).
+`scripts/mainline-evidence.py` does the lookup. It clones both trees at their tags
+(shallow, blobless), records each part's path and git blob id, or what was searched
+when nothing was found. Run it with no flag to check the committed file against
+upstream (exit 1 on drift), and with `--write` to refresh it. It needs network
+access, so CI does not run it; `studio/tests/test_mainline_evidence.py` checks the
+committed file offline and refuses the promotion. Evidence is necessary for
+promotion, never sufficient: the board still needs a builder that supports it.
 
 Every channel is crossed with the **build ENV** (`test` | `prod`), passed as
 `--env` to the builders and as `ENV=` through make. See the
@@ -129,8 +141,8 @@ The standalone/LUKS posture **is** reachable through this channel on rpi5, frite
 and every Orange Pi platform, mirroring x86's standalone-thin, standalone-thick
 and standalone-unaffiliated roles. rpi5 gets a dedicated `standalone-desktop` role
 token, because it already has a role axis to extend. Frite and the Orange Pi
-platforms have no role axis, so they signal the posture with a `standalone`
-*flavor* value. Both normalize onto the real build target plus
+desktops have no desktop role axis (the Orange Pi 5 and 4 LTS node roles refuse
+`--standalone`), so they signal the posture with a `standalone` *flavor* value. Both normalize onto the real build target plus
 `--standalone`/`--local-user` (see the `HARDWARE_CLASS` convention in the header
 of `docker/build-image.sh`). Jetson is the one deliberate exception. Its builder
 hard-errors on `--standalone` and `--encrypt-root`: the Orin's single boot+root
@@ -142,7 +154,7 @@ EXCEPTION" note in the same header).
 ## The canonical matrix — `tests/build-matrix/matrix.tsv`
 
 One row per buildable image cell `(platform, role, env, board, flavor,
-desktop)`; `-` marks an axis a platform does not have. **172 cells** today
+desktop)`; `-` marks an axis a platform does not have. **170 cells** today
 (includes 16 JOB-channel-only standalone-posture probe rows, see below):
 
 ### The role vocabulary — one spelling, everywhere
@@ -157,7 +169,7 @@ sources that file, and `studio/hugmesh_studio/core/roles.py` reads it:
 | `backend` | backend k8s worker | x86, rpi5, orangepi5 |
 | `frontend` | frontend k8s worker | x86, rpi5, orangepi5, orangepi4-lts |
 | `backend-gpu` | backend worker + GPU, no inference service | x86, jetson |
-| `omnibus` | every cluster role on one node | x86, jetson, rpi5 (Pi 4 / Pi 5), orangepi5 |
+| `omnibus` | every cluster role on one node | x86, jetson, rpi5 (Pi 5 only: omnibus needs 16 GB), orangepi5 |
 | `edge-ai` | GPU inference node (OpenAI-compatible model API) | x86, jetson |
 | `generic` | plain unbranded arm64 server | rpi5 |
 | `laptop` `chromebook` `desktop` | person-device desktops | x86 (+ `desktop` on rpi5/jetson) |
@@ -168,9 +180,13 @@ repo; hardware validation pending) and installer-only. On a Raspberry Pi or an O
 Pi, a node role takes the board's RAM as `--ram-gb N` (`RAM_GB=N` in make and
 build-all, the RAM column in the Studio worklist, the RAM picker in the menu, a
 trailing `.<N>gb` field on the Job channel): one image serves every RAM size a board
-is sold with, so the build cannot see it. `omnibus` REQUIRES it and needs 8 GB or
-more; pki/backend/frontend are refused below 4 GB when it is given
-(`HUGMESH_ROLE_MIN_RAM_GB` in `scripts/_roles-lib.sh`). The Orange Pi 4 LTS (4 GB,
+is sold with, so the build cannot see it. `omnibus` REQUIRES it and needs 16 GB or
+more; backend is refused below 8 GB and pki/frontend below 4 GB when it is given
+(`HUGMESH_ROLE_MIN_RAM_GB` in `scripts/_roles-lib.sh`). A board that is not sold
+with enough RAM for a role is refused it outright, so the Pi 4 (8 GB at most) is
+never an omnibus. The numbers come from the live single-node kind cluster: every
+namespace together asks the scheduler for about 8.3 GiB of memory, the backend
+tier alone for 4 GiB. The Orange Pi 4 LTS (4 GB,
 16 GB eMMC) builds only `frontend`; the Allwinner boards and Frite build no node role.
 Every refusal names its reason (`HUGMESH_ROLE_REFUSAL`).
 
@@ -202,11 +218,11 @@ token and the label key are fully decoupled.
 
 | Platform | Builder | Cells | Axes |
 |---|---|---|---|
-| **rpi5** | `build-rpi5-stage4.sh` | board `rpi5`(default): 5 roles × 2 env = 10; board `rpi4`: 5 roles × 2 env = 10 + 2 `standalone-desktop` probe rows; board `rpi3`: 1 role × 2 env = 2 → **24** | roles `pki backend frontend omnibus desktop` (rpi5/rpi4 — all 5; omnibus rows are probed with `--ram-gb 8`); `desktop` only on `rpi3` (1 GB RAM has no headroom for the k8s cluster-node stack); board `rpi5\|rpi4\|rpi3`; JOB-channel-only role `standalone-desktop` (resolves the same `--role desktop`, plus `--standalone`) |
+| **rpi5** | `build-rpi5-stage4.sh` | board `rpi5`(default): 5 roles × 2 env = 10; board `rpi4`: 4 roles × 2 env = 8 + 2 `standalone-desktop` probe rows; board `rpi3`: 1 role × 2 env = 2 → **22** | roles `pki backend frontend omnibus desktop` (rpi5 — all 5, omnibus rows probed with `--ram-gb 16`; rpi4 — all but omnibus, which needs 16 GB and a Pi 4 has 8 GB at most); `desktop` only on `rpi3` (1 GB RAM has no headroom for the k8s cluster-node stack); board `rpi5\|rpi4\|rpi3`; JOB-channel-only role `standalone-desktop` (resolves the same `--role desktop`, plus `--standalone`) |
 | **x86** | `build-x86-host-stage4.sh` | 12 roles × 2 env = **24** | nodes `pki backend frontend backend-gpu`, `omnibus`, `edge-ai`, clients `laptop chromebook desktop`, `standalone-thin standalone-thick standalone-unaffiliated` |
 | **frite** | `build-frite-stage4.sh` | 3 boards × 3 flavors × 2 desktops × 2 env = 36 + 2 `standalone` probe rows → **38** | board `la-frite\|le-potato\|sweet-potato`, flavor `live\|installer\|both`, desktop `light\|none`; JOB-channel-only flavor `standalone` (normalizes to `installer`, plus `--standalone`) |
 | **jetson** *(EXPERIMENTAL)* | `build-jetson-stage4.sh` | 4 roles × 2 env on `orin-nano` + 3 boards × 2 env on `edge-ai` = **14** | roles `edge-ai backend-gpu omnibus desktop`; board `orin-nano\|orin-nano-4gb\|orin-nx-8gb\|orin-nx-16gb` (non-default boards carried on the headline `edge-ai` role); deliberately **no** standalone token (see above) |
-| **orangepi5** *(EXPERIMENTAL)* | `build-orangepi5-stage4.sh` | desktop: 2 boards × 3 flavors × 2 env = 12 + 2 `standalone` probe rows; nodes: 4 roles × 2 boards × 2 env = 16 (installer) → **30** | board `orange-pi-5-plus\|orange-pi-5` (RK3588 vs RK3588S), flavor `live\|installer\|both` for the `desktop`; cluster node roles `pki backend frontend omnibus` are installer-only (`--flavor live\|both` is refused) and omnibus rows are probed with `--ram-gb 8`; JOB-channel-only flavor `standalone` (normalizes to `installer`, plus `--standalone`) |
+| **orangepi5** *(EXPERIMENTAL)* | `build-orangepi5-stage4.sh` | desktop: 2 boards × 3 flavors × 2 env = 12 + 2 `standalone` probe rows; nodes: 4 roles × 2 boards × 2 env = 16 (installer) → **30** | board `orange-pi-5-plus\|orange-pi-5` (RK3588 vs RK3588S), flavor `live\|installer\|both` for the `desktop`; cluster node roles `pki backend frontend omnibus` are installer-only (`--flavor live\|both` is refused) and omnibus rows are probed with `--ram-gb 16`; JOB-channel-only flavor `standalone` (normalizes to `installer`, plus `--standalone`) |
 | **orangepizero2** *(EXPERIMENTAL)* | `build-orangepi-zero2-stage4.sh` | 1 role (`appliance`) × 3 flavors × 2 env = 6 + 2 `standalone` probe rows → **8** | flavor `live\|installer\|both`; headless only — Allwinner H616 has no mainline display-engine driver, so this platform never gets a `desktop` role; JOB-channel-only flavor `standalone` (normalizes to `installer`, plus `--standalone`) |
 | **orangepizero2w** *(EXPERIMENTAL)* | `build-orangepi-zero2w-stage4.sh` | 1 role (`appliance`) × 3 flavors × 2 env = 6 + 2 `standalone` probe rows → **8** | flavor `live\|installer\|both`; the Zero 2's Allwinner H618 sibling — same headless-only rationale (identical DE33 display engine, no mainline driver) and NO onboard Ethernet (USB-Ethernet-first); JOB-channel-only flavor `standalone` (normalizes to `installer`, plus `--standalone`) |
 | **orangepizero3** *(EXPERIMENTAL)* | `build-orangepi-zero3-stage4.sh` | 1 role (`appliance`) × 3 flavors × 2 env = 6 + 2 `standalone` probe rows → **8** | flavor `live\|installer\|both`; the Zero 2's Allwinner H618 sibling — same headless-only rationale (identical DE33 display engine, no mainline driver) but onboard Gigabit Ethernet is BACK (Ethernet-first, unlike the Zero 2W); JOB-channel-only flavor `standalone` (normalizes to `installer`, plus `--standalone`) |
@@ -536,6 +552,49 @@ orchestrator, not a dry run, so the `matrix.tsv`/`check.sh` harness above does n
 verify it. A new platform lands here in the *same* change as its
 `matrix.tsv`/`check.sh` wiring, not afterwards.
 
+## SELinux by architecture
+
+Every image carries the hardened SELinux profile except riscv64. Gentoo ships no
+hardened or SELinux profile for riscv, so riscv64 images ship labelled
+**no SELinux** (operator decision, 2026-11-12, hugmesh-generator#1059). The riscv64
+builder uses the plain `rv64/lp64d` profile. It does not assemble a
+`features/selinux` stack.
+
+<!-- selinux-by-arch:begin -->
+| Architecture | SELinux | Portage profile |
+|---|---|---|
+| x86-64 | yes | `default/linux/amd64/23.0/hardened/selinux` |
+| arm64 | yes | `default/linux/arm64/23.0/hardened/selinux` |
+| armv7 | yes | no builder |
+| riscv64 | no SELinux | `default/linux/riscv/23.0/rv64/lp64d` (builder not yet written: hugmesh-generator#1063) |
+<!-- selinux-by-arch:end -->
+
+Each surface says the same thing, from one of two sources:
+
+- **The device catalog.** Each arch row in `studio/hugmesh_studio/core/device-catalog.json`
+  has a `selinux` flag, and the riscv64 label reads "RISC-V 64 (no SELinux; no builder
+  yet)". The Studio's architecture buttons and `docs/catalog/image-catalog.json`
+  (`archs[].selinux`) both show it. So will the text UI's device browser and
+  `--list-devices`, which print the arch label.
+- **`scripts/_selinux-posture-lib.sh`.** Every builder's summary prints an `SELinux:`
+  line from the profile the build actually selected. It reads `no SELinux — …` for
+  riscv64, and it says `MISSING` or `WRONG` when the profile and the architecture
+  disagree. `publish-manifest.json` records `"selinux": true|false` for each image.
+
+`tests/scripts/test-riscv64-no-selinux.sh` fails in two cases:
+
+- something riscv64 claims SELinux: the catalog flag, a `specs-riscv64*` profile, a
+  riscv64 builder's summary, or this table;
+- an image of another architecture loses SELinux: a catalog flag, any other
+  `specs-*/portage/profile/parent`, or a builder that does not print the line.
+
+**What enforcing would need.** No riscv profile exists to build on. A
+project-assembled stack of `rv64/lp64d` + `features/hardened` + `features/selinux`
+would have to reach enforcing at boot under `qemu-system-riscv64 -M virt`. That run
+has not been made. Its result belongs on hugmesh-generator#1059, together with
+whether a Firefox source build completes for riscv64. Until then, riscv64 stays
+"no SELinux".
+
 ## Related
 
 - Channel parity per feature area: [`docs/STANDALONE-DESKTOP.md`](STANDALONE-DESKTOP.md),
@@ -563,6 +622,28 @@ verify it. A new platform lands here in the *same* change as its
   `OPI3LTS_*` builder vars, `orangepi3lts` Python/function stem, `orange-pi-3-lts`
   device id, and the same for `orangepi4-lts` (`ORANGEPI4LTS_*` env prefix,
   `orange-pi-4-lts` device id). A fifth spelling fails the run.
+- **Catalog agreement, in this repo and across it**:
+  `tests/scripts/test-catalog-internal-consistency.sh` holds
+  `docs/catalog/image-catalog.json` and `docs/catalog/packages-catalog.json` to the
+  same platform keys and the same role ids, per platform — the two catalogs this
+  repo owns must agree with EACH OTHER before either is vendored anywhere. The
+  cross-repo half of that contract lives outside this repo: `hugmesh-admin-bff-api`
+  vendors a copy of both files and compares them against this repo's originals in
+  its own pull-request check (`ImageCatalogDriftTest`); when either catalog changes
+  here, that vendored copy has to be re-vendored there (see "Order matters" in this
+  repo's `CLAUDE.md` and `docs/RELEASING.md`) — this repo's guard cannot see that
+  drift, only admin-bff's can.
 - **🔭 planned**: run `make matrix-check` as a fail-closed GitLab lint stage
   alongside the other `tests/scripts/*` gates (CI images need `pytest` for the GUI
   leg). Today neither `.gitlab-ci.yml` nor `.github/workflows/` names it.
+
+## Build source freeze and portage sync
+
+A build runs for hours, so `/src` inside the builder is not the live checkout. `scripts/snapshot-src.sh`
+copies the source into `$(WORK_DIR)/src-snapshots` when the build starts. `SRC_REF` picks what is frozen:
+`origin/main` (the default, fetched first), `worktree` (your current local changes), or any branch, tag or
+sha. `SRC_SNAPSHOT=0` goes back to mounting the live checkout.
+
+Every image also refreshes the Gentoo portage tree in its chroot before emerging anything, through
+`scripts/sync-portage-tree.sh`. Set `HUGMESH_PORTAGE_SYNC=0` to skip it, or `HUGMESH_PORTAGE_MAX_AGE_H` to
+reuse a tree younger than that many hours.

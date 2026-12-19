@@ -1,11 +1,11 @@
 ---
-title: "Godot export tools (real maker builds)"
+title: "Godot export tools"
 section: "games"
 slug: "godot-export-tools"
-summary: "How the maker services export a generated Godot project to a playable WASM bundle via a headless Godot release export."
+summary: "How the makers export a generated Godot project to a playable WASM bundle."
 source_repo: "hugmesh-games"
 source_path: "tools/godot-export/README.md"
-source_ref: "f3c3208"
+source_ref: "hugmesh/hugmesh-games@HEAD"
 ---
 
 The RPG and VN makers turn the author's data into a Godot 4 project, then export it to a
@@ -17,7 +17,7 @@ things:
 - the matching Web export templates for that binary version
 
 Both builder images (`rpg-builder/Dockerfile`, `vn-builder/Dockerfile`) already carry
-Godot 4.6 and its templates (build arg `GODOT_VERSION`, default `4.6-stable`; set
+Godot 4.7.2 and its templates (build arg `GODOT_VERSION`, default `4.7.2-stable`; set
 `GODOT_RELEASE_BASE_URL` to pull from an internal mirror). The dev overlay
 [`docker-compose.godot.yml`](../../docker-compose.godot.yml) bind-mounts host copies over
 them instead, so this directory is what that overlay reads.
@@ -31,12 +31,12 @@ overlay below, to get a real multi-MB WASM bundle.
 
 ```
 tools/godot-export/
-  godot/godot                 # the Godot 4.6 binary (chmod +x), mounted at /opt/godot
+  godot/godot                 # the Godot 4.7 binary (chmod +x), mounted at /opt/godot
   templates/<version>/        # Web export templates, mounted at
                               #   /root/.local/share/godot/export_templates/
 ```
 
-`<version>` must match the editor that produced the templates, e.g. `4.6.stable`.
+`<version>` must match the editor that produced the templates, e.g. `4.7.2.stable`.
 
 > **Version-string skew (binary vs templates).** Godot resolves templates under
 > `…/export_templates/<binary-version>.stable/`. If your binary is e.g. `4.6.3`
@@ -54,13 +54,13 @@ tools/godot-export/
 ## Populate it
 
 ```bash
-make godot-export-tools        # downloads + unpacks the pinned Godot 4.6 + Web templates here
-                               # (GODOT_MAKER_VERSION, default 4.6-stable)
+make godot-export-tools        # downloads + unpacks the pinned Godot 4.7 + Web templates here
+                               # (GODOT_MAKER_VERSION, default 4.7.2-stable)
 ```
 
-(or do it by hand from https://godotengine.org/download — grab `Godot_v4.6-stable_linux.x86_64`
-into `godot/godot` and the `Godot_v4.6-stable_export_templates.tpz`, unzip its `templates/`
-into `templates/4.6.stable/`.)
+(or do it by hand from https://godotengine.org/download — grab `Godot_v4.7.2-stable_linux.x86_64`
+into `godot/godot` and the `Godot_v4.7.2-stable_export_templates.tpz`, unzip its `templates/`
+into `templates/4.7.2.stable/`.)
 
 ## Run a real build
 

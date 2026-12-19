@@ -1,11 +1,11 @@
 ---
-title: "Hardened standalone NVIDIA desktop images"
+title: "Hardened standalone desktop"
 section: "devices"
 slug: "standalone-desktop"
-summary: "Hardened standalone NVIDIA desktop images that are neither mesh clients nor cluster nodes, with a normal local password login."
+summary: "A hardened Gentoo desktop with a normal local login, not part of any mesh."
 source_repo: "hugmesh-generator"
 source_path: "docs/STANDALONE-DESKTOP.md"
-source_ref: "1fa39582"
+source_ref: "hugmesh/hugmesh-generator@HEAD"
 ---
 
 The generator builds **self-contained hardened desktop** images. They are NOT
@@ -179,12 +179,58 @@ nothing until an e-ink panel is attached. The old `FB_AUO_K190X` drivers left
 mainline and are not built.
 
 ### Local user with a password (no SSO)
-`--local-user NAME` + `--local-pass PASS` create a normal user. The build hashes
-the password (yescrypt `$y$` where the build host's libcrypt supports it,
-SHA-512 crypt `$6$` otherwise). **The plaintext is never baked.** With no
-`--local-pass`, first boot mints a random one-time password and prints it once to
-the console. `wheel` is the sudo path. `--skip-sso` removes the Casdoor/OIDC
-desktop login from any client image (auto-on for standalone).
+`--local-user NAME` + `--local-pass-file FILE` (or `--local-pass PASS`) create a
+normal user. The build hashes the password (yescrypt `$y$` where the build host's
+libcrypt supports it, SHA-512 crypt `$6$` otherwise). **The plaintext is never
+baked.** `--local-pass-file` reads it from a file, which keeps it off every
+process argv (`ps`, `/proc/<pid>/cmdline`, `docker inspect`); the Studio and the
+TUI always pass it that way, through a private 0600 file removed when the build
+ends. The account is **not an administrator unless the build asks**:
+`--local-admin` (the Studio's *Administrator* box) is the only thing that lets it
+use sudo, on every image (see the table below). `--skip-sso` bakes the Casdoor/OIDC greeter
+sign-in OFF on any client image (auto-on for standalone); the greeter then says
+so, and an administrator can turn it on later with `sso-greeter configure
+--enable --issuer https://...` (see `docs/DESKTOP-LOGIN-SSO.md`). Nothing is
+contacted until that happens and a user chooses SSO at the greeter.
+
+**The same Login Password works on every image, not only standalone.** First boot
+applies the hash on standalone, tailnet-only and mesh images alike:
+
+| Image at first boot | Local account | with `--local-admin` |
+|---|---|---|
+| standalone | the only login; **not** in `wheel`; root locked | in `wheel` (sudo) |
+| not standalone, no KEYS users | replaces the keyless fallback; **not** in `wheel`; root locked | in `wheel` (sudo) |
+| not standalone, KEYS-provisioned users | **additional** account, not in `wheel`, `/etc/sudoers` untouched; a KEYS account with the same name keeps its KEYS password (the console says so) | sudo through `/etc/sudoers.d` only, never `wheel` |
+| not standalone, no password, no KEYS users (keyless fallback) | random one-time password; **not** in `wheel`; root locked | in `wheel` (sudo) |
+
+**No administrator unless asked.** Without `--local-admin`, a standalone image or
+a keyless boot has **no local account that can use sudo**: the local account is a
+plain user and root stays locked (it is never unlocked to make up for it). The
+builder warns about this at build time (`No --local-admin: ...`), the Studio says
+it under the *Administrator* box, and first boot writes it to the console (`is NOT
+an administrator`). A mesh-associated image is administered through its KEYS
+users and the SSO `desktop-sudo` claim instead; a standalone image with SSO turned
+on gives `wheel` to an SSO user only for the IdP admin role
+(`docs/DESKTOP-LOGIN-SSO.md`). To administer a standalone box, build it with
+`--local-admin`. The shared `%wheel ALL=(ALL) ALL` line is still written on a
+keyless or standalone first boot: being *in* `wheel` is the opt-in part.
+
+With no password on a standalone *desktop*, the Studio, the TUI **and the builder**
+refuse to build: root is locked and there is no KEYS stick or SSO, so this account
+is the only way in, and a one-time password printed to a console behind the
+graphical greeter is no login. The headless appliances (orangepizero2 / -2w /
+-zero3 / -3-lts) still accept no password: their serial console is the login
+surface, so first boot's random one-time password, printed there, is usable. On a
+non-standalone image with no password, a keyless first boot makes the account
+with a random one-time password on the console, as before.
+
+The Studio and the TUI ask for this password twice. A restarted Studio session
+whose build used one asks for it again on the progress page (it is never saved
+with a session or config). The Calamares installer does not ask for an account;
+the installed system's first boot creates this one. First boot creates any
+supplementary group the image lacks (`games` has no `acct-group` in ::gentoo),
+checks every step, and on a failure says so on the console and retries on the
+next boot instead of falling back to a random password.
 
 ### LUKS2 full-disk encryption (installed system)
 The **installer prompts for a system root-unlock passphrase** (distinct from the
@@ -264,8 +310,9 @@ The posture is also available as orthogonal flags on the `laptop`/`chromebook`/
 `--standalone`/`--local-user`/`--local-pass`/`--encrypt-root` are **not x86-only**.
 Every ARM builder **except Jetson** (see below) composes them onto its own
 desktop-shaped role. `build-rpi5-stage4.sh` takes `--role desktop --standalone`.
-Frite, Orange Pi 5 and Orange Pi 4 LTS have a single client-desktop role and no
-`--role` axis, so `--standalone` alone is enough:
+Frite has a single client-desktop role and no `--role` axis; on the Orange Pi 5
+and Orange Pi 4 LTS the default role is that desktop (their `--role` axis adds
+cluster node roles, which refuse `--standalone`). So `--standalone` alone is enough:
 
 ```sh
 ./build-frite-stage4.sh    --board la-frite --standalone --encrypt-root \
@@ -278,6 +325,10 @@ Frite, Orange Pi 5 and Orange Pi 4 LTS have a single client-desktop role and no
 
 `--standalone` cascades `SKIP_MESH=true SKIP_TAILSCALE=true` on every platform,
 as on x86. Neither route depends on a mesh, tailnet or Casdoor SSO.
+`--with-tailscale` keeps the tailnet client on a standalone desktop, as on x86, so
+the greeter SSO can reach an IdP over a tailnet (situation 2 in
+[DESKTOP-LOGIN-SSO.md](DESKTOP-LOGIN-SSO.md#situations)). The image stays
+standalone and ungoverned.
 
 ### LUKS2 install model: cross-host vs. on-device
 
@@ -379,9 +430,14 @@ above is identical to x86's.
 | `archive` | Unpack a bundled `$HOME` tarball (`--include-home-archive`) — good for a laptop with no data disk. |
 | `restore` | Decrypt + unpack an **encrypted full-home backup** (`--home-backup FILE\|auto`; `auto` scans attached USBs). |
 
-- `--home-encrypted` layers **per-user eCryptfs on top of the LUKS2 root**
+- `--home-encrypted` prepares **per-user eCryptfs on top of the LUKS2 root**
   (login-password unwrapped), the same double layer this build host uses. It adds
-  the kernel `ecryptfs.config` and `ecryptfs-utils`, and wires `pam_ecryptfs`.
+  the kernel `ecryptfs.config` and `ecryptfs-utils`, and wires `pam_ecryptfs` at
+  the END of each system-auth stack (never straight after pambase's
+  `[success=1 ...] pam_unix.so`, whose skip would then land on
+  `pam_faillock.so authfail` and reject every correct password). Moving the home
+  into eCryptfs is **not automatic**: as root, with the user logged out, run
+  `ecryptfs-migrate-home -u <user>`.
 - **Encrypted backup to a USB:** `scripts/archive-home.sh --user me --full --encrypt --output /run/media/USB/hugmesh-home-backup-me.tar.xz` (gpg AES256 / openssl). `--full` keeps your documents and media and drops only build/cache cruft. `--config-only` is the lean copy for bundling inside an ISO. Restore later with `--home-mode restore --home-backup auto`.
 
 ## Dockerized stack / mesh node in the home
@@ -394,6 +450,13 @@ stack locally (`stack`) or join a tailnet as a dockerized mesh node (`mesh`):
 ## Mesh / SSO toggles, distfiles, live ISO
 
 - `--with/--no-tailscale`, `--with/--no-sso` — force the tailnet agent or the Casdoor login ON or OFF on any role.
+  `--with/--no-sso` now bakes the greeter SSO path (`/etc/pam.d/lightdm` +
+  `/usr/lib/hugmesh/sso-greeter`, `SSO_ENABLED` in `/etc/hugmesh/sso-greeter.conf`)
+  instead of only changing a plan line; with SSO off the greeter says so and the
+  local password login is untouched. The Frite, RPi5, Jetson and Orange Pi 4 LTS / 5
+  builders take the same flags, plus `--sso-issuer URL` to name the IdP. See
+  `docs/DESKTOP-LOGIN-SSO.md` for the user flow, the offline cache and what a boot
+  must still prove.
 - `--distdir DIR` (or auto-detect `/media/*`) — reuse a Gentoo distfiles cache from a mounted drive (safe on a read-only USB), to skip re-downloads or build offline.
 - `--live-toram` (default) — the live ISO gets a **Copy to RAM (removable)** boot entry, so you can pull the stick after boot.
 
@@ -404,8 +467,18 @@ the front-ends: graphical **Calamares** (Qt; Ubuntu-style), **text/ncurses**
 (`install-x86.sh --interactive`) and **unattended CLI**
 (`install-x86.sh --unattended`, reads the baked manifest). `--cached` embeds the
 binpkg cache for **offline rebuild and fast reinstall**; `--uncached` (default) is
-lean. `--bundle-source` (standalone default) ships the generator source and
-`hugmesh-regenerate`, so the desktop can **build a fresh customized ISO**.
+lean. `--bundle-source` (standalone default) ships the generator source at
+`/usr/share/hugmesh/generator-src` and `hugmesh-regenerate`, so the desktop can
+**build a fresh customized ISO**. The bundle rides in every x86 artifact (live ISO,
+stage4, `.img`, fs tarball, installer). It used to sit under `/usr/src`, which every
+artifact drops whole because it holds the kernel's module-signing key, so no
+installed system had it.
+The bundle is the generator's **tracked** files (`git ls-files`, or the
+`.hugmesh-bundle-files` manifest in a bundled tree). Local keys, credentials and other
+gitignored state in the checkout never ship, and the build fails if a key-shaped file
+reaches the staged tree. From a directory that is neither a git checkout git can read
+nor a bundled tree (a worktree mounted alone into the build container, a tarball copy),
+the build goes on without the bundle and without `hugmesh-regenerate`, and warns.
 
 ## Verifying images under emulation
 
