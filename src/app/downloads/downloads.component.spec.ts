@@ -450,7 +450,7 @@ describe('DownloadsComponent', () => {
 
 describe('DownloadsComponent on a Mac', () => {
   let fixture: ComponentFixture<DownloadsComponent>;
-  let http: HttpTestingController;
+  let http: HttpTestingController | undefined;
   const base = published.studio!.installers.find((i) => i.kind === 'tarball')!;
   const dmg = (arch: 'aarch64' | 'x86_64', generator: boolean) => ({
     ...base,
@@ -478,14 +478,20 @@ describe('DownloadsComponent on a Mac', () => {
     fixture.componentRef.setInput('initialOs', 'macos');
     fixture.componentRef.setInput('initialArch', arch);
     fixture.detectChanges();
-    http.expectOne('assets/releases.json').flush(release(generator));
+    http!.expectOne('assets/releases.json').flush(release(generator));
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
   const txt = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
   const href = (el: HTMLElement, id: string) => el.querySelector(`[data-testid="${id}"]`)?.getAttribute('href') ?? null;
 
-  afterEach(() => http.verify());
+  // Not every spec here opens the component ('is valid release data' does not),
+  // and jasmine runs them in random order: verify only what was opened, and
+  // forget it, so a stale controller from an earlier spec is never checked.
+  afterEach(() => {
+    http?.verify();
+    http = undefined;
+  });
 
   it('is valid release data', () => {
     expect(validateReleaseData(release(true))).toEqual([]);
