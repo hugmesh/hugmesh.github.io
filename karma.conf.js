@@ -36,7 +36,17 @@ module.exports = function (config) {
         base: 'ChromeHeadless',
         // A laptop-sized window, so layout specs (the header's every-link-reachable
         // check) measure the desktop layout. 1280px is where main already lost links.
-        flags: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--window-size=1280,900'],
+        // SwiftShader gives the headless browser a software WebGL, so the spec that
+        // draws the real background sky (background.component.spec.ts) runs here
+        // and in CI instead of being skipped for want of a GPU.
+        flags: [
+          '--no-sandbox',
+          '--disable-gpu',
+          '--disable-dev-shm-usage',
+          '--window-size=1280,900',
+          '--use-angle=swiftshader',
+          '--enable-unsafe-swiftshader',
+        ],
       },
     },
     restartOnFileChange: true,

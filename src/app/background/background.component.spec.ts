@@ -1,10 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  BackgroundComponent,
-  VANTA_EFFECT_LOADER,
-  VANTA_WEBGL_PROBE,
-} from './background.component';
-import { LoadedVantaEffect, VantaInstance } from './vanta-effects';
+import { BackgroundComponent, SKY_LOADER, WEBGL_PROBE } from './background.component';
+import type { SkyFactory, SkyInstance } from './mesh-sky';
 
 /**
  * The backdrop's contract is that it NEVER breaks the page. These specs drive
@@ -19,7 +15,7 @@ describe('BackgroundComponent', () => {
   let created: number;
   let loaderCalls: number;
 
-  const instance = (): VantaInstance => ({
+  const instance = (): SkyInstance => ({
     destroy: () => {
       destroyed += 1;
     },
@@ -27,26 +23,24 @@ describe('BackgroundComponent', () => {
 
   function configure(options: {
     webgl?: boolean;
-    loader?: () => Promise<LoadedVantaEffect>;
+    loader?: () => Promise<SkyFactory>;
   }): void {
-    const loader = options.loader ??
-      (async (): Promise<LoadedVantaEffect> => ({
-        three: {},
-        factory: () => {
-          created += 1;
-          return instance();
-        },
-      }));
+    const loader =
+      options.loader ??
+      (async (): Promise<SkyFactory> => () => {
+        created += 1;
+        return instance();
+      });
 
     TestBed.configureTestingModule({
       imports: [BackgroundComponent],
       providers: [
-        { provide: VANTA_WEBGL_PROBE, useValue: () => options.webgl ?? true },
+        { provide: WEBGL_PROBE, useValue: () => options.webgl ?? true },
         {
-          provide: VANTA_EFFECT_LOADER,
-          useValue: (...args: unknown[]) => {
+          provide: SKY_LOADER,
+          useValue: () => {
             loaderCalls += 1;
-            return (loader as (...a: unknown[]) => Promise<LoadedVantaEffect>)(...args);
+            return loader();
           },
         },
       ],
@@ -96,12 +90,9 @@ describe('BackgroundComponent', () => {
 
   it('survives a factory that throws during init', async () => {
     configure({
-      loader: async () => ({
-        three: {},
-        factory: () => {
-          throw new Error('gl context lost');
-        },
-      }),
+      loader: async () => () => {
+        throw new Error('gl context lost');
+      },
     });
     fixture.detectChanges();
     await fixture.whenStable();
@@ -140,6 +131,28 @@ describe('BackgroundComponent', () => {
     // Already torn down — destroy must not be called a second time on a dead
     // instance, which is what the generation counter is for.
     expect(destroyed).toBe(1);
+  });
+
+  it('the real sky draws in a real WebGL context and cleans up after itself', async () => {
+    const { createMeshSky } = await import('./mesh-sky');
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;inset:0;width:400px;height:300px';
+    document.body.append(host);
+    let sky: SkyInstance | null = null;
+    try {
+      sky = createMeshSky(host);
+    } catch (e) {
+      // A CI browser with no GPU may refuse a context; the component treats that
+      // as "use the wash", which the throwing-factory spec covers.
+      pending(`no WebGL here: ${(e as Error).message}`);
+    }
+    expect(host.querySelector('canvas')).not.toBeNull();
+    await new Promise((r) => setTimeout(r, 120));
+    sky!.destroy();
+    // It fades its last frame out (0.4 s), then removes the canvas.
+    await new Promise((r) => setTimeout(r, 520));
+    expect(host.querySelector('canvas')).toBeNull();
+    host.remove();
   });
 
   it('destroys the effect on component teardown', async () => {
