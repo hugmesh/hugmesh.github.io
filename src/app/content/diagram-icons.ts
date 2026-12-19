@@ -124,10 +124,14 @@ export const DIAGRAM_KINDS: Readonly<Record<DiagramKind, DiagramKindStyle>> = {
  * labels that match nothing stay plain.
  */
 export const DIAGRAM_KIND_WORDS: readonly (readonly [DiagramKind, RegExp])[] = [
-  ['secret', /\b(keycloak|jwt|tokens?|oauth2?|oidc|secrets?|vault|certs?|certificates?|passwords?|keys?|sessions?|cookies?|auth|login|sign-?in)\b/i],
   ['data', /\b(db|databases?|postgres(ql)?|redis|cassandra|mongo(db)?|mariadb|mysql|minio|s3|buckets?|storage|cache|kafka|queues?|tables?|files?|json|ya?ml|manifests?|bundles?|registry|volumes?|r2dbc|sql)\b/i],
+  // A service noun wins over the words around it: "Users API" is an app, not
+  // people; "Auth service" is an app, not a secret.
+  ['app', /\b(apis?|bff|bffs|services?|endpoints?|controllers?|backend|frontend|ui|shell|remotes?|workers?|modules?|plugins?|add-?ons?|sdk|library)\b/i],
+  ['secret', /\b(keycloak|jwt|tokens?|oauth2?|oidc|secrets?|vault|certs?|certificates?|passwords?|keys?|sessions?|cookies?|auth|login|sign-?in)\b/i],
   ['network', /\b(gateway|ingress|dns|tunnels?|proxy|nginx|traefik|internet|websockets?|cdn|router|tor|onion|headscale|tailscale|vpn|network|https?)\b/i],
-  ['people', /\b(users?|players?|members?|admins?|moderators?|person|people|viewers?|authors?)\b/i],
+  // The client is the person's side of the conversation: the one who asks.
+  ['people', /\b(clients?|users?|players?|members?|admins?|moderators?|person|people|viewers?|authors?)\b/i],
   ['device', /\b(browsers?|pods?|nodes?|servers?|machines?|raspberry|pi|laptops?|phones?|devices?|vms?)\b/i],
-  ['app', /\b(bff|apis?|ui|services?|apps?|backend|frontend|shell|remotes?|godot|games?|engine|controllers?|workers?|modules?|plugins?|add-?ons?|spring|angular|argo(cd)?|kubernetes|k8s|helm|cluster|library|sdk)\b/i],
+  ['app', /\b(apps?|games?|engine|spring|angular|argo(cd)?|kubernetes|k8s|helm|cluster)\b/i],
 ];
