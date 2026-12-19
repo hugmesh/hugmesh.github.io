@@ -1,11 +1,11 @@
 ---
-title: "Choose which services run"
+title: "Optional Services"
 section: "operations"
 slug: "optional-services"
-summary: "Which services are optional, which are on by default, and how to add or remove one."
+summary: "The add/remove-by-command framework splitting always-present core architecture from optional Akkoma, tuwunel, phpBB, games and owncast services."
 source_repo: "hugmesh-generator"
 source_path: "docs/OPTIONAL-SERVICES.md"
-source_ref: "hugmesh/hugmesh-generator@HEAD"
+source_ref: "1fa39582"
 ---
 
 ## 1. Purpose & scope
@@ -72,9 +72,8 @@ The platform has two tiers:
 `all` expands to the eight user-level slugs only. Every infra slug is named on its own.
 
 The optional services are **add/remove-by-command on any generated USB image**,
-**identically on Pi5 and Jetson (arm64) and x86 (amd64)** — the gate operates on the
-arch-agnostic `specs/cluster` GitOps tree that all three cluster stage4 builders bake
-(Jetson since 2026-11-12). The
+**identically on Pi5 (arm64) and x86 (amd64)** — the gate operates on the
+arch-agnostic `specs/cluster` GitOps tree that both stage4 builders bake. The
 federation architecture **works with any or all optional services omitted**: a
 minimal install is just the architecture tier, and the host shell / federation
 manifest / home cards / gateway / admin console **degrade gracefully** (greyed
@@ -175,7 +174,7 @@ rows from the Studio's `HUGMESH_FEDERATION_ENABLE` / `_DISABLE` pair.
 > Job does not mean "only selected services start".
 
 Gate: `tests/federation/test-federation-modules-selection.sh` (sources the real
-renderer as the stage4 builders resolve it (one shared library, no per-builder copy); asserts post-conditions on the rendered
+renderer as **both** stage4 builders resolve it (one shared library, no per-builder copy); asserts post-conditions on the rendered
 `gate.sql`, never the renderer's exit code; behavioural legs against a live
 federation-db/capabilities endpoint skip **loudly** when no stack is up).
 
@@ -187,7 +186,7 @@ federation-db/capabilities endpoint skip **loudly** when no stack is up).
 |---|---|---|
 | **DEFAULT-ON** (the built-in default when no selection is given) | `akkoma`, `tuwunel` (Matrix), `phpbb` | always, unless `EXCLUDE_SERVICES` removes them |
 | **DEFAULT-OFF** (must be specifically added) | `games`, `owncast`, `tube`, `character-studio`, `character-forge` — and any future user-level service | only when explicitly selected |
-| **FULL-SET** | `OPTIONAL_SERVICES=all` / `--all-services` | every user-level slug — rpi5, x86 **and** Jetson builders |
+| **FULL-SET** | `OPTIONAL_SERVICES=all` / `--all-services` | every user-level slug — rpi5 **and** x86 builders |
 
 > ⚠ **`games` is DEFAULT-OFF** (it was default-on before). Add it with `--enable-games` /
 > `ENABLE_GAMES=true`, by naming `games` in `OPTIONAL_SERVICES`, or through the full set.
@@ -202,7 +201,7 @@ federation-db/capabilities endpoint skip **loudly** when no stack is up).
 Two inputs, in precedence order **built-in default (`akkoma tuwunel phpbb`;
 games/owncast/tube OFF) < `brand.conf` < `--optional-services` CLI flag**:
 
-- **`brand.conf`** knob (sourced by all three cluster builders):
+- **`brand.conf`** knob (sourced by both builders):
   ```sh
   OPTIONAL_SERVICES="akkoma games"      # forum-less + Matrix-less appliance, WITH games
   ENABLE_GAMES=true                     # or keep the default list and just add games
@@ -247,9 +246,8 @@ EXCLUDE_SERVICES="phpbb tuwunel"        # forum-less + Matrix-less, keep the res
 > see [EDGE-AI.md](EDGE-AI.md#4c-voice-synthesis--tts-api-for-the-mesh-edge-ai-tts).
 
 `gate_optional_services()` lives in one shared library,
-`scripts/_optional-services-lib.sh`, sourced by `build-x86-host-stage4.sh`,
-`build-rpi5-stage4.sh` and, since 2026-11-12, `build-jetson-stage4.sh`, which used to
-bake the tree ungated (each builder used to carry its own copy; the copies had
+`scripts/_optional-services-lib.sh`, sourced by both `build-x86-host-stage4.sh` and
+`build-rpi5-stage4.sh` (each builder used to carry its own copy; the copies had
 drifted). It prunes, **for each unselected slug**:
 
 - its owned `apps/*.yaml` (e.g. `30-akkoma.yaml`; phpbb also drops
@@ -344,31 +342,13 @@ origin/issuer/redirect/website URLs flip while the canonical **image** repo path
   `websiteUrl`/`homepageUrl`;
 - `manifests/casdoor-games/init-job.yaml` — `redirectUris` (`reconcile.py`
   **re-pins** these on every ArgoCD PostSync, so they must be parameterized);
-- `manifests/games/deployment.yaml` — `CASDOOR_ISSUER_URI`,
-  `APP_TENANCY_ISSUERS`, `APP_TENANCY_JWKS_URIS` and
-  `APP_SECURITY_GAMES_REALM_ISSUERS` (the games BFF validates `iss` against them);
-- `manifests/casdoor-games/ingress.yaml` and `manifests/cloudflared/configmap.yaml`
-  — the published issuer host.
+- `manifests/games/deployment.yaml` — `CASDOOR_ISSUER_URI` (the games BFF
+  enforces this as the expected `iss`).
 
-**The issuer host** is `id.<GAMES_DOMAIN>` for a `GAMES_DOMAIN` in its own zone. On
-the default `games.<CLUSTER_DOMAIN>` it is the single-label
-`games-id.<CLUSTER_DOMAIN>`, because `id.games.<CLUSTER_DOMAIN>` is two labels deep:
-the one-label `*.<CLUSTER_DOMAIN>` wildcard certificate does not cover it.
-
-Plus the games **public host**: `manifests/games-portal` (the
-`hugmesh-games/frontend` portal image) behind its own Ingress at
-`games.<GAMES_DOMAIN>`, straight from ingress-nginx. It deliberately does not go
-through the systems be-gateway, which validates only the systems issuer and would
-401 both a games-realm token and the anonymous catalog browse. A `GAMES_DOMAIN` in
-its own zone also needs DNS records for both hosts, and on the `TUNNEL_TOKEN` path a
-public hostname for each in the Cloudflare tunnel.
-
-**Two realms, one BFF.** A games player signs in with a games-realm account and need
-not be a mesh user. A mesh user with `ROLE_GAMES` / `ROLE_GAMES_ADMIN` reaches games
-through the mesh shell: the fe-gateway forwards the systems custody JWT to the same
-BFF, which trusts both issuers, each with its own in-cluster JWKS, and maps both to
-one domain. Only the games-realm `admin` role makes a games admin; a mesh user needs
-`ROLE_GAMES_ADMIN`.
+Plus the games **public host**: a be-gateway host route `id: games`
+(`games.<GAMES_DOMAIN>` → `hugmesh-games:8080`), its ingress `extraHosts`
+entry, and the `/games/**` route-access floor — all added in
+`apps/20-gateway-be.yaml` + `20-schema.sql`.
 
 The chat3d games origin is declared in the manifest too: the `hugmesh-matrix-ui`
 Deployment in `manifests/social-ui/deployment.yaml` carries
@@ -376,9 +356,9 @@ Deployment in `manifests/social-ui/deployment.yaml` carries
 `__HUG_GAMES_URL__`). `[games-origin]` in
 `tests/scripts/cluster_manifest_integrity.py` fails when `apps/50-games.yaml` is
 present in the repo tree and that env is missing or names a different host than
-the portal Ingress host. It checks the repo tree only: the Deployment is served to the
+the route there. It checks the repo tree only: the Deployment is served to the
 cluster from git, so a custom `GAMES_DOMAIN` (or a `CLUSTER_DOMAIN` rebrand) moves
-the live Ingress but does **not** move this env, which stays
+the live gateway route but does **not** move this env, which stays
 `https://games.hugmesh.net`; following it would need a kustomize patch in
 `apps/45-social-ui.yaml`. The env is also present when `games` is not selected.
 The matrix-ui image does not yet turn the env into the window global, so until it
@@ -835,7 +815,8 @@ When a service is **absent**, a user sees:
   **public** `GET /api/federation/capabilities` projection drives logged-out greying. The
   `…/manifest` endpoint stays `authenticated()` and visibility-filtered.
 - **hugmesh-gateway:** `CanonicalSeed.java`'s baked route-access floor carries the
-  games rows, in sync with the seed in `20-schema.sql`.
+  `games.<GAMES_DOMAIN>` host floor, in sync with the rows `gate_optional_services`
+  prunes.
 - **hugmesh.net (host):** the host shell reads install-state at bootstrap (HttpClient to
   the public capabilities endpoint), and `menu.component`'s `enabled()` greys out absent
   services (nav and the data-driven home-services cards).
@@ -1003,7 +984,7 @@ tree. The invariants, each with an isolating negative control in the suite:
 | akkoma | single-app | `30-akkoma.yaml` | - | name akkoma -> optional-akkoma |
 | tuwunel | single-app | `30-tuwunel.yaml` | - | name tuwunel -> optional-tuwunel |
 | phpbb | multi-app | `30-phpbb.yaml` | `38-forum-bff-db.yaml`, `39-forum-bff-api.yaml`, `49-forum-ui.yaml` | name phpbb -> optional-phpbb |
-| games | multi-app | `50-games.yaml` | `06-casdoor-games.yaml`, `50a-games-ui.yaml`, `13c-games-instances.yaml` (ApplicationSet) | name hugmesh-games -> optional-games; sync-wave 2 |
+| games | multi-app | `50-games.yaml` | `06-casdoor-games.yaml`, `13c-games-instances.yaml` (ApplicationSet) | name hugmesh-games -> optional-games; sync-wave 2 |
 | owncast | single-app | `52-owncast.yaml` | - | name hugmesh-owncast -> optional-owncast; sync-wave 2 |
 | tube | single-app | `53-tube.yaml` | - | name hugmesh-tube -> optional-tube; sync-wave 2 |
 | character-studio | single-app | `49b-character-studio-ui.yaml` | - | name hugmesh-character-studio-ui -> optional-character-studio |

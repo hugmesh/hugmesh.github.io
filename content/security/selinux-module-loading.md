@@ -1,11 +1,11 @@
 ---
-title: "SELinux policy on nodes"
+title: "SELinux node-policy module loading"
 section: "security"
 slug: "selinux-module-loading"
-summary: "Which SELinux policy modules load on a node, and how to check them."
+summary: "Implemented spec for wiring SELinux node-policy module loading into all ten stage4 build scripts, with its test gate."
 source_repo: "hugmesh-generator"
 source_path: "docs/selinux-module-loading.md"
-source_ref: "hugmesh/hugmesh-generator@HEAD"
+source_ref: "1fa39582"
 ---
 
 **Status: IMPLEMENTED.** The nine modules in `specs/selinux/` are compiled at build
@@ -80,23 +80,6 @@ dependency is absent is skipped, with the Gentoo package that would fix it
 (`sec-policy/selinux-kubernetes`, `sec-policy/selinux-tor`). It never enters the
 manifest. Merge the package into an image and the module builds, installs and is
 required automatically.
-
-A module whose `.fc` labels an entrypoint (a `/usr/bin` or `/usr/sbin` path typed
-`hugmesh_*_exec_t`) is also skipped when the image ships none of its entrypoints.
-A domain that nothing can enter confines nothing. The manifest records it as
-`# skipped: <module> (no entrypoint shipped in this image)`. Two cases hit this
-today:
-
-- `standalone-unaffiliated` ships no hugmesh entrypoint, so its manifest holds only
-  `hugmesh_bootpath`.
-- No x86 role ships `hugmesh-vpn-runner` or `hugmesh-vpn-reconcile`, so `hugmesh_vpn`
-  is skipped on x86.
-
-The skip has two exceptions:
-
-- `hugmesh_bootpath` declares no entrypoint, so it installs on every role.
-- A skipped module stays installed when a kept module requires one of its types.
-  For example, `hugmesh_domain_reconcile` requires `hugmesh_authkeys_cache_t`.
 
 (The header comment of `_selinux-policy-lib.sh` and `README.md` still say "seven
 mandatory, two conditional". The lib's own map and the gate's `MANDATORY` array

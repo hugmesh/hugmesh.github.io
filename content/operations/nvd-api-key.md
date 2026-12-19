@@ -1,11 +1,11 @@
 ---
-title: "Get an NVD API key for dependency checks"
+title: "NVD API key for OWASP Dependency-Check"
 section: "operations"
 slug: "nvd-api-key"
-summary: "Get and store the free NVD key that the dependency-check jobs need."
+summary: "Why every SCA lane needs a free NVD API key, how to request and activate it, verify it, store it in the Studio and set the GitHub org secret without storing an empty value."
 source_repo: "hugmesh-generator"
 source_path: "docs/NVD-API-KEY.md"
-source_ref: "hugmesh/hugmesh-generator@HEAD"
+source_ref: "c20b9828"
 ---
 
 The SCA step of the pen-test harness and every repository's CI `sca` job run OWASP
@@ -19,7 +19,8 @@ failure looks like.
 
 ## 1. Why the key is needed
 
-Dependency-Check downloads the NVD CVE feed, which holds about 420,000 records. Without a key, NVD allows a client **5 requests per 30 seconds**. With a key
+Dependency-Check downloads the NVD CVE feed, which holds about 420,000 records (421,929 on
+2026-11-10). Without a key, NVD allows a client **5 requests per 30 seconds**. With a key
 the limit is 50. Dependency-Check 13's own defaults are
 `nvd.api.requestsperthirtysecondswithoutapikey=5` and `...withapikey=50`.
 
@@ -38,7 +39,7 @@ The lanes that need it:
 | Studio Fleet window, pen-test ticked | Studio -> Fleet build -> Pen-test harness | the stored key -> a per-run 0600 copy -> `NVD_API_KEY_FILE` |
 | `make pentest` / `make build-all PENTEST=1` | generator `Makefile` | `NVD_API_KEY_FILE=/path/to/file` |
 | `tests/pentest/dependency-check/run-sca.sh` | the shared wrapper | `NVD_API_KEY_FILE` (preferred) or `NVD_API_KEY` |
-| GitLab `sca` stage in `hugmesh-games` | `hugmesh-games/.gitlab-ci.yml` -> its own `tests/pentest/dependency-check/run-sca.sh` | `NVD_API_KEY` CI variable (or `NVD_API_KEY_FILE`) -> a private `--propertyfile`, the same as the shared wrapper (since hugmesh/hugmesh-games#68) |
+| GitLab `sca` stage in `hugmesh-games` | `hugmesh-games/.gitlab-ci.yml` -> its own `tests/pentest/dependency-check/run-sca.sh` | `NVD_API_KEY` CI variable -> a private `--propertyfile` once hugmesh/hugmesh-games#68 lands (before it: `--nvdApiKey` on argv, and the key is called optional) |
 | each repository's `make pentest-sca` | per-repo `Makefile` | not wired yet (follow-up): runs keyless and its failure is swallowed |
 
 ## 2. Request a key
@@ -151,8 +152,8 @@ fleet lane reads `PENTEST=1`. That page says so and points at the Fleet window.
 
 `gh secret set NVD_API_KEY --org <org> --visibility all` reads the value from **stdin**
 when stdin is not a terminal. An **empty** stdin stores an **empty** secret, and gh reports
-no error. That happens when the command runs from a non-interactive shell, and the CI job
-then runs keyless and fails with exit 13.
+no error. On 2026-11-10 this happened twice when the command was run from a non-interactive
+shell. The CI job then ran keyless and failed with exit 13.
 
 To set it safely, use one of these:
 

@@ -1,11 +1,11 @@
 ---
-title: "API documentation browser"
+title: "hugmesh-api-docs"
 section: "reference"
 slug: "api-docs"
-summary: "An admin-only browser for every service's OpenAPI documentation."
+summary: "An admin-gated OpenAPI documentation browser built as a custom navigator rather than a generic Swagger UI."
 source_repo: "hugmesh-api-docs"
 source_path: "README.md"
-source_ref: "hugmesh/hugmesh-api-docs@HEAD"
+source_ref: "f36730c"
 ---
 
 An API documentation browser for [HugMesh](https://github.com/hugmesh), open to admins only. It is
@@ -56,17 +56,6 @@ To replace a stub spec with a real one, run a dev-profile instance of the servic
 `npm run gen:fetch:<service>`, where `<service>` is `admin`, `mod`, `user`, `federation`,
 `actions` or `wiki`.
 
-### Spec mirrors
-
-`src/assets/specs/openapi-admin.json` is a byte-for-byte copy of the admin BFF's committed
-`src/main/resources/openapi/openapi.json`. `scripts/spec-mirror.lock` records the commit it was
-copied from and that file's sha256. `npm run check:spec-mirror` fails if the mirror is not that
-file (a hand edit, or one hunk carried over by hand), and fetches the file at the recorded commit
-to prove it. `npm run test:spec-mirror` runs the guard against broken copies. Both run in
-`.github/workflows/spec-mirror.yml` on every pull request; the GitLab `lint:spec-mirror` job runs
-the offline half. The guard never rewrites a mirror. To re-sync, copy the backend file over the
-mirror and update the commit and sha256 on its lock row.
-
 ## Deploy
 
 The Dockerfile builds in a `node:24-alpine` stage and serves the bundle from `nginx:1.27-alpine`.
@@ -77,26 +66,19 @@ remote at `/admin/docs`.
 
 ## Releasing
 
-The version lives in `package.json` (and `package-lock.json`, which must match). It is either a
-beta, `MAJOR.MINOR.PATCH-beta.N`, cut from `main`, or a stable `MAJOR.MINOR.PATCH`, cut from a
-`release/MAJOR.MINOR` branch. `.github/workflows/release.yml` publishes
-`ghcr.io/hugmesh/hugmesh-api-docs`, and the TAG decides the channel:
+The version lives in `package.json` (and `package-lock.json`, which must match). Today it is a
+beta, `MAJOR.MINOR.PATCH-beta.N`. `.github/workflows/release.yml` publishes
+`ghcr.io/hugmesh/hugmesh-api-docs`:
 
 - A push to `main` pushes `:main` and `:sha-<12 hex>`.
-- A push to `release/X.Y` pushes `:sha-<12 hex>` only. The branch must be named exactly
-  `release/X.Y` and carry an `X.Y.*` version.
-- The tag `vX.Y.Z-beta.N` (on a commit on `main`) pushes `:X.Y.Z-beta.N`, `:beta` and
-  `:sha-<12 hex>`, and creates a GitHub Release marked prerelease, never Latest.
-- The tag `vX.Y.Z` (on a commit on `release/X.Y`) pushes `:X.Y.Z`, `:X.Y`, `:latest` and
-  `:sha-<12 hex>`, and creates a GitHub Release marked Latest. A patch on an older line (a newer
-  stable is already published) moves `:X.Y` but not `:latest`, and its release is not marked Latest.
-- `:X.Y.Z` is never overwritten: raise the beta number, or cut the next patch from `release/X.Y`.
-  `:beta`, `:X.Y` and `:latest` move. Every pushed tag is checked against the signed digest.
+- Pushing the tag `v<version>` (for example `v0.2.0-beta.1`, on a commit on `main`) pushes
+  `:<version>`, `:beta` and `:sha-<12 hex>`, and creates a GitHub Release marked prerelease.
+  A version tag that already exists in the registry is never overwritten: raise `N` instead.
+- `:latest` is never pushed for a beta.
 
-`scripts/release-version.sh` reads the version: it refuses a lock file that disagrees, a SNAPSHOT,
-and any pull-request run. `scripts/release-channel.sh` decides what the ref publishes, and is run
-again right before the push and right before the GitHub Release is created. The version job runs
-both self-tests first: `npm run test:release-version` and `npm run test:release-channel`.
+`scripts/release-version.sh` is the guard: it refuses a tag that does not match the version, a
+lock file that disagrees, a SNAPSHOT, and any pull-request run. `npm run test:release-version`
+tests it.
 
 ## Security scanning
 

@@ -1,11 +1,11 @@
 ---
-title: "Run the whole stack on one computer"
+title: "Run the ENTIRE HugMesh stack locally (docker-compose)"
 section: "tutorials"
 slug: "local-docker-stack"
-summary: "Run every service on one x86_64 machine with docker-compose. Nothing to flash."
+summary: "Brings the entire platform up on one x86_64 machine via docker-compose, building every first-party service from its cloned repo."
 source_repo: "hugmesh-generator"
 source_path: "docs/LOCAL-STACK.md"
-source_ref: "hugmesh/hugmesh-generator@HEAD"
+source_ref: "1fa39582"
 ---
 
 This brings up the **whole HugMesh platform on one x86_64 machine** with
@@ -24,33 +24,6 @@ compose topology translates those manifests faithfully to compose DNS.
 
 ---
 
-## This page in one picture
-
-This is the "everything on my laptop" way to run HugMesh. Every service runs in Docker on
-one x86_64 computer. There are no images to build for real machines and nothing to flash.
-It is for trying HugMesh out and for developing it; a real mesh runs on a cluster instead.
-
-```mermaid
-flowchart TB
-  pre["✅ Check the prerequisites<br/>(Docker, Compose v2, buildx)"] --> boot["🐳 First time only:<br/>make stack-m2-bootstrap"]
-  boot --> up["🐳 make stack-up<br/>builds and starts every service"]
-  up --> seed["🐳 make stack-seed<br/>creates sign-in, roles<br/>and test accounts"]
-  seed --> open["👤 Open http://localhost:8088<br/>and sign in"]
-```
-
-What `make stack-up` starts, grouped by job:
-
-```mermaid
-flowchart LR
-  door["🚪 Front door:<br/>gateways"] --> uis["🧩 Web pages<br/>(host shell, every<br/>service's screens)"]
-  door --> bffs["🧩 Each service's<br/>server (BFF): admin,<br/>moderator, user, forum,<br/>wiki, video…"]
-  bffs --> data["🗄️ Data: 9 Postgres<br/>databases and<br/>Cassandra"]
-  door --> signin["👤 Sign-in (Casdoor)"]
-```
-
-The first `stack-up` builds every service from its source, which takes a while. Later
-runs reuse what was built.
-
 ## Prerequisites
 
 - **Docker** with **Compose v2** (`docker compose version` ≥ v2). Docker Desktop
@@ -63,10 +36,8 @@ runs reuse what was built.
   without a word and dies with opaque Dockerfile parse errors. `docker buildx version`
   must work as the invoking user.
 - **A cold build** (no `hugmesh-local-*` images yet, e.g. a fresh box or a
-  wiped docker data-root) also needs the org maven libraries. By default they come from
-  the published GitHub Packages and need `PACKAGES_READ_TOKEN` (a classic `read:packages`
-  token) in the environment; to build them from source instead, run **`make
-  stack-m2-bootstrap` once first** and pass `JAVA_LIBS=source` (see "Cold builds" below).
+  wiped docker data-root) also needs the org-private maven artifacts. Run
+  **`make stack-m2-bootstrap` once first** (see "Cold builds" below).
 - **x86_64 / amd64.** First-party images are amd64 (Temurin JRE, node-alpine,
   nginx). Apple Silicon / arm64 would need emulation, which is out of scope.
 - **GitHub access OR internal VPN**, so the repos can be cloned. Either:
@@ -136,19 +107,6 @@ make stack-up ENV=prod CASDOOR_ISSUER=https://id.hugmesh.net     # prod mode
 ```
 
 ---
-
-## Where the Java libraries come from — `JAVA_LIBS`
-
-`JAVA_LIBS=packages` is the **default** (operator decision 27, #347): the Java services
-resolve `net.hugmesh:hugmesh-parent/-commons/-auth-core/-build-config` from their published
-GitHub Packages. `tests/stack/compose.packages.yaml` mounts the BuildKit secret
-`packages_read_token` into each service's build; the token is `PACKAGES_READ_TOKEN` from your
-environment (never printed, never written to a file). `make stack-build` refuses to start
-without it and says so before any image builds.
-
-`JAVA_LIBS=source` is the opt-in: build the libraries from source into the local registry
-(next section) and use that instead, e.g. `make stack-build JAVA_LIBS=source`. The same
-choice is offered in the Studio (`--java-libs {packages,source}` on the local-mesh CLI).
 
 ## Cold builds — `make stack-m2-bootstrap` (private maven artifacts)
 
@@ -259,16 +217,6 @@ docker compose -f tests\stack\compose.local.yaml build
 docker compose -f tests\stack\compose.local.yaml up -d
 ```
 
-`tests\stack\.env` holds the route-access-db owner password
-(`ROUTE_ACCESS_DB_PASSWORD=<random hex>`); it is gitignored and per checkout, and compose
-loads it by itself for `-f tests\stack\compose.local.yaml`. `scripts/stack-up.ps1` and
-`bash tests/stack/gen-route-access-env.sh` write that one key (any other line you keep in
-the file stays). Run one of them before the first hand-run `up`: without the key `up`
-stops with `service "route-access-env-check" didn't complete successfully: exit 1`
-(see "Without the key, `up` refuses" below). If you add `--env-file <other>` to a
-compose call, also pass `--env-file tests\stack\.env`: compose skips `.env` once any
-`--env-file` is given.
-
 ### Windows gotchas (handled)
 
 - **CRLF:** `.gitattributes` forces **LF** on all `*.sh` / `*.yaml` / `*.conf` /
@@ -293,15 +241,7 @@ selects the identity issuer the whole stack trusts:
 | creds | **dev placeholders** (committed: `gateway`/`federation`/`adminbff` DB passwords, dev Casdoor client ids) | **real** — sourced from **your env / the keys USB**, NOT committed |
 | domain-ish env (host MATRIX_URL/MASTODON_URL) | `http://localhost:…` | real `https://…` domain |
 
-**Casdoor follows the issuer.** Under `ENV=prod` the local Casdoor stamps the same issuer
-the services require (`https://id.<DOMAIN>`: its `origin` reads `CASDOOR_ISSUER_URI`, the
-variable the Makefile hands every service). It used to stay `http://localhost:8000`, so sign-in
-answered 200 and every authenticated call then returned 401 (`The iss claim is not valid`).
-Guard: `tests/stack/test-casdoor-origin-follows-issuer.sh`. The issuer name still does not
-resolve on this machine, so a browser cannot reach Casdoor itself in prod mode; the sign-in
-form talks to the BFF, which does, in-network.
-
-**Prod creds source:** `make stack-up ENV=prod` flips the issuer URL (and Casdoor's own). You
+**Prod creds source:** `make stack-up ENV=prod` only flips the issuer URL. You
 must inject the real Casdoor client secrets, DB passwords and social-tier secrets
 at run time (e.g. `CASDOOR_ISSUER=…`, and edit
 `tests/stack/.mastodon.env` / a Casdoor app for the fragment-sync + actions
@@ -317,23 +257,13 @@ ships only dev placeholders, so nothing secret is committed.
 |---|---|
 | http://localhost:8088 | **Front door** — fe-gateway (Angular host + remotes, /bff, /_fragments, /be) |
 | https://localhost:8488 | **Front door (HTTPS)** — same fe-gateway via the `https-front` TLS terminator; per-machine CA at `tests/stack/.tls-front/ca.crt` (knob: `PUBLIC_HTTPS_PORT`) |
-| http://localhost:8000 | Casdoor (OIDC identity) — **admin/seed transport only**, not the login path; the browser never uses it (in-cluster it has no public ingress). **Loopback only** (see below) |
-| http://localhost:8008 | tuwunel / Matrix (only with `SOCIAL=1`). Loopback only |
-| http://localhost:3000 | Mastodon web (only with `SOCIAL=1`). Loopback only |
-| http://localhost:4000 | Mastodon streaming (only with `SOCIAL=1`). Loopback only |
-| http://localhost:8081 | phpBB (only with `PHPBB=1`) — alternative forum. Loopback only |
-| http://localhost:4001 | Akkoma (only with `AKKOMA=1`) — alternative fediverse server. Loopback only |
+| http://localhost:8000 | Casdoor (OIDC identity) — **admin/seed transport only**, not the login path; the browser never uses it (in-cluster it has no public ingress) |
+| http://localhost:8008 | tuwunel / Matrix (only with `SOCIAL=1`) |
+| http://localhost:3000 | Mastodon web (only with `SOCIAL=1`) |
+| http://localhost:4000 | Mastodon streaming (only with `SOCIAL=1`) |
+| http://localhost:8081 | phpBB (only with `PHPBB=1`) — alternative forum |
+| http://localhost:4001 | Akkoma (only with `AKKOMA=1`) — alternative fediverse server |
 | (not published) | Cassandra (gateway revocation list + URL registry) — reachable only inside the compose network as `cassandra:9042` |
-
-**Only the front door is a LAN door.** Casdoor (`:8000`, and `BRAND_B`'s `:8001` and the
-Studio's per-domain Casdoors on `:8001`+), tuwunel, Mastodon, phpBB and Akkoma are
-published on `${STACK_BIND_ADDR:-127.0.0.1}`: unset, they answer on this machine only.
-Until 2026-11-11 they were published on every interface while Casdoor's built-in admin
-kept the upstream factory-default password, so any machine on the LAN could sign in to
-the mesh's identity provider as its admin (NEW-15). `make stack-up STACK_BIND_ADDR=0.0.0.0`
-is the explicit opt-in for LAN exposure; run `make stack-seed` first (it moves the admin
-off the factory default, see "Casdoor admin password" below). Guards:
-`tests/scripts/test-stack-idp-exposure.sh` and `tests/stack/test-stack-idp-exposure-live.sh`.
 
 The fe-gateway routes (`tests/stack/gateway-routes/fe/`) fan out from the front
 door to `/admin/**`, `/login/**`, `/social/**` (matrix/mastodon/forum/phpbb),
@@ -347,119 +277,6 @@ ingress-exposed. Casdoor and the social tier publish ports as dev conveniences
 (table above).
 
 ---
-
-## Run the stack as a brand — `make stack-up BRAND=<name>`
-
-`brands/<name>.yaml` (or `.conf`) describes a brand, and until now only the image builders read it:
-`make stack-up BRAND=acme` brought up a mesh that still called itself HugMesh on `hugmesh.net`. It
-now runs the stack as that brand:
-
-```bash
-make stack-up BRAND=acme            # title "Acme Arcade", domain acme.games (brands/acme.yaml)
-make stack-up BRAND=example         # title "Example Corp", domain example.test
-make stack-up BRAND=acme DOMAIN=mine.example   # your DOMAIN wins; the title and colours still apply
-```
-
-- **The name.** The profile's title (`title:` in a `.yaml`, `BRAND_TITLE=` in a `.conf`) is written
-  as the header text of the stack's own look, `tests/stack/.theme.css`, which the shell and the
-  sign-in page already read for the name they show. A `login_theme:` block (`primary`, `secondary`,
-  `font`) in a `.yaml` colours it too.
-- **The domain.** When you name no `DOMAIN`, it is the profile's first domain (`CLUSTER_DOMAIN=` in a
-  `.conf`). It is what the door's certificate covers and, with `ENV=prod`, what the Casdoor issuer
-  is built from (`https://id.<domain>`). The other `stack-*` goals (`stack-seed`, `stack-down`, ...)
-  read the same profile so they agree on it, and never rewrite the look.
-- **Only `stack-up` writes.** It replaces `tests/stack/.theme.css` (the Studio writes the same file
-  from its own model). The file persists like any other: delete it to go back to the shipped look.
-  A dry run (`make -n`) writes it too, as it does for the sample domains.
-- **A profile is read, never run.** The reader takes `BRAND`, `BRAND_TITLE` and `CLUSTER_DOMAIN` off
-  plain `NAME="value"` lines and nothing else, so `$(...)` or backticks in a title are text, not
-  commands. A title is one line of at most 60 characters; a domain must be a DNS name; a bad colour
-  or font is refused. Any of these stops `make` with the reason, and no file is written.
-- **Not done:** the kind lane's own look (one per mesh) does not read a brand profile; a brand's
-  images built by the generator carry the brand already. The pages say the name only with the
-  host-shell and login-ui versions that read the theme's header text.
-
-Where it lives: `studio/hugmesh_studio/core/brand_profile.py`, the `STACK_BRAND_*` block in the
-`Makefile`. Guard: `studio/tests/test_brand_profile.py`.
-
-## More than one domain on the local mesh — the sample domains
-
-A local mesh always has a second name to sign in on. When `make stack-up` runs and no domain was
-recorded (HugMesh Studio writes `tests/stack/.looks/by-host/` only for domains you added), it
-seeds two:
-
-| Name | Wordmark | Look |
-|---|---|---|
-| `acme.localhost` | Acme | green and amber |
-| `example.localhost` | Example | violet and pink |
-
-- **Reach them** at `https://acme.localhost:8488/` and `https://example.localhost:8488/` (the
-  HTTPS door; port from `PUBLIC_HTTPS_PORT`). `.localhost` names resolve to this machine in
-  every browser: no `/etc/hosts` edit, no root. `make view` also lists a row for each.
-- **Sign in** with the same account on every domain: they are the superbrand's tenant
-  (`default`), so the people and the admins are the same, and each domain is a name and a look.
-  A domain with its own sign-in is a Studio-recorded one (`idp='own'`), not a sample.
-- **The list.** The door serves the mesh's domains at `/hug-domains.json` (names and titles
-  only, no-store, 404 when there is nothing to list) for a sign-in page to offer.
-- **Tor.** With `TOR=1` and no `TOR_ONION_DOMAINS` of your own, each sample gets its own `.onion`
-  (`acme=default example=default`), besides the mesh's own. Name your own list and that list is
-  used as given. Recorded domains that ask for Tor get theirs as before.
-- **Your own domains win.** Record a domain in the Studio and the samples are replaced by it;
-  the Studio never leaves the samples beside your domains. `STACK_SAMPLE_DOMAINS=0 make stack-up`
-  turns the samples off and removes the ones an earlier start left.
-- **The certificate.** The door's leaf lists both names. A leaf minted before they existed is
-  re-issued under the SAME CA (what a browser was told to trust does not change) by the next
-  `make stack-certs`; `tests/stack/gen-certs.sh` refuses any extra name the CA would not vouch
-  for (`SNAP_EXTRA_SANS`, only `*.localhost` and `*.<domain>` names).
-- **The kind (DevOps) lane has them too.** `make kind-up` runs `make kind-domains` once the
-  bootstrap succeeds (skip with `KIND_DOMAINS=0`; a failure there is reported and does not fail
-  the bring-up). It reads the same `tests/stack/.looks/` folder (seeding the same two samples
-  when nothing is recorded) and applies a small nginx **look door** to namespace
-  `hugmesh-frontend`: it answers a stylesheet by Host and `/hug-domains.json`, and passes
-  everything else to the fe-gateway, exactly like the Docker door. **Sign in** at
-  `https://acme.localhost:8443/login/` and `https://example.localhost:8443/login/` (ingress-nginx's
-  `:443`, mapped to 8443 by `kind-local.yaml`; accept the cluster's self-signed certificate). The
-  same names answer on `http://…:8080` (no forced https redirect on these hosts) for the look
-  and the list, but the session cookie is `Secure`, so sign in on https. Measured: the seeded
-  `e2e-admin` signs in on `acme.localhost` and `/bff/session` answers 200 with roles `admin`,
-  `user`. The
-  mesh's own names (`hugmesh.net`, `*.hugmesh.net`) keep going straight to the gateway, except
-  that `/hug-domains.json` is answered there too, so the sign-in page on the mesh's own name
-  lists the other domains. `make kind-domains-status` probes every domain through the real
-  ingress (https and http) and exits non-zero when one does not answer; `make kind-domains-down` removes exactly
-  the objects labelled `hugmesh.net/local-domains=true`. These objects are applied by the
-  script, not by ArgoCD: the domains are a local choice, like the Vault seeds the bootstrap writes.
-  **Not done on kind:** a separate `.onion` per domain (`make kind-tor` still publishes one for
-  the mesh), a certificate that covers the `.localhost` names (the ingress serves its own
-  self-signed one), and a domain recorded
-  in the Studio reaching the kind lane (it writes `.looks/` only on the Docker start; the kind
-  script uses whatever that folder holds).
-
-Where it lives: `studio/hugmesh_studio/core/look_serving.py` (`seed_samples`, `kind_bundle`),
-`tests/stack/tls-front/default.conf` (`/hug-domains.json`), `tests/stack/gen-certs.sh`,
-`scripts/kind-local-domains.sh` (kind). Guards: `studio/tests/test_look_kind_bundle.py`,
-`tests/scripts/test-kind-local-domains.sh`.
-
-**Public greeter (per domain).** A domain with `public_greeter` on (the Studio's Domain services
-page, row "Public greeter", or the `g` command in the text face) gets `by-host/<domain>/shell-options.json`
-with `{"publicGreeter": true}`; the front door answers `/assets/shell-options.json` from there by Host and
-passes every other Host to the gateway, whose shell file has every option off. The shell
-(hugmesh-host-shell, `shell-options.json`) then sends an anonymous visitor to `/welcome`, a page of the
-public announcement cards with a Sign in link, instead of the sign-in page. Switching it off removes the
-file. The mesh's own domain is not served by Host, so it has no row; the kind lane's door is not changed.
-
-**Matrix extras on the kind lane.** Three small operator scripts, each with its own usage in its
-header comment:
-- `scripts/kind-matrix-name.sh {status|sync|set <name> --wipe|reset --wipe}` — what the kind
-  lane's Matrix homeserver is called. A rename always needs `--wipe`: the name is baked into
-  every account, room and key, so there is no in-place rename.
-- `scripts/kind-default-room.sh {on [NAME]|off|sync|status}` — the cluster lane's switch for a
-  public room every member auto-joins (tuwunel's `default_room`/`default_room_name`), the same
-  setting the Studio GUI/TUI/CLI and the admin web editor read and write.
-- `HS_HOST=hs.example.org scripts/kind-headscale.sh {up|token [ROLE] [NODE_NAME]|status}` — a
-  tailnet control server on the kind lane, so a machine elsewhere can join the mesh and share its
-  CPU/GPU with the backend and AI pools. `HS_HOST` needs its own Cloudflare tunnel hostname
-  (`No TLS Verify`, `https://127.0.0.1:8443`) added by the operator.
 
 ## Alternative social backends — `PHPBB=1` / `AKKOMA=1`
 
@@ -572,11 +389,8 @@ through `sudo -E` / the containerized route (`docker run -e E2E_PASSWORD_KEEP=1 
 All lanes share the one file, so a run started in one lane (`make kind-up`,
 `make e2e`) re-passwords the file that a still-running compose mesh was seeded
 from. Re-run `make stack-seed`, which reconciles, or start the other run with
-`E2E_PASSWORD_KEEP=1`. The Studio's saved-mesh **restore** passes
-`E2E_PASSWORD_KEEP=1` itself. The Studio's **Add user** (and each domain's **Users** tab)
-does not run the seeder at all: it creates the one account through Casdoor's admin API with
-this checkout's `CASDOOR_ADMIN_PASSWORD`, so nothing else is re-passworded, and a later
-`make stack-seed` keeps that account's roles (the seed manages only the personas it renders).
+`E2E_PASSWORD_KEEP=1`. The Studio's **Add user** and saved-mesh **restore** pass
+`E2E_PASSWORD_KEEP=1` themselves: adding one account does not re-password the others.
 
 Once its Casdoor leg is verified (and again when it finishes), `make stack-seed`
 writes a **seed stamp** beside the file, `.e2e-credentials.seeded` (mode 600): the
@@ -604,8 +418,8 @@ Casdoor apply hook — the same machinery the cluster/pentest seeds use):
    **presence** of the marker role). The compose Casdoor boots **empty**, so
    the script first creates the org + the `ROLE_*` objects, then applies users +
    role members and pre-mints per-persona JWTs into `tests/stack/.seed-e2e/jwt-cache`
-   (usable as `SNAP_PREMINT_DIR`). The seed signs in as Casdoor's built-in admin with
-   this checkout's generated password; see "Casdoor admin password" below.
+   (usable as `SNAP_PREMINT_DIR`). Default admin creds are the fresh-casdoor dev
+   default (`admin`/`123`); override `CASDOOR_ADMIN_PASS` otherwise.
 3. **Matrix (tuwunel)**: users `e2e-mod` + `e2e-user`, registered from the
    host over the public CS-API (UIAA `m.login.dummy`; no container exec, because the
    distroless tuwunel image has no shell); **public room X**
@@ -625,32 +439,6 @@ The script is **idempotent** (probe-before-create everywhere; safe to re-run)
 and **fail-honest**. Every unmet dependency dies with a message naming it (which
 service, which bring-up command). It never prints success for something it did
 not verify.
-
-### Casdoor admin password
-
-casbin/casdoor gives its built-in admin (`built-in/admin`) a public factory-default
-password when it starts on an empty database. The compose stack no longer keeps it:
-
-- `tests/stack/gen-casdoor-admin-env.sh` mints one random value per checkout into the
-  gitignored, `0600` `tests/stack/.env` as `CASDOOR_ADMIN_PASSWORD` (the first
-  `make stack-seed` runs it). Read it with
-  `bash tests/stack/gen-casdoor-admin-env.sh --read` to sign in to Casdoor's own UI.
-- Every `make stack-seed` signs in with that value. When it does not work yet but the
-  factory default still does (a fresh Casdoor volume, or a stack created before
-  2026-11-11), the seed moves the admin onto it with `/api/set-password` and then
-  proves the factory default is refused. A stack that is already moved costs one
-  login and no write. This is the compose twin of the cluster's
-  `manifests/casdoor/init-job.yaml` admin reconcile.
-- `CASDOOR_ADMIN_PASS` exported in the shell wins over the file. The factory default
-  is refused as a value.
-- If neither value signs in (the file lost the key, or another checkout seeded this
-  Casdoor), the seed stops and changes nothing: put the old value back in
-  `tests/stack/.env`, or `make stack-down` (drops the data) for a fresh Casdoor.
-- `tests/stack/derive-games-admin.sh` only reads the value; it never mints one.
-- The key is kept by `make stack-down`: the next stack's fresh Casdoor is moved onto
-  the same value by its first seed.
-- The Studio's per-domain Casdoors (`:8001`+) are bound to loopback too, but nothing
-  seeds their admin yet, so they still carry the factory default on this machine.
 
 ### What remains UNVERIFIABLE on compose (honest limitations)
 
@@ -799,84 +587,7 @@ paths, not a 404).
   an `actions` client), expect the UIs to load but those auth-gated
   flows to 401. The cluster seeds those via `manifests/casdoor/init-*`. The
   route-access DB **does** seed from `manifests/route-access/initdb/20-schema.sql`,
-  independent of `make stack-seed` — and `make stack-up` **re-applies** that file
-  to the running `route-access-db` on every bring-up (`tests/stack/route-access-reconcile.sh`,
-  also `make stack-route-access-reconcile`), because the postgres image runs
-  `initdb.d` only on the volume's first init: a stack whose volume predates a
-  route change otherwise keeps the old table, and the gateways treat the table as
-  authoritative (2026-10-29: 1 of 8 fe `/games` rows present, every games member
-  403). The re-apply is additive (`INSERT … ON CONFLICT DO NOTHING`, one
-  transaction, counts only): an admin's edits to an existing row survive, a seed
-  row an admin deleted comes back (seed is the floor), and `mfa_required` under
-  `/bff/admin` + `/bff/superadmin` converges back to `true` as the file documents.
-  Both make targets always reach the compose `route-access-db`: a `POSTGRES_HOST`
-  exported in your shell (e.g. for a seed replay) does not redirect them.
-- **route-access-db owner password is per checkout.** `compose.local.yaml` does not
-  spell it: `ROUTE_ACCESS_DB_PASSWORD` is a key in the gitignored `tests/stack/.env`
-  (mode 0600), the env file compose loads by itself, so `make stack-*`, the Studio's Mesh
-  Monitor scale button and a hand-run `docker compose -f tests/stack/compose.local.yaml`
-  all get it. `tests/stack/gen-route-access-env.sh` writes it (hex, so it survives the
-  r2dbc URL) and owns only that key: other lines you keep in `tests/stack/.env` are left
-  alone. `make stack-up` runs the generator first as its own step
-  (`stack-route-access-env`), so a generator failure stops make instead of creating
-  containers with an empty password (targets that create nothing, such as `stack-ps`,
-  only read the key); the Studio's scale runs it too and refuses
-  on failure. It is never rotated, because the postgres image only reads
-  `POSTGRES_PASSWORD` when it initialises an empty volume: `make stack-halt` keeps both,
-  `make stack-down` drops the volume and then strips the key.
-- **Without the key, `up` refuses; it does not run the gateways without a password.**
-  What a gateway does with an EMPTY route-access-db password, measured 2026-10-29 on
-  the hugmesh-gateway image this stack builds (route-access code identical to main):
-  on an EXISTING route-access-pg volume `route-access-db` starts and is healthy (postgres
-  reads `POSTGRES_PASSWORD` only at initdb), every gateway's login is rejected, and the
-  gateway neither refuses to start nor reports unhealthy. Its rules then come from the
-  Cassandra read-cache: when that cache is EMPTY (a fresh cassandra volume) the empty
-  result REPLACES the built-in seed, and a plain signed-in user is forwarded to
-  `/bff/admin/**`, `/admin/**`, `/mod/**` and every other governed path (fail OPEN);
-  when it holds rows from an earlier good run, that stale snapshot is enforced. So
-  compose must not start them. Two guards in `compose.local.yaml`:
-  - the `route-access-env-check` one-shot exits 1 when the value is empty, and
-    `route-access-db` plus the four `ROUTE_ACCESS_R2DBC_URL` consumers (three gateways
-    and admin-bff-api) depend on it completing. A hand-run `up` therefore fails with
-    `service "route-access-env-check" didn't complete successfully: exit 1` and starts
-    none of them. `up -d` prints only that line; the fix is in
-    `docker compose -f tests/stack/compose.local.yaml logs route-access-env-check`:
-    run `bash tests/stack/gen-route-access-env.sh`, then the same `up` again (it
-    recreates the containers with the value). A failed `up` against a RUNNING stack
-    has already recreated `route-access-db` and those four services by then, so they
-    are left created but stopped until that second `up`. When the generator later
-    finds such a container it ignores its empty value and says so;
-  - `docker start`, the Studio's Start button and `up --no-deps` skip `depends_on`.
-    For those, the four consumers carry `JAVA_TOOL_OPTIONS` that, with an empty value,
-    names a JVM option that does not exist, so the JVM exits 1 before the app starts
-    with `Unrecognized VM option 'ROUTE_ACCESS_DB_PASSWORD_REQUIRED.see.tests/stack/gen-route-access-env.sh'`
-    (the services' `restart: on-failure:5` retries that five times, then the
-    container stays down).
-    With a value it is a no-op `-Dhugmesh.guard.…` property. Neither guard ever sees
-    the password itself (both use `${ROUTE_ACCESS_DB_PASSWORD:+…}`).
-  `docker compose ps`, `logs`, `exec` and `down` keep working with the value empty (a
-  required `${ROUTE_ACCESS_DB_PASSWORD:?}` would have broken all four). The first
-  `make stack-up` after this change recreates the three gateways and admin-bff-api
-  once (their environment gained `JAVA_TOOL_OPTIONS`); `route-access-db` is not
-  recreated. The gateway defect itself is hugmesh-gateway#61.
-- **A stack created before 2026-10-29 keeps working.** Its route-access-pg volume was
-  initialised with the old compose default. When the key is missing and that volume
-  exists, the generator adopts the password the project's `route-access-db` container
-  was created with, or, when no container is left (after `stack-halt`), the old default,
-  and warns on stderr. The running stack is not recreated: the containers get the same
-  value they already have. `make stack-down` (which DROPS the stack's data) is the way
-  to a random value; `ALTER ROLE` inside the container plus editing `tests/stack/.env`
-  rotates it in place.
-- **Several checkouts share ONE route-access-db volume.** `compose.local.yaml` and every
-  file it includes say `name: hugmesh-local`, so all checkouts on one machine drive the
-  same project and volume, while `tests/stack/.env` is per checkout. A second checkout
-  adopts the first one's value while the first one's `route-access-db` container exists
-  (running or stopped). After `make stack-halt` (containers removed) it cannot see it and
-  falls back to the pre-2026-10-29 default, which is WRONG for a volume the first checkout
-  minted: copy `ROUTE_ACCESS_DB_PASSWORD` from the first checkout's `tests/stack/.env`, or
-  set a different `COMPOSE_PROJECT_NAME` for the second checkout. `make stack-down` in
-  one checkout drops the shared volume and strips only its own key; the next stack-up
-  from any checkout initialises the new volume with that checkout's value.
+  independent of `make stack-seed`.
 - **Fragment fleet serves an empty set** until federation has enabled modules +
   a valid `app-fragment-sync` Casdoor client, so `/_fragments/**` is up but
   empty. It is the standalone sync image on `:8081` (in k8s it is nginx + a sync
@@ -930,17 +641,3 @@ paths, not a 404).
   There is likewise no separate "superadmin-appstore" service/repo to wire:
   that name is the design doc's project codename for this same
   service-catalog feature, not a distinct deliverable.
-
-## Words on this page
-
-| Word | What it means |
-|---|---|
-| docker-compose / Compose | Docker's way of starting many containers together from one file. |
-| container | One service running in its own sealed box. |
-| BuildKit / buildx | Docker's modern build engine. Some services need it to build. |
-| cold build | A first build on a computer that has none of the images yet. |
-| `stack-m2-bootstrap` | Builds the shared Java libraries the services need, before the first cold build. |
-| `stack-seed` | Creates the sign-in setup, roles and test accounts so you can log in. |
-| gateway | The front door every request passes; it checks who may do what. |
-| BFF | The small server behind one service's screens. |
-| `ENV=test` / `ENV=prod` | Private-network build, or a build for a real public domain. |

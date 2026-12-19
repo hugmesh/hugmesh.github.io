@@ -1,11 +1,11 @@
 ---
-title: "Run the cluster locally with kind"
+title: "kind-local — local kind bring-up"
 section: "operations"
 slug: "kind-local-bringup"
-summary: "Run the cluster's core on your own machine with kind, and its known limits."
+summary: "Local kind bring-up of Vault, PKI, Casdoor and Harbor, with KIND_PROFILE=sso extending it to the full native-login path."
 source_repo: "hugmesh-generator"
 source_path: "specs/cluster/bootstrap/kind-local/README.md"
-source_ref: "hugmesh/hugmesh-generator@HEAD"
+source_ref: "1fa39582"
 ---
 
 > **`KIND_PROFILE=sso`** extends the core slice below with the **native-login path**:
@@ -347,31 +347,6 @@ export ARGOCD_REPO_TOKEN="$(GH_TOKEN= gh auth token)"   # or any PAT with read a
 ./bootstrap-kind.sh
 ```
 
-**The cluster keeps a COPY of that token** in Secret `devops/hugmesh-generator-repo`, made when
-`ARGOCD_REPO_TOKEN` was exported. It is not the token in your keyring, it is a copy, and it
-goes stale on its own: every `gh auth login` **revokes the token it replaces**, so a second
-login (even in another terminal) leaves the cluster's copy dead while the cluster looks fine.
-ArgoCD then reports it on each Application (`ComparisonError ... authentication required:
-Invalid username or token`), not as a failing pod. A re-run now says so: before it starts a
-long wait it re-checks the credential and, when ArgoCD is rejecting it, stops at once with
-the repair command (it takes two looks a few seconds apart, so a token that is still reaching
-the repo-server on a fresh cluster is not mistaken for a dead one):
-
-```bash
-ARGOCD_REPO_TOKEN="$(env -u GH_TOKEN -u GITHUB_TOKEN gh auth token)" make kind-up   # re-registers the copy
-```
-
-A re-run also repairs **a hook that failed once**: if the `vault-pki` Application is `Synced`
-but its last operation `Failed`/`Error` (a PostSync hook that ran while Vault was not yet
-initialised), ArgoCD starts no sync for an Application that is in sync, so the hook would
-never run again. The script requests **one** sync through the Application's `operation` field
-and prints that it did. If the 600 s gate still expires, it prints the Application's own sync
-state, last operation and conditions (and calls an authentication error an expired
-credential in those words). Tell-tale before waiting ten minutes:
-`kubectl -n devops get applications -o custom-columns=N:.metadata.name,S:.status.sync.status,OP:.status.operationState.phase`
-(`vault-pki   Synced   Failed`). Offline coverage: `tests/scripts/test-kind-bootstrap-honesty.sh`
-(section "#657").
-
 **Fail-closed under `KIND_PROFILE=sso`:** if neither path is available (no
 token, and the local sync can't serve — missing mount or worktree checkout),
 the script **exits non-zero naming exactly what is missing** instead of
@@ -482,24 +457,6 @@ curl -k --resolve scale.hugmesh.net:8443:127.0.0.1  https://scale.hugmesh.net:84
 
 (`--resolve` only affects that one `curl` invocation — no system-wide DNS/hosts
 change required.)
-
-## Reaching the kind lane through a Cloudflare tunnel (`make kind-tunnel`)
-
-`make kind-tunnel` (after `kind-up`, `kind-images` and `kind-domains`) runs a pinned
-`cloudflared` on the host network that dials the kind door on `127.0.0.1:8443`. It fails closed
-(access-policy confirmation, a domain that answers 200 locally, a private token file) and
-`kind-tunnel-status` reports *connected*, not merely running. The dashboard origin
-(`https://127.0.0.1:8443`, No TLS Verify) and every refusal are in
-[`docs/KIND-TUNNEL.md`](../../../../docs/KIND-TUNNEL.md).
-
-## First clone of the GitOps repo is slow
-
-`bootstrap-kind.sh` raises ArgoCD's git fetch timeouts (`ARGOCD_GIT_TIMEOUT`, default `15m`;
-the controller's repo-server timeout is 900s) before the apps are applied. Without that, the
-repo-server kills `git fetch` at 90s and deletes the partial pack, so on a slow egress path
-(a VPN tunnel) the first clone of this repo never finishes: every git-path Application sits in
-`DeadlineExceeded` and `make kind-up` dies at "vault-0 never reached Running". Guard:
-`tests/scripts/test-kind-argocd-git-timeouts.sh`.
 
 ## Reaching the kind lane over Tor (`make kind-tor`)
 

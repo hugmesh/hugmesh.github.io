@@ -1,18 +1,18 @@
 ---
-title: "023: Content Security Policy for the host shell"
+title: "Decision 023"
 section: "games"
 slug: "023-content-security-policy"
 summary: "The first-cut CSP for the federated host shell as defence-in-depth, with a strict nonce or hash follow-up tracked."
 source_repo: "hugmesh-games"
 source_path: "docs/wiki/decisions/023-content-security-policy.md"
-source_ref: "hugmesh/hugmesh-games@HEAD"
+source_ref: "f3c3208"
 ---
 
 **Status**: Accepted 2026-05-12. The first-cut policy is defence-in-depth next to the existing OWASP header set. The strict (nonce/hash-based) policy is tracked below.
 
 ## Context
 
-The repository's list of known gaps said CSP needed "an inventory of the federation runtime's eval / inline-script needs first." This decision records that inventory and the policy built from it.
+The `CLAUDE.md` "Known gaps" entry said CSP needed "an inventory of the federation runtime's eval / inline-script needs first." This decision records that inventory and the policy built from it.
 
 ### What the federation runtime requires
 
@@ -36,7 +36,7 @@ The repository's list of known gaps said CSP needed "an inventory of the federat
 
 ## Decision
 
-Ship this CSP from both `frontend/nginx.conf` and `frontend/nginx-tls.conf`. Edit them together: both files must carry the same headers, or a feature that works in development breaks under HTTPS.
+Ship this CSP from both `frontend/nginx.conf` and `frontend/nginx-tls.conf`. Edit them together; the `CLAUDE.md` drift rule says both must carry the same headers.
 
 ```
 default-src   'self';

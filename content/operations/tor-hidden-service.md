@@ -1,11 +1,11 @@
 ---
-title: "Serve your mesh as a Tor onion service"
+title: "Tor v3 Hidden Service (onion gateway) — generator-side"
 section: "operations"
 slug: "tor-hidden-service"
-summary: "Serve a domain as a Tor onion service, with no public IP, DNS record or tunnel."
+summary: "Exposing the in-cluster fe-gateway as a Tor v3 onion service so users reach a domain with no public IP, DDNS or Cloudflare."
 source_repo: "hugmesh-generator"
 source_path: "docs/TOR-HIDDEN-SERVICE.md"
-source_ref: "hugmesh/hugmesh-generator@HEAD"
+source_ref: "1fa39582"
 ---
 
 Enable the **tor** optional service to expose the in-cluster **fe-gateway** as a v3
@@ -91,22 +91,6 @@ The agent exports each `.onion` hostname — the only artefacts that leave the n
 (each Tor domain). Today the one reader on the node is the Go-Live `tor-onion` plan
 (`specs/usr/lib/hugmesh/go-live-providers.sh`); an admin-bff status endpoint that reads
 them is tracked separately.
-
-**The one exception: the control onion** ([MESH-CONTROL-OVER-TOR.md](MESH-CONTROL-OVER-TOR.md),
-opt-in). The pki's dedicated control onion (`/var/lib/tor/hugmesh-control`,
-`HiddenServicePort 7443 -> 127.0.0.1:8080`, headscale's own listener) is minted at KEYS time
-on the build host, with the operator's explicit consent, because workers must know its
-address before their own first boot (operator decision 2026-11-11). Its key goes onto the
-pki stick only (`0600`); worker sticks carry the address; the build host's copy of the
-secret key is removed once a stick made in the same run holds an identical copy. It is a
-SECOND onion, never the fe-gateway one (the pki gateway refuses anonymous `/ts2021` and
-`/derp`), and it is never exported. Unlike the fe-gateway onion, it publishes headscale
-directly — its whole HTTP surface and its embedded DERP relay, which has no client
-verification — to anyone who knows the address
-([MESH-CONTROL-OVER-TOR.md](MESH-CONTROL-OVER-TOR.md#who-can-reach-the-control-onion)).
-On a node where the tor optional service was not selected, `mesh-control-only` keeps the
-fe-gateway and domain onions out of the torrc: a worker that runs Tor only as a client for
-the control plane publishes nothing.
 
 ## Routing
 
@@ -328,7 +312,6 @@ baked key-USB public half `/etc/hugmesh/registry/registry-pub.ed25519`. The rule
 | Rule | What the agent does |
 |---|---|
 | **Verify first.** `signed=false`, a signature that does not verify, or a `generation` not **strictly above** the last applied one | changes nothing, keeps the last-good files, logs why |
-| **The steady state.** admin-bff serves the generation already applied again, byte-identical to the cached `/var/lib/hugmesh/tor-export/export.json`, and its signature still verifies | changes nothing; logs `export gen=N already in force` (info, not a warning) and reports `unchanged`. A lower generation, an unsigned export, a bad signature or a **changed** body at the same generation is still the `REFUSED` warning |
 | `body.node` is not this node's `MACHINE_KEY_FP` (the export for an unknown fingerprint is an empty signed body with nothing managed) | refused after verifying; nothing changes |
 | `upstreamManaged=false` | `/etc/hugmesh/tor/upstream` left alone (the bake or a person wrote it) |
 | `upstreamManaged=true`, `upstream=""` | the file is **removed**; the agent default `127.0.0.1:443` applies |
@@ -350,7 +333,7 @@ most 64 domains. A 422 or any other non-2xx answer is logged with admin-bff's me
 never aborts the agent. **The credential:** admin-bff gates `/bff/internal/**` on
 `ROLE_SERVICE`, which a node satisfies with the in-cluster `X-Internal-Token` header. The
 agent reads it from the file node.env names in `BFF_INTERNAL_TOKEN_FILE` (default
-`/etc/hugmesh/registry/internal-token`; sent through a 0600 header file (the suite pins the mode), never on the
+`/etc/hugmesh/registry/internal-token`; sent through a 0600 header file, never on the
 command line). Without that file the report is still sent and the log says that an armed
 admin-bff answers 401. **Open:** nothing bakes that file onto a node today
 (`provision.sh` writes node.env without it), which is the same gap the enrollment
@@ -368,7 +351,7 @@ input, an unreachable BFF or a refused export keeps the files and exits 0.
 **What is proven offline.** `tests/scripts/test-tor-export-sync.sh` drives the real agent
 against a sandbox root with curl stubbed and the export signed by a throwaway Ed25519 key
 whose public half is baked into the sandbox: the canonical bytes against a reference string,
-accept / the steady state (and a changed body at the same generation) / rollback / tampered / unsigned / foreign key / foreign node / unknown
+accept / replay / rollback / tampered / unsigned / foreign key / foreign node / unknown
 fingerprint, the four managed combinations plus the empty upstream and the empty list, the
 rename that never happens, the report body in every shape, the token header, a 422, the
 reseed reset, and the real `hugmesh-tor-reconcile` rendering a stanza for a domain the sync
@@ -436,8 +419,7 @@ domain** (#582, decision 68 = A).
 
 | Piece | What it is |
 |---|---|
-| `hugmesh-tor` | Serves the v3 onion. **`:443` → `hugmesh-https-front:8443`** (the stack's TLS front, `TOR_ONION_TLS_UPSTREAM`) and **`:80` → `hugmesh-fe-gateway:8080`** (`TOR_ONION_UPSTREAM`). Key in the `tor-onion-keys` volume, so the address survives `make stack-halt` and restarts; `make stack-down` drops the volume and the next up mints a **new** onion. The entrypoint resolves the upstream names to addresses before tor starts, because Tor 0.4.9 refuses names there ([LOCAL-MESH-HEADSCALE.md](LOCAL-MESH-HEADSCALE.md#over-tor-headscale1-tor1)). |
-| headscale's door | With `HEADSCALE=1 TOR=1`, onion port **`:8080` → `hugmesh-headscale:8080`** (`TOR_ONION_HEADSCALE_UPSTREAM`, `TOR_ONION_HEADSCALE_PORT`), on the mesh's own onion only. A node joins with the login server `http://<onion>:8080` through Tor ([LOCAL-MESH-HEADSCALE.md](LOCAL-MESH-HEADSCALE.md#over-tor-headscale1-tor1)). |
+| `hugmesh-tor` | Serves the v3 onion. **`:443` → `hugmesh-https-front:8443`** (the stack's TLS front, `TOR_ONION_TLS_UPSTREAM`) and **`:80` → `hugmesh-fe-gateway:8080`** (`TOR_ONION_UPSTREAM`). Key in the `tor-onion-keys` volume, so the address survives `make stack-halt` and restarts; `make stack-down` drops the volume and the next up mints a **new** onion. |
 | `hugmesh-tor-client` | A Tor SOCKS5 client on **`127.0.0.1:${TOR_SOCKS_HOST_PORT:-9050}`** (loopback only — never an open proxy for the LAN). The e2e lane's browser dials the onion through it. |
 | `tests/stack/tor-onion/hostname` | The **public** hostname, copied out for the Studio and `make stack-onion`. Removed when `hugmesh-tor` starts and again when it stops or dies (#581), so it exists only while that onion is being served. |
 | `TOR_ONION_DOMAINS` | `"<slug>=<tenant> ..."` — one more `HiddenService` per entry, fronting the **same** two upstreams. Readout `tests/stack/tor-onion/<slug>.hostname`, same lifecycle as `hostname`. A malformed entry is refused and logged. The Studio passes it from the Tor front door rows, and only for a `TOR=1` mesh that has a Tor domain; `BRAND_B=1 TOR=1` adds `brandb=brandb` itself. |
@@ -470,9 +452,6 @@ The reasons were measured (hugmesh-generator#628, live onion, 2026-09-24):
   with the production default would lose the session on the http door.
 - **The Anubis gate.** With `ANUBIS=1 TOR=1` the http door is the proof-of-work gate,
   whose cookies needed their own fix to work there (#627, below).
-  `ANUBIS=1` also puts the HTTPS front door (the origin a Cloudflare tunnel points at)
-  behind the gate (`tests/stack/compose.anubis-front.yaml`); before that only `:8923` and
-  the onion's `:80` were gated and the TLS door went straight to the fe-gateway.
 
 **CSP `upgrade-insecure-requests` is not a reason.** Earlier versions of this page said
 the gateway's CSP upgrades every subresource of a page entered over http, so the SPA

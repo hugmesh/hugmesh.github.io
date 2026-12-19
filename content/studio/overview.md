@@ -1,34 +1,16 @@
 ---
-title: "Studio user guide"
+title: "HugMesh Image Studio"
 section: "studio"
 slug: "overview"
-summary: "What the Studio does, its ten menu cards, the tray, and sharing a mesh with a HugMesh token."
+summary: "The cross-platform desktop app building images with a Calamares-style wizard and running a local mesh node from the system tray."
 source_repo: "hugmesh-generator"
 source_path: "studio/README.md"
-source_ref: "hugmesh/hugmesh-generator@HEAD"
+source_ref: "94f21156"
 ---
 
 A desktop app for Linux **and Windows**. A Calamares-style wizard builds HugMesh images, so
 you do not have to remember `build-x86-host-stage4.sh` flags. The app also runs a **local
 mesh node** from the system tray.
-
-## This page in one picture
-
-The Studio is a desktop app for building HugMesh. It does three jobs, all from one window:
-
-```mermaid
-flowchart LR
-  studio["🧰 HugMesh<br/>Studio"] --> build["📦 Build images<br/>for your machines"]
-  studio --> local["🐳 Run a mesh<br/>on this computer<br/>(Docker or VMs)"]
-  studio --> manage["⚙️ Look after a<br/>running mesh (the<br/>panel at the bottom)"]
-  build --> flash["💾 Flash them to<br/>cards or disks"]
-  local --> try["👤 Sign in<br/>and try it"]
-  manage --> watch["👀 See what runs,<br/>scale it, find<br/>its addresses"]
-```
-
-You can drive the same jobs three ways: the windowed app, a terminal UI, or headless
-commands for scripts. They share one set of building blocks, so a choice made in one is
-understood by the others.
 
 ## What it does
 
@@ -139,7 +121,7 @@ running: a record is the configuration, plus what was true when it was saved (wh
 lanes were up, the volume inventory, credential **pointers**, never a password). The
 Actions-row button saves the same way; its credential-copy box is offered only while a
 mesh is running. A record saved before the mesh's first bring-up restores through
-**Load into the form** and **Start a mesh…**; its Restore refuses before any
+**Load into the form** and **Generate && start**; its Restore refuses before any
 preflight. Records live in `<Studio state dir>/meshes/<id>.json`
 (`python3 -m hugmesh_studio.core.saved_meshes list|show|delete`). A record saved while
 neither the Docker mesh nor the DevOps lane was up is a **draft** ("never ran"). The
@@ -190,7 +172,7 @@ resolves. The source directory is read exactly as the build reads it, so `~` is 
 expanded (type the full path) and the block names the same folder the coverage line
 above it counts. The block re-reads the disk when a run finishes, so folders the
 Studio just cloned become openable without touching a control (the end-to-end
-scenario below finishes a run the way *Start a mesh…* does and reads the rows
+scenario below finishes a run the way *Generate & start* does and reads the rows
 after it, so removing that re-read turns it red). A folder that is not
 there yet is a disabled button with the reason beside it ("not downloaded yet…",
 "no hugmesh-<name> checkout in …"); a service that runs a stock image (Akkoma,
@@ -278,37 +260,16 @@ They need no mesh and start nothing.
 
 ## Run
 
-An installed Studio (MSI, Linux tarball, macOS .dmg, Flatpak) carries a copy of this repository's scripts and specs and sets it up under `~/.local/share/hugmesh-studio/generator` on first start, so it needs no clone. Your own clone always wins (`--generator-dir`, `$HUGMESH_GENERATOR_DIR`, the working directory, the folder last picked). A developer freeze outside a git checkout sets `HUGMESH_STUDIO_NO_SEED=1` to skip the copy.
-
 ```sh
-# Linux, from the root of a checkout (Gentoo can build natively; others need Docker).
-# The launcher is plain sh and works from a double-click: it finds a Python 3.10+ with
-# PySide6 or PyQt6 (HUGMESH_STUDIO_PYTHON, studio/.venv-studio, studio/.venv, the per-user
-# venv, then the system pythons). If none has a Qt binding it ASKS (terminal prompt, or a
-# zenity/kdialog box) before building ~/.local/share/hugmesh-studio/venv with PySide6;
-# no root, nothing installed unasked. HUGMESH_STUDIO_AUTO=1 accepts the offer.
+# Linux, from the root of a checkout (Gentoo can build natively; others need Docker)
 cd studio
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt        # PySide6 (or use an existing PyQt6)
 ./hugmesh-studio
-./hugmesh-studio --detect              # report what it found, change nothing
-./hugmesh-studio --install-launcher    # add an application-menu entry (GNOME, KDE, ...)
-# (the Flatpak installs its own menu entry, icons and AppStream data already)
 
 # Windows — the .bat is a guided bootstrapper: just double-click (or run) it
 hugmesh-studio.bat
-
-# macOS (13 or newer), from the root of a checkout: the GNU tools the generator's
-# scripts need, a Docker runtime (Docker Desktop, colima or OrbStack), then as on Linux
-brew install bash coreutils gnu-sed findutils grep make
-cd studio && python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt && ./hugmesh-studio
 ```
-
-On macOS the Studio puts Homebrew's GNU tools, Docker Desktop's and colima's CLI folders
-in front of its own PATH when it starts (a Mac app opened from Finder gets none of them),
-builds only through Docker (no native backend), opens Terminal.app (or iTerm2) for the
-commands that need a terminal, and says what is missing with the one `brew install` line.
-`hugmesh-studio --self-check` reports it. The `.app` and `.dmg`, what is proven on a real
-Mac and what is not yet: [docs/STUDIO-INSTALLERS.md](../docs/STUDIO-INSTALLERS.md#macos).
 
 On Windows, `hugmesh-studio.bat` sets up a bare box from start to finish:
 
@@ -358,44 +319,9 @@ for you. Every other harness must set it itself (`scripts/render-all-images.py` 
 The build-matrix harness (`make matrix-check` at the repo root) drives this headless path.
 It proves the GUI channel agrees with the CLI/make/menu/job channels on every matrix cell.
 
-Five more **Qt-free** headless faces ride the same flag channel (#49: everything the GUI can
+Three more **Qt-free** headless faces ride the same flag channel (#49: everything the GUI can
 do must be a documented command; repo-root `make` fronts: `scan-hardware`,
 `sessions-list/-show/-artifacts/-delete`):
-
-- **Config check** — a saved config (a flat image config or a worklist envelope) put through
-  the gates the wizard's Review step puts in front of a build, without the wizard
-  (`core/config_check.py`; the Build page reads the same functions):
-
-  ```sh
-  python -m hugmesh_studio --check --config my-image.json
-  python -m hugmesh_studio --check --config my-image.json --backend docker --json
-  ```
-
-  Every finding says which gate it came from (`check`) and, when it is about one image of a
-  worklist, which (`image`). A **problem** blocks a build; a **warning** is the
-  accepted-but-wrong tier (nothing is a problem unless the wizard would refuse it or a
-  builder dies on it). The gates: `unknown-key` (a key the loader would drop without a
-  word, a typo such as `bundle_sourc`; `qemu_e2e` and a domain's `games` are old spellings
-  it migrates and are not reported), `service` (a name in `optional_services`,
-  `exclude_services`, a domain's `optional_services`, `cluster_domain_services` or a
-  worklist entry's `infra_services` that is no service the builders and the registry
-  know), `domain-services` (every domain has had its services configured, i.e. is named in
-  `domain_services_reviewed`), `identity` (`validate_identity` and the rules that run with
-  it when images are assembled), `command` (the build command can be assembled), `scope`
-  (`scope_violations`, read on the config as written), `root-size` (an explicit
-  `img_size` below the builder's own floor), `preflight` (this host: Docker and the
-  builder image, free disk, the output folder, the paths the config names; `--backend`
-  picks the backend) and `load` (the loader refused a value, or an envelope's `schema` is
-  not `hugmesh-worklist/v1`). The preflight asks the machine it runs on, so a host that
-  cannot build says so here. A saved standalone config always carries the preflight's
-  login-password line: the password is never saved with a config.
-
-  `--json` prints `{"ok", "kind", "images", "problems", "warnings"}`, each finding
-  `{"check", "image", "message"}`. Exit status: **0** nothing blocks (warnings may
-  print), **1** at least one problem, **2** there is no config to report on (the file is
-  missing, unreadable, not JSON or not an object; the reason is on stderr and stdout stays
-  empty). `--print-command` and the other readers keep loading a config with a key they
-  do not know; `--check` is the strict one.
 
 - **Hardware scan** — the wizard HardwarePage's probe (`core/hw_scan.py`: CPU, GPUs, Wi-Fi,
   Bluetooth, and the recommended `--gpu-driver` / `--enable-wifi` / `--enable-bluetooth` /
@@ -413,9 +339,6 @@ do must be a documented command; repo-root `make` fronts: `scan-hardware`,
   python -m hugmesh_studio --list-sessions [--json]        # one line per session:
                                                            # id, date, roles, status, artifact count
   python -m hugmesh_studio --show-session ID [--json]      # full record + per-image outcomes
-  python -m hugmesh_studio --kernel-config SESSION[:IMAGE]  # x86: menuconfig the built kernel here,
-  python -m hugmesh_studio --kernel-config-apply SESSION[:IMAGE]  # then rebuild + re-sign + repackage
-                                                          # (also -set/-diff/-discard; docs/KERNEL-RECONFIG.md)
   python -m hugmesh_studio --session-artifacts ID [--json] # files under <out>/sessions/<ID>/
   python -m hugmesh_studio --delete-session ID --yes       # record only; REFUSES without --yes
   python -m hugmesh_studio --delete-session ID --yes --delete-artifacts
@@ -425,19 +348,6 @@ do must be a documented command; repo-root `make` fronts: `scan-hardware`,
   Deletion keeps the GUI's three-way guard. No `--yes` is refused (exit 2). An in-progress
   build is never deleted (exit 1). The artifact tree goes only on an explicit
   `--delete-artifacts` (core checks the workdir's shape first).
-
-- **Device catalog** — every device in `core/device-catalog.json`, architecture, then
-  family, then device, with the same words the wizard's device browser and the text UI's
-  browse show: the status (EXPERIMENTAL caveat, or NOT BUILDABLE with its reason), the
-  builder flags the device selects (`--platform`/`--board`), and why a refused row cannot
-  be picked. Rows are labelled for one build path (`--mode`, default `standalone`): a
-  device with no image on that path is listed as refused. It reads the catalog and never
-  edits it:
-
-  ```sh
-  python -m hugmesh_studio --list-devices                     # the tree, as text
-  python -m hugmesh_studio --list-devices --mode cloud --json # stable rows: pickable, refusal, roles
-  ```
 
 - **Local AI** — the local-assistant status of the Studio panel along the bottom of every
   Studio window (see "The Studio panel" below), as text
@@ -455,20 +365,6 @@ do must be a documented command; repo-root `make` fronts: `scan-hardware`,
   when Ollama is not installed, not answering, or has no model pulled. The command that
   starts and feeds it is `scripts/local-ai.sh` (see `docs/LOCAL-AI-ASSISTANT.md`,
   section 11).
-
-### Exit status of the headless verbs
-
-`python -m hugmesh_studio --help` ends with the same table:
-
-| Exit | Meaning |
-|---|---|
-| 0 | done, or nothing is wrong |
-| 1 | it ran and found a problem, or failed: `--check` found a problem that blocks a build; `--self-check` failed; `--local-ai-status` / `--local-ai-prompt` could not reach Ollama; `--delete-session` met a build still running; `--e2e-evidence` found its index and the disk disagree; `--login-agent` could not bind its port |
-| 2 | bad input: the `--config` file is missing, unreadable or not a JSON object; an unknown session id; `--delete-session` without `--yes`; a `--generator-dir` that is no checkout; an unknown option value |
-| 3 | refused, reason on stderr: `--login-agent` on a host that cannot check which user connects; `--kernel-config*` on an image whose kernel cannot be rebuilt; `--desktop-pretend` when the build needs changes |
-
-`--mesh-token`, `--domain-ca`, `--org-export`, `--qemu-windows` and `--go-live-target` hand
-the rest of the line to their own command and return its status.
 
 ## The Studio panel (bottom of every window)
 
@@ -498,10 +394,10 @@ back**, to return it). Its tabs:
   - **Where your checkouts are**: the folder that holds your `hugmesh-*` checkouts
     (empty = the folder that holds this generator checkout, or `$HUGMESH_REPOS_ROOT`).
   - the **local AI agent launcher** described below.
-- **Local mesh** — the local-mesh Actions box (Start a mesh…, Stop mesh, Check
+- **Local mesh** — the local-mesh Actions box (Generate & start, Stop mesh, Check
   readiness, the DevOps lane, Add user, Save this mesh, …). The status line is copied
   just above the buttons, so a press that is refused says why right there. Off the
-  local-mesh steps (the Welcome page, say) the first press of **Start a mesh…** only
+  local-mesh steps (the Welcome page, say) the first press of **Generate & start** only
   arms it ("Press again to start"): the settings have not been reviewed yet.
 - **Running mesh** — every pod and container of both lanes, with addresses, doors and
   replicas. It keeps refreshing on any page while it is on screen.
@@ -537,7 +433,7 @@ what [docs/LOCAL-AI-ASSISTANT.md](../docs/LOCAL-AI-ASSISTANT.md) tells a person 
   machine again (read-only: `GET /api/tags`, `POST /api/show`, never a generation);
   **Copy command** is always available. Nothing starts without a press. No dialogs.
 - **Lane** follows the lane whose verb last ran on the page (Start DevOps lane sets it to
-  the kind cluster, Start a mesh… to the Docker mesh) and only changes what the brief
+  the kind cluster, Generate & start to the Docker mesh) and only changes what the brief
   says about rebuilding a service; a lane you pick by hand stays until the next verb. The
   **App** list follows the Repo source choice of the window's local-mesh page.
 - A press makes `<state dir>/agent-work/<mesh>/<repo>` with `git clone --no-hardlinks`,
@@ -573,9 +469,8 @@ what [docs/LOCAL-AI-ASSISTANT.md](../docs/LOCAL-AI-ASSISTANT.md) tells a person 
   which can be pressed before any copy exists, also has the clone, remote-removal and branch
   lines first. Every line is chained to the one before with `&&`, so a failed clone or a
   missing copy stops the rest instead of running them in whatever folder your shell is in.
-  Native Windows does not open a window; run the Studio inside WSL2 or follow the doc
-  by hand. macOS opens Terminal.app (iTerm2 when installed) on a self-deleting
-  `.command` file that exports only the allowlisted variables.
+  Native Windows and macOS do not open a window; run the Studio inside WSL2 or
+  follow the doc by hand.
 
 Code: `core/local_agent.py` (Qt-free) and `gui/pages/_local_agent_widget.py`; tests:
 `tests/test_local_agent.py`, `tests/test_local_agent_gui.py`.
@@ -604,183 +499,11 @@ remedies. One asymmetry: **native builds cannot be memory-capped by the Studio**
 host, prefer the Docker backend. On hosts without `/proc/meminfo` (Windows/macOS) behaviour
 falls back to the old rules: no cap, jobs = `min(cores, 8)`, no warnings.
 
-## Free-space guard (2026-11-10 full-disk incident)
-
-A build session is checked against the disk under its output folder **before** anything is
-dispatched, and again **before every queued image**. A 23-image session that ran for 1.5 hours
-into a full disk is why: its first image died at the `.img` step and four more after it, and
-the record held `No space left on device` crashes where a refusal belonged.
-
-- **At session start** the first image must fit, or the Review and Progress pages refuse (no
-  build is started, nothing is written). When the first image fits but the whole worklist
-  does not, they show a **warning** and the session may start.
-- **Before each image** the check runs again. An image that no longer fits is never started.
-  It is marked failed with a `!! <image> not started: not enough free disk space ...` line,
-  which the session record keeps, and the images after it still get their turn (an ARM image
-  may fit where an x86 one did not).
-
-| Image | Counted as | Of which its build system (`wl-<id>/sysroot`) |
-|---|---|---|
-| x86 | 55 GiB | 23 GiB |
-| ARM (rpi5, jetson, frite, Orange Pi) | 20 GiB | 7 GiB |
-
-Every image also needs 10 GiB left free on top. `HUGMESH_BUILD_IMAGE_SPACE` replaces the
-per-image figure with a number of GiB (the margin still applies); `0`, `off` or `none` turns
-the check off, and anything else is ignored so that a typo never does. When free space cannot
-be read, nothing is refused.
-
-**Restart.** A restart builds into the same session folder, where each image's build system
-from the earlier run still is. What that holds is not needed a second time: with **Resume**
-ticked (`--resume`, pre-ticked when build trees exist) the builder continues from it, and
-without it the builder rebuilds it in the same place. So the check counts it, up to the
-build-system figure in the table, and never tells you to delete it:
-
-- The check at session start runs on the GUI thread and does not read the tree. It takes a
-  populated build system as finished and refuses only an image that would not fit even then
-  (x86: under 42 GiB free, not under 65).
-- Right before an image starts, on the build thread, its build system is measured when the
-  answer depends on it, and only what is found is counted. A run that died early leaves a few
-  GiB, and that image needs nearly its whole figure again. Measuring takes from seconds to
-  minutes (a line in the log says it started), stops as soon as enough is found, gives up
-  after 5 minutes with what it has, and stops when you press Stop.
-- A build tree with no extracted system in it (no `sysroot/etc/gentoo-release`, the builders'
-  own test) is not counted: the builder starts that one over.
-
-Not covered: the fleet window (`build-all-roles.sh`) and builds started from a terminal.
-The figures are flat per platform and assume `--compress` (the default): an x86 `--capable`
-desktop, a Jetson, an omnibus node on ARM, or an uncompressed x86 build can need more.
-
 Tray-only (mesh-node controller):
 
 ```sh
 python -m hugmesh_studio --tray
 ```
-
-### Sharing a mesh with a signed HugMesh token
-
-A mesh admin can hand someone a single line of text, a **HugMesh token**, that lets that
-person's tray run a mesh node as it says: an **access domain**, a **role** (user, mod,
-admin or superadmin) and whether **shell access** is granted. Shell access means the
-node accepts SSH sessions from the mesh (Tailscale SSH), as the mesh's SSH policy
-allows; it does not give the holder a shell on other machines. The token carries the headscale pre-auth key and login server and is signed with the admin's
-`ssh-ed25519` key through OpenSSH (`ssh-keygen -Y`). OpenSSH ships with Windows 10/11,
-macOS and Linux, so nothing extra is installed.
-
-#### Issuing a token for a mesh you created here
-
-The admin of a mesh created with the Studio can issue tokens from the window, the text
-interface or the command line, the same way on Linux, Windows and macOS. All three go
-through `core/mesh_token.py`, and every field is checked before anything is created or
-minted, so a typo never leaves a pre-auth key behind on the server.
-
-- **The Studio's issuer key.** You need no SSH key of your own. The first token for a
-  mesh creates an `ssh-ed25519` issuer key for it in the Studio state dir
-  (`mesh-issuers/<mesh>/issuer_ed25519`, no passphrase; mode 0600 on Linux and macOS,
-  and on Windows narrowed to your account if OpenSSH finds it readable by others) and
-  trusts it on this computer, so your own tray accepts the tokens it signs. Every issued
-  token is shown with that key's `SHA256:` **fingerprint**: send it to the recipient
-  separately from the token, because their tray asks them to compare it.
-- **The pre-auth key** is pasted (the window), read from a file (the text interface and
-  `--authkey-file`), or **minted** in the mesh's running headscale container with
-  `docker exec <container> headscale preauthkeys create --user <user> --expiration
-  <token lifetime>`: a single-use key that expires with the token. Pasting a key or
-  reading it from a file always works; minting needs a running headscale container,
-  such as the one the Studio's local Docker mesh runs. The container is the one running
-  container labelled `net.hugmesh.role=headscale` (the local Docker mesh's headscale),
-  else the running container named like `headscale` (when several match, the one that
-  is headscale itself, such as `hugmesh-headscale` beside `headscale-ui`). The headscale
-  user defaults to the one that container's `net.hugmesh.headscale.user` label names,
-  else `hugmesh` (on the local Docker mesh it is `hugmesh` either way): the membership
-  user, which owns no access tag. Name another only if your mesh sets one aside for
-  joining devices. The key asks for the tags the container's
-  `net.hugmesh.headscale.key-tags` label names (`tag:hugmesh` on the local Docker mesh)
-  when it is minted for that label's user, else none; a label naming an access tag is
-  ignored. The mesh's headscale policy
-  forces the access tags server-side, and a minted key may not carry one
-  (`tag:superadmin`, `tag:mesh_*`, `tag:dev_*`, `tag:dom_*` are refused), because
-  headscale forces a key's tags on whoever joins with it. The issuer key signs once
-  before the key is minted, and a key minted for a token that then fails to sign is
-  expired straight away. A minted key is read from headscale's output, never put on a
-  command line or in a log; expiring an unused one passes it to the container on
-  stdin, but inside the container it is an argument of `headscale preauthkeys expire`
-  for a moment, so it briefly shows in the docker host's process list.
-
-**In the window.** **Issue a HugMesh token…** is in the tray's mesh menu and in the Local
-mesh Actions box (the panel's Local mesh tab). From the Local mesh page it opens with the
-brand as the mesh name, the mesh's own domain as the access domain, and the page's
-**Login server** when one is typed. Pick the role, shell access (admin and superadmin
-only), the lifetime (up to 90 days) and the pre-auth key: a hidden paste field, cleared
-once the token is issued, or **Mint from the local headscale**, offered for the
-container under **Headscale container** (the running headscale container the dialog
-found, one picked from several, or a name you type). **Headscale user** is optional: its
-placeholder shows the default (the found container's label, else `hugmesh`), and an
-empty field mints for it. **Issue** shows the token, **Copy token** and the issuer
-fingerprint.
-
-**In the text interface.** `t` on the Local Docker mesh screen (its first screen and its
-review) opens the same form: `m NAME`, `d DOMAIN`, `r ROLE`, `s` (shell), `l URL`,
-`e 7d`, `k PATH` (the file holding the pre-auth key, which is never typed on screen),
-`i` signs, `w PATH` saves the token to a file (mode 0600 on Linux and macOS). `mint`
-does not start docker from the screen: it prints the `--mesh-token issue --mint`
-command line, ready to paste into a terminal. `u USER` names the headscale user
-(optional: the default is below) and `c NAME` its headscale container.
-
-**On the command line** (Qt-free):
-
-```sh
-# this Studio's issuer key for the mesh, and its fingerprint (created on first use)
-python -m hugmesh_studio.core.mesh_token issuer --mesh west
-# mint a single-use pre-auth key in a running headscale container, sign with the Studio
-# issuer key (the headscale user defaults to the container's label, else hugmesh)
-python -m hugmesh_studio.core.mesh_token issue --mesh west --domain example.org \
-  --role admin --shell --login-server https://hs.example.org --mint --expires 7d
-# or bring your own issuer key and pre-auth key (read from a file, never the command line)
-python -m hugmesh_studio.core.mesh_token issue --key ~/.ssh/mesh_issuer \
-  --mesh west --domain example.org --role admin --shell \
-  --login-server https://hs.example.org --authkey-file key.txt --expires 7d
-```
-
-The Studio's own command forwards everything after `--mesh-token` to the same CLI:
-`python -m hugmesh_studio --mesh-token issue …`, `hugmesh-studio --mesh-token issue …`
-when installed with pip, and on Windows the MSI's console twin
-`hugmesh-studio-cli.exe --mesh-token issue …` (the windowed `hugmesh-studio.exe` prints
-nothing). `--mesh-token issue --help` lists every option; `--headscale-container`,
-`--headscale-user` and `--tag` go with `--mint` and override the defaults above.
-
-**On the mesh.** An issuer in the mesh's web admin UI is being added on the mesh side.
-It signs the same v1 format ([`docs/HUGMESH-TOKEN.md`](../docs/HUGMESH-TOKEN.md)), so
-the tray treats its tokens the same way.
-
-#### Using a token
-
-Send the token, and separately send the issuer fingerprint. In the
-tray, **HugMesh token…** imports it. The first token from a new issuer asks you to
-compare that fingerprint before it is trusted. After that, **Start mesh node** runs the
-node only as the token allows:
-
-- the token is checked again at every start (signature, trusted issuer, not expired);
-- the login server must be inside the token's domain;
-- only admin and superadmin can hold shell access, and the node's Tailscale SSH server is
-  on (`--ssh`) only when it is granted, otherwise explicitly off;
-- the `tailscale up` arguments come from the token alone, so a `TS_EXTRA_ARGS` in the
-  environment cannot widen it;
-- a node whose token expires, is forgotten, or whose issuer is no longer trusted is
-  stopped (the tray checks every minute).
-
-The tray's status line shows the grant (for example *admin in example.org, SSH in*).
-Without a token, the tray still runs a node on `TS_AUTHKEY`.
-
-**Role and domain are labels; the mesh decides what this node may do. The pre-auth key
-only lets it join.** It cannot carry the domain or role tags: the mesh's control node
-forces the access tags (`tag:dom_*`, `tag:mesh_*`, `tag:dev_*`, `tag:superadmin`) itself
-when it approves the node, and its `ssh` policy decides who may open a shell where. The
-policy gives those tags no owner, so a node that advertises one at join is refused it.
-The token makes this tray run the node exactly as granted and refuses an edited token,
-but whoever holds a token holds a real pre-auth key, so issue tokens only to people you
-would give that key to.
-
-**Resource limits** saved from the tray apply to a token-run node too. If the mesh node
-is running when you save them, the tray restarts it under the new limits straight away.
 
 Fleet builds (every role for the selected platforms in one run; the GUI front-end to
 `scripts/build-all-roles.sh`). The wizard's Prior-sessions page also reaches it, but that
@@ -802,11 +525,7 @@ reused as is).
 python -m hugmesh_studio.tui                       # the guided journey (welcome screen
                                                    #   first — the GUI wizard's page order)
 python -m hugmesh_studio.tui --sessions            # sessions review (build history):
-                                                   #   status · why an image was not started
-                                                   #   · artifacts · delete-with-confirm
-                                                   #   (an unreadable record too) · restart
-                                                   #   (the GUI's gate, then where to run it)
-                                                   #   · redo into the journey · delete all
+                                                   #   status · artifacts · delete-with-confirm
 python -m hugmesh_studio.tui --worklist SESSION_ID # read-only worklist table for one session
 python -m hugmesh_studio.tui --meshemu SESSION     # whole-mesh emulation status list
 python -m hugmesh_studio.tui --fleet               # fleet build (scripts/build-all-roles.sh)
@@ -823,21 +542,8 @@ mesh's own — 3 Services, 4 Ways to reach it with Tor, VPN and egress); the
 create-nodes-for-local-cloud abbreviated wizard (k8s
 gate, identity import, laptop/node-only worklist); the whole-mesh emulation per-device status
 list (ssh and web access as copy-ready command hints); and the per-domain Sign-in choice on
-the domains step; and the single-image step's device browse (`d` on the image-type list:
-architecture, then family, then device, every catalog row listed, refused rows with their
-reason and never selectable, the same words as the GUI and `--list-devices`). Steps not
-ported yet say so and keep the config's defaults. The walk ends
+the domains step. Steps not ported yet say so and keep the config's defaults. The walk ends
 in a config you can save and build from the GUI, or pass to `--print-commands`.
-
-The guards the window has are here too, in the same words. `load PATH` on the welcome
-screen (`l PATH` in the previous-builds review, the `l` key in the urwid face) opens a
-saved config, one image or a worklist, as the window's "Load config" does. The Build screen
-refuses or notes what the window's Review step would (the Domain services and PKI LAN
-gates, and the builder's own field-scope refusals, per image), and `c` shows the command
-each image will run, with every password hidden. Answering `y` at the local-cloud gate
-checks that the local Kubernetes lane is down, as the window does. A checked desktop row
-on the worklist needs its person: `who N NAME [ROLE ...]`. No password is typed here: the
-Desktop step reads one from the first line of a file (`pass=FILE`) and never saves it.
 
 urwid is deliberately **not** in `requirements.txt`: it must never become a hard studio
 dependency, and the test suite runs without it. For the rich UI on Gentoo, where
@@ -899,80 +605,10 @@ stand-ins; run as the Code folders ones above, with `-g "exports a domain's repo
 full flow, the rename map's format and what a person still has to set up are in
 [docs/GOLIVE-ORG-EXPORT.md](../docs/GOLIVE-ORG-EXPORT.md).
 
-## QEMU for Windows (WHPX)
-
-Every emulation lane of the Studio (the QEMU device tests, the AVC workout, the Playwright
-suite, whole-mesh emulation) is a bash script driving QEMU inside Docker, so a native
-Windows Studio refuses them with the WSL2 sentence. QEMU for Windows is the one lane that
-runs there with no bash, Docker or WSL2: QEMU's own Windows build, accelerated by the
-Windows Hypervisor Platform (`-accel whpx`), driven from Python (`core/qemu_windows.py`).
-
-**Install** once, then restart Windows:
-
-```bat
-winget install --id SoftwareFreedomConservancy.QEMU -e
-REM in an administrator terminal:
-DISM /Online /Enable-Feature /FeatureName:HypervisorPlatform /All
-```
-
-The QEMU installer records its folder in the registry and does not touch `PATH`; the
-Studio looks there (then in `%ProgramFiles%\qemu`, then on `PATH`) for
-`qemu-system-x86_64.exe`, `qemu-img.exe` and the bundled x86 UEFI firmware. Until both are
-in place every face says which one is missing and prints its command.
-
-**What it boots.** ONE x86 device at a time, a thin desktop image or a single node, from a
-build session's `.img` or `.img.xz` (an `.xz` is unpacked once into
-`<work>/native-images`; `<work>` is `<generator>/out/qemu-runs` unless `--work` says
-otherwise). Each start gets a fresh qcow2 overlay, so the image itself is never written.
-The guest has 2 GiB of memory and 2 CPUs by default, and a start is refused when free
-memory cannot hold the guest plus 768 MiB kept for Windows. Ports are forwarded on
-`127.0.0.1` only: **2222** -> ssh, **8443** -> 443, **8080** -> 80. **Headless** (the
-default) writes the serial console to `console.log` in the device's run folder
-(`<work>/native-runs/<label>`); **window** opens the guest's screen in a QEMU window, for
-a thin desktop. Stop powers the guest off over QMP (ACPI power-off, then quit, then a
-kill) and deletes the overlay unless it was kept.
-
-- **GUI:** the **Mesh emulation** page's **Emulation backend** chooser, with **Show
-  desktop window** and **Memory** beside it. Each x86 row's Start, Stop and SSH then use
-  this backend. A native Windows Studio opens on it when QEMU and the hypervisor platform
-  are ready; everywhere else the default stays Docker, and choosing QEMU for Windows on
-  Linux shows why it is not offered there. The QEMU device tests page points here from
-  its WSL2 note.
-- **TUI:** start the journey (`python -m hugmesh_studio.tui`), pick **Start building**,
-  then the **Mesh emulation** card, and press **b** there to switch backend
-  (`--meshemu SESSION` only prints the Docker plan and exits; it has no backend key).
-  The screen spawns nothing: an x86 row shows what a start runs and the CLI line to
-  paste into a Windows terminal.
-- **CLI** (Qt-free; from the MSI use `hugmesh-studio-cli.exe`, the console twin):
-
-```bat
-hugmesh-studio --qemu-windows check
-hugmesh-studio --qemu-windows rows   --session SESSION
-hugmesh-studio --qemu-windows plan   --session SESSION --row x86/standalone-thin
-hugmesh-studio --qemu-windows start  --session SESSION --row x86/standalone-thin --window
-hugmesh-studio --qemu-windows status
-hugmesh-studio --qemu-windows stop   --row x86/standalone-thin
-python -m hugmesh_studio.core.qemu_windows start --img path\to\image.img.xz --mem 2048
-```
-
-`plan` prints exactly what `start` runs. Other options: `--ssh-port`, `--ui-port`,
-`--http-port`, `--smp`, `--work`, `--keep` (keep the overlay after stop), `--json`, and
-`--tcg` (no acceleration, very slow; only when the hypervisor platform cannot be turned
-on). A refusal exits 2 and prints `REFUSED:` with its sentence.
-
-**What stays refused, and why.** ARM and Raspberry Pi rows: WHPX accelerates only x86_64
-guests on an x64 PC, and those rows boot a kernel taken out of the image. Whole-mesh start
-and stop, and a second device while one runs: this backend boots one device at a time.
-The QMP console, the web tunnel, and saving a device's disk or the whole mesh: those are
-the Docker backend's runner. The QEMU device tests, the AVC workout and the Playwright
-suite: they boot and assert through bash scripts. All of these run on Linux, or in a
-Studio inside WSL2, on the Docker backend.
-
 ## Package a Windows .exe
 
-The PyInstaller spec is committed at `packaging/hugmesh-studio.spec`; the MSI, the Flatpak,
-the macOS `.app`/`.dmg` (`packaging/build-macos-app.sh`) and the local build commands are in
-[docs/STUDIO-INSTALLERS.md](../docs/STUDIO-INSTALLERS.md).
+The PyInstaller spec is committed at `packaging/hugmesh-studio.spec`; the MSI, the Flatpak
+and the local build commands are in [docs/STUDIO-INSTALLERS.md](../docs/STUDIO-INSTALLERS.md).
 
 ## Layout
 
@@ -1007,16 +643,3 @@ save/load round-trip, the `BuildDriver` native/docker command assembly, and the
 headless `--print-command` CLI path. The repo-level build-matrix harness
 (`tests/build-matrix/check.sh`) additionally exercises the Studio as the GUI
 channel for every canonical matrix cell.
-
-## Words on this page
-
-| Word | What it means |
-|---|---|
-| Studio | This desktop app. |
-| generator | The build scripts the Studio runs (`hugmesh-generator`). |
-| local mesh | A complete mesh running on this computer, in Docker or as virtual machines. |
-| saved mesh | A local mesh you have stopped and can start again later, with its data. |
-| Studio panel | The strip at the bottom of every page, with tabs for the assistant and running work. |
-| headless verbs | Studio commands you can run in a terminal or a script, without the window. |
-| TUI | The terminal user interface: the Studio in a text terminal. |
-| memory and free-space guards | Checks that stop a build before it runs the computer out of memory or disk. |

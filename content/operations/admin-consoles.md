@@ -1,11 +1,11 @@
 ---
-title: "Admin consoles and who can open them"
+title: "Admin consoles"
 section: "operations"
 slug: "admin-consoles"
-summary: "Every admin and moderation console, its address, and the role that opens it."
+summary: "Live-probed inventory of every admin and moderation console with URL, opening role, and an honest statement of which panels are dark."
 source_repo: "hugmesh-generator"
 source_path: "docs/ADMIN-CONSOLES.md"
-source_ref: "hugmesh/hugmesh-generator@HEAD"
+source_ref: "1fa39582"
 ---
 
 Every URL, role and status below was **probed live** against a running local mesh on
@@ -50,10 +50,8 @@ Three ways today:
 * **Admin → Roles** (`/admin/roles`, `ROLE_ADMIN`) — grant or revoke a role from a closed
   list of grantable roles. On a stack that reports `casdoorAdminEnabled:false` the grant
   is recorded locally but does not reach Casdoor, and the page says so.
-* **Studio → Local mesh → "Add user…"**, and each domain's **Users** tab in Brand
-  settings — create an account with chosen roles straight through Casdoor's admin API
-  (`studio/hugmesh_studio/core/mesh_accounts.py`): no seeder runs and no other account is
-  touched. `make stack-seed` keeps such accounts' roles (it manages only its own personas).
+* **Studio → Local mesh → "Add user…"** — creates an account with chosen roles by
+  re-running the idempotent seeder.
 * `POST` / `DELETE /bff/admin/roles/{roleName}/{user}` (`ROLE_ADMIN`) — the API behind the Roles page.
 
 ---

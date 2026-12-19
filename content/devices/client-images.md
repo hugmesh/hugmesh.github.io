@@ -1,11 +1,11 @@
 ---
-title: "Mesh desktop, laptop and Chromebook images"
+title: "Per-user client device images (FD-04 … FD-09)"
 section: "devices"
 slug: "client-images"
-summary: "Images for laptops, Chromebooks and desktops that join a mesh as clients."
+summary: "The staged plan for per-user client device images (laptop, chromebook, desktop) as distinct from the Kubernetes node roles."
 source_repo: "hugmesh-generator"
 source_path: "docs/CLIENT-IMAGES.md"
-source_ref: "hugmesh/hugmesh-generator@HEAD"
+source_ref: "1fa39582"
 ---
 
 Status: **FD-04 shipped; desktop app governance implemented (ships dark); other
@@ -306,10 +306,10 @@ What each flag needs before it does anything:
    REVOKED`. Rows are not written by hand: an image build seeds one as `PENDING`
    when its ingest reports the device's host key and dial public-key fingerprint
    (the image-gen worker takes `DEVICE_ID` and `VAULT_REF` from the Job env and
-   reports them back verbatim, and sends no `k8sSecretName`; it reports the **host key** (`hostKeyPub` /
-   `hostKeyFp`, derived from a read-only per-build Secret mounted at `/secrets/host`)
-   only when that Secret is present, otherwise they are null and no build seeds a row:
-   hugmesh-admin-bff-api#53 provides the Job mount, generator#368),
+   reports them back verbatim, and sends no `k8sSecretName`; it sends **no host
+   key** today, `hostKeyPub`/`hostKeyFp` are null, because no channel carries a
+   per-device host private key into a build, so no build seeds a row yet:
+   hugmesh-admin-bff-api#53),
    and a **SUPERADMIN** activates it with a step-up
    (`POST /bff/superadmin/desktop/dials/{deviceId}/activate`; `422` for an
    unpinned row or a `root`/blank dial user). Activation answers `503` while the
@@ -338,121 +338,6 @@ What each flag needs before it does anything:
    path) has never run, because no laptop / chromebook / desktop image has ever
    been built. The SSO-sudo leg also stays inert until the SSO token producer
    (FD-07 increment 2, written but never run against a live Casdoor) has run on one.
-
-## Firmware, input devices, cameras and Wi-Fi on desktop/laptop images
-
-Every desktop-capable builder (x86 client + standalone roles, and the ARM boards rpi5, frite,
-jetson, orangepi5, orangepi4-lts) takes two options:
-
-| Option | Default | Effect |
-|--------|---------|--------|
-| `--linux-firmware` / `--no-linux-firmware` | **on** | `sys-kernel/linux-firmware` is in the image. It carries the Wi-Fi, Bluetooth, webcam/IPU and touchpad-controller blobs. Off gives a smaller image on which most radios and cameras will not initialise. Server/node roles ignore it. |
-| `--extra-drivers a,b,c` | none | "Additional drivers" (Studio: *Target hardware* page): rarer radios, cameras and input families as kernel modules, plus their userland. Ids live in `scripts/_extra-drivers-lib.sh`. |
-
-Built in by default (desktop kernels), no option needed:
-
-- **Touchpads** — PS/2 Synaptics and Elantech (incl. SMBus/RMI), I2C-HID (the DesignWare/LPSS bus
-  most laptop touchpads sit on), HID multitouch, Elan/Synaptics I2C. x86 ships
-  `/etc/X11/xorg.conf.d/40-hugmesh-touchpad.conf` (tap-to-click, natural scrolling,
-  disable-while-typing) because LXDE/openbox set none of that.
-- **Logitech** — `hid-logitech-dj` (Unifying/Lightspeed/Bolt receivers) and `hid-logitech-hidpp`
-  (battery, hi-res wheel, T650/T651 touchpads), plus hidraw. Force-feedback wheels and the Solaar
-  pairing tool are the `logitech-extra` driver set.
-- **Cameras** — USB Video Class (every UVC webcam, Logitech C-series/BRIO included) with V4L2 and
-  the media controller. MIPI/CSI laptop cameras (Intel IPU6 and common sensors, libcamera) are the
-  `camera-mipi` set.
-- **Wi-Fi / Bluetooth** — Intel (iwlwifi/iwlmvm/iwlmld), Atheros (ath9k/10k/11k/12k), MediaTek
-  (mt76, mt7921/7925/7996), Realtek (rtw88, rtw89, rtl8xxxu), Broadcom (brcmfmac), and the USB/PCIe
-  Bluetooth transports, all as modules; `wireless-regdb`, `iw` and `bluez` on x86.
-
-**Radios stay rfkill-blocked by default** (the hardened posture): build with `--enable-wifi` and
-`--enable-bluetooth` (Studio: the two checkboxes above the driver list) to switch them on. The
-drivers and firmware are present either way.
-
-Driver sets: `wifi-intel-legacy`, `wifi-atheros-legacy`, `wifi-usb-legacy`, `wifi-ralink-pci`,
-`wifi-sdio`, `wifi-ti-wlcore`, `bt-uart`, `camera-mipi`, `camera-usb-legacy`, `touchpad-extra`,
-`logitech-extra`. Out-of-tree vendor Wi-Fi drivers (e.g. Broadcom `wl`, DKMS Realtek) are not in
-the catalog: they need a kernel-module build outside the tree and a licence decision.
-
-## Emulated desktop display (QEMU runner): what each guest kernel can do
-
-The containerised QEMU runner (`tests/qemu/run-qemu-docker.sh`, and the Studio's
-emulate-a-device page) opens a desktop image through ONE door: SPICE on host
-loopback, a per-run password, a native viewer (`remote-viewer`) that sends its
-window size to the guest. Whether the guest can FOLLOW that size (re-layout at the
-new resolution, not a scaled bitmap) is a property of the guest kernel: the QEMU
-`virtio-gpu` device raises a new preferred mode on its DRM connector, and only a
-kernel with `CONFIG_DRM_VIRTIO_GPU` sees it. Input comes in over `virtio-input`
-(and `usb-tablet` behind `qemu-xhci`); the session-side autofit/agent path uses
-`uinput`. The table is the contract `tests/scripts/test-virtual-display-kernel.sh`
-enforces against the kernel FRAGMENTS (never the defconfig, which a version bump
-can change under us):
-
-| Board (desktop image) | Fragment chain that must carry virtio-gpu + virtio-input + uinput | Display under the runner |
-|---|---|---|
-| x86 (laptop / chromebook / desktop / standalone-*) | `specs-x86/kernel/hardened-k8s.config` + `specs-x86/kernel/desktop.config` | guest resize |
-| rpi5 (also rpi4 / rpi3, same fragment) | `specs-rpi5/kernel/hardened-k8s.config` + `specs-rpi5/kernel/desktop.config` | guest resize |
-| frite | `specs-frite/kernel/hardened-desktop.config` | guest resize |
-| orangepi5 | `specs-orangepi5/kernel/hardened-desktop.config` | guest resize |
-| orangepi4-lts | `specs-orangepi4-lts/kernel/hardened-desktop.config` | guest resize |
-| jetson | `specs-jetson/kernel/hardened-node.config` + `specs-jetson/kernel/tegra234.config` | serial only |
-
-"guest resize" means the kernel half is in place; the session half (spice-vdagent
-plus the xrandr autofit applier, which runs only when the DRM driver is
-`virtio_gpu` or `qxl`) is what makes the desktop re-layout. Until the session half is
-proven on a booted image the device record reports `display_resize: scale`
-(client-side scale-to-fit) and the Studio tooltip says so. "serial only" means the
-runner attaches no display for that board and the UI says `serial only: kernel
-lacks virtio-gpu` rather than pretending to scale. The Jetson mainline flavor is
-deliberately left there: tegra-drm is the board's own display, nothing in its
-fragments is virt-aware, and `specs-jetson/kernel/README.md` records the decision.
-
-Adding a symbol to a kernel fragment changes the signed-kernel cache digest
-(`scripts/_kernel-cache-lib.sh`), so every desktop image built BEFORE this table's
-symbols landed boots serial-only under the runner until it is rebuilt. The runner
-cannot tell from the image file; `display_resize` in the device record is the
-honest field.
-
-## Guest-side display pieces (QEMU runner `--display spice`)
-
-When the containerised QEMU runner (`tests/qemu/run-qemu-docker.sh`, or the
-Studio's emulate-a-device page) boots a desktop image with a SPICE display, the
-native viewer (`remote-viewer` / `spicy`) sends a monitors-config on every window
-resize. For the guest to **re-lay-out** at the new resolution rather than show a
-scaled bitmap, every desktop image carries three guest-side pieces; all three
-are inert on real hardware.
-
-| Piece | Where | Why |
-|---|---|---|
-| `app-emulation/spice-vdagent` + `sec-policy/selinux-vdagent` | every desktop package list; the ARM boards accept vdagent `~arm64` (the policy module is **not** keyworded — its stable version is arm64-stable, and a `~arm64` line would wall frite/orangepi) | agent mouse, clipboard, and the XRandR path when QEMU hands the config to the agent |
-| `CONFIG_VIRTIO_CONSOLE`, `CONFIG_INPUT_MISC`, `CONFIG_INPUT_UINPUT` | the guest kernel fragments, guarded by `tests/scripts/test-virtual-display-kernel.sh` (x86_64 and arm64 defconfig already carry `VIRTIO_CONSOLE` and `INPUT_MISC`; `INPUT_UINPUT` comes from the desktop fragments) | the `com.redhat.spice.0` channel and `/dev/uinput`; the ebuild's `CONFIG_CHECK` is warn-only, so without them the daemon ships inert |
-| `/usr/libexec/hugmesh/vm-autofit` (+ `/etc/xdg/autostart/hugmesh-vm-autofit.desktop`) | `specs/usr/libexec/hugmesh/`, copied by each desktop builder; neutral names on the unaffiliated x86 image | polls the virtio-gpu/qxl connector's preferred mode in sysfs and runs `xrandr --output <name> --auto` when it changes (retried on the next poll, at most 3 times per change, when the mode did not take). The card is found by its parent's driver (`qxl`, or `virtio_gpu`) or by a `virtio*` child of the parent bound to `virtio_gpu` (the measured virtio-pci layout; virtio-mmio alike). The LXDE/openbox session has no output daemon of its own; XFCE/KDE apply hotplug themselves, and the applier skips when the X server is already on the preferred mode, so it is harmless there |
-| `/etc/local.d/20-spice-vdagent.start` | `specs/etc/local.d/`, copied by each desktop builder | starts `spice-vdagentd` **only** when the SPICE virtio port exists. The stock OpenRC script returns 1 without it, so an unconditional `rc-update add` would print a failed service on every physical boot and every non-display QEMU run |
-
-Honest status of the resize path, per stack:
-
-- **x86 (virtio-vga)** — measured on a built cloud laptop image (kernel 6.18,
-  2026-11-10): with the in-session `spice-vdagent` connected, QEMU turns the
-  viewer's monitors-config into a new **preferred** mode on the virtio-gpu
-  connector (1024x768, 1600x900, 800x1200 tracked the window), but nothing in the
-  LXDE session applies it — xrandr stayed on 1280x800 — while a manual
-  `xrandr --output Virtual-1 --auto` re-laid the desktop out at once. So the
-  applier is the path. It used to exit at start on every virtio-vga guest: on
-  that kernel `card0/device` is the PCI function (driver `virtio-pci`) and the
-  `virtio_gpu`-bound device is its `virtioN` child, which the applier now walks
-  to. The greeter and the text console do **not** follow the window (measured:
-  the framebuffer stayed 1280x800); the viewer routes monitors-config through the
-  agent, and no agent runs before a session starts. The runner's device record
-  keeps `display_resize=scale` until a live run re-measures the fixed applier.
-- **ARM boards (rpi5, frite, orangepi5, orangepi4-lts)** — their desktop kernel
-  fragments now request `DRM_VIRTIO_GPU` + `VIRTIO_INPUT` + `INPUT_UINPUT` (the
-  board table above), so the kernel side matches x86 on images built after those
-  symbols landed; older images are still serial-only until rebuilt. Like x86, the
-  resize path itself is **not yet measured** on a built image, so the device record
-  keeps `display_resize=scale`. Jetson stays serial-only (see the table).
-
-`tests/scripts/test-vm-display-guest.sh` pins the wiring and executes both sh
-scripts against a fixture sysfs and PATH stubs (with a built-in mutation battery).
 
 ## Provisioning manifest additions (keys-provision)
 

@@ -1,11 +1,11 @@
 ---
-title: "Orange Pi 4 LTS (experimental)"
+title: "specs-orangepi4-lts — Orange Pi 4 LTS (Rockchip RK3399, arm64)"
 section: "devices"
 slug: "orangepi-4-lts"
-summary: "Orange Pi 4 LTS (Rockchip RK3399). Experimental port; no board has booted it yet."
+summary: "Orange Pi 4 LTS (Rockchip RK3399) port; experimental, DTB, U-Boot defconfig and Kconfig choices checked but unbooted."
 source_repo: "hugmesh-generator"
 source_path: "specs-orangepi4-lts/README.md"
-source_ref: "hugmesh/hugmesh-generator@HEAD"
+source_ref: "94f21156"
 ---
 
 > **Status: EXPERIMENTAL — HARDWARE VALIDATION PENDING.** No physical Orange Pi
@@ -110,9 +110,9 @@ The other node roles are REFUSED, each with its reason, because this board has
 | role | verdict | why |
 |---|---|---|
 | frontend | builds | the gateway / UI tier asks for about 1.5 GiB |
-| backend | refused | below backend's 8 GB RAM floor: the backend tier alone asks the scheduler for 4 GiB |
+| backend | refused | the backend tier's memory limits alone add up to more than 4 GB |
 | pki | refused | 16 GB of eMMC is too small for etcd, Vault, Harbor and Cassandra |
-| omnibus | refused | below omnibus's 16 GB RAM floor (the whole stack asks for about 8.3 GiB); the operator asked for an Orange Pi 4 omnibus, and this is the honest answer — the board cannot hold the whole stack |
+| omnibus | refused | below omnibus's 8 GB RAM floor; the operator asked for an Orange Pi 4 omnibus, and this is the honest answer — the board cannot hold the whole stack |
 
 A frontend node is installer-only (`--flavor live|both` is refused: a node needs a
 persistent root) and gets the same node payload as the Raspberry Pi and Orange Pi
