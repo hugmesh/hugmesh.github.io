@@ -17,12 +17,12 @@ of people their own chat, social network, forum, wiki, video and games.
 
 ```mermaid
 flowchart LR
-  signin["👤 One sign-in"] --> chat["💬 Chat<br/>(Matrix)"]
-  signin --> fedi["💬 Fediverse server<br/>(Akkoma)"]
-  signin --> forum["💬 Forum"]
-  signin --> wiki["📜 Wiki"]
-  signin -. optional .-> video["🧩 Video and live streaming"]
-  signin -. optional .-> games["🧩 Games"]
+  signin["🛡️ One sign-in<br/>one account and password<br/>for everything below"] -->|"opens"| chat["💬 Chat<br/>group and private<br/>messages (Matrix)"]
+  signin -->|"opens"| fedi["💬 Fediverse server<br/>posts that reach Mastodon<br/>and friends (Akkoma)"]
+  signin -->|"opens"| forum["💬 Forum<br/>long-form threads"]
+  signin -->|"opens"| wiki["🧩 Wiki<br/>pages you write together"]
+  signin -. "optional" .-> video["🧩 Video<br/>uploads and live streams"]
+  signin -. "optional" .-> games["🧩 Games<br/>played in the browser"]
 ```
 
 - **Chat**, on Matrix. Matrix is an open chat network, so your members can also talk to
@@ -60,12 +60,12 @@ address with its own members and rules.
 
 ```mermaid
 flowchart LR
-  start(["❓ Where are<br/>you starting?"]) --> look["👀 I just want<br/>to look"]
-  start --> build["🖥️ I want my<br/>own mesh"]
+  start{"❓ Where are<br/>you starting?"} --> look["👀 I just want to look<br/>no machines needed"]
+  start --> build["🖥️ I want my own mesh<br/>for my community"]
   start --> join["👥 Someone I know<br/>runs one"]
-  look --> one["🐳 Run it all on one<br/>computer, in Docker"]
-  build --> studio["📦 Build images,<br/>set up machines"]
-  join --> client["💻 Join from a laptop,<br/>desktop or phone"]
+  look --> one["🐳 Run it all on<br/>one computer, in<br/>Docker, as a try"]
+  build --> studio["📦 Build images<br/>and set up<br/>machines"]
+  join --> client["💻 Join from a<br/>laptop, desktop<br/>or phone"]
 ```
 
 1. **Try it on one computer.** Every service runs in Docker on one x86_64 PC. You do not
