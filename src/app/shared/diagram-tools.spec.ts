@@ -1,6 +1,7 @@
 import { DIAGRAM_ICONS } from '../content/diagram-icons';
 import { ICONS } from './icons';
-import { buildExportBar, buildLegend, legendRows, slug, swapDiagramIcons } from './diagram-tools';
+import { buildExportBar, buildLegend, decorateKinds, kindRows, legendRows, slug, swapDiagramIcons } from './diagram-tools';
+import { DIAGRAM_KIND_OF, DIAGRAM_KINDS } from '../content/diagram-icons';
 
 describe('diagram-tools', () => {
   it('every vocabulary emoji names an icon that exists', () => {
@@ -56,5 +57,65 @@ describe('diagram-tools', () => {
     expect(labels).toEqual(jasmine.arrayContaining(['Save PNG', 'Save SVG', 'Open image']));
     expect(bar.getAttribute('role')).toBe('group');
     expect(bar.querySelector('[role=status]')).not.toBeNull();
+  });
+});
+
+describe('diagram kinds', () => {
+  const NS = 'http://www.w3.org/2000/svg';
+  function drawing(labels: string[]): SVGSVGElement {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.id = 'mermaid-spec';
+    svg.setAttribute('width', '600');
+    svg.setAttribute('height', '400');
+    labels.forEach((label, i) => {
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'node default');
+      g.setAttribute('transform', `translate(100 ${60 + i * 80})`);
+      const rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('class', 'basic label-container');
+      for (const [k, v] of Object.entries({ x: -60, y: -20, width: 120, height: 40 })) rect.setAttribute(k, String(v));
+      const fo = document.createElementNS(NS, 'foreignObject');
+      const div = document.createElement('div');
+      div.innerHTML = label;
+      fo.append(div);
+      g.append(rect, fo);
+      svg.append(g);
+    });
+    document.body.append(svg);
+    return svg;
+  }
+
+  it('every icon has a kind, and every kind a style', () => {
+    for (const key of Object.keys(DIAGRAM_ICONS)) expect(DIAGRAM_KIND_OF[key]).withContext(key).toBeDefined();
+    for (const kind of Object.values(DIAGRAM_KIND_OF)) expect(DIAGRAM_KINDS[kind]).toBeDefined();
+  });
+
+  it('tags each box with its kind, from its icon, and styles it inside the SVG', () => {
+    const svg = drawing(['🖥️ backend<br>runs the services', '🔑 the keys', '🧩 Chat']);
+    swapDiagramIcons(svg);
+    const kinds = decorateKinds(svg);
+    expect(kinds).toEqual(['device', 'app', 'secret']);
+    const nodes = Array.from(svg.querySelectorAll('g.node'));
+    expect(nodes[0].classList).toContain('dg-k-device');
+    expect(nodes[0].querySelector('.dg-tag text')?.textContent).toBe('DEVICE');
+    expect(nodes[1].querySelector('.dg-tag text')?.textContent).toBe('SECRET');
+    expect(svg.querySelector('style.dg-kind-style')?.textContent).toContain('#mermaid-spec .dg-k-device');
+    svg.remove();
+  });
+
+  it('guesses a kind from the name line only, for boxes with no icon', () => {
+    const svg = drawing(['Postgres', 'Visibility filter<br>internal: ADMIN only', 'Spring BFF']);
+    const kinds = decorateKinds(svg);
+    const nodes = Array.from(svg.querySelectorAll('g.node'));
+    expect(nodes[0].classList).toContain('dg-k-data');
+    expect(nodes[1].classList).not.toContain('dg-k');
+    expect(nodes[2].classList).toContain('dg-k-app');
+    expect(kinds).toEqual(['app', 'data']);
+    svg.remove();
+  });
+
+  it('explains each kind used in the legend', () => {
+    const rows = kindRows(['device', 'choice']);
+    expect(rows.map((r) => r.text.split(':')[0])).toEqual(['DEVICE', 'CHOICE']);
   });
 });

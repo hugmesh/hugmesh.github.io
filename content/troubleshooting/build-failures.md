@@ -11,11 +11,11 @@ different errors depending on which check catches it first.
 
 ```mermaid
 flowchart TB
-  see["📜 Copy the error text<br/>from the build log"] --> find["👀 Search this page<br/>for a few words of it"]
-  find --> cause["📜 Read the cause"]
-  cause --> fix["⚙️ Apply the fix"]
-  fix --> check["✅ Run the build again<br/>and check it worked"]
-  find -. "not here?" .-> issue["💬 Open an issue on GitHub<br/>with the log attached"]
+  see["📜 Copy the error<br/>the last red lines<br/>of the build log"] -->|"then"| find["👀 Search this page<br/>for a few words of it"]
+  find -->|"found it"| cause["📜 Read the cause<br/>why it broke"]
+  cause -->|"then"| fix["⚙️ Apply the fix<br/>the steps under it"]
+  fix -->|"then"| check["✅ Build again<br/>and check it finished"]
+  find -. "not here?" .-> issue["💬 Open an issue on GitHub<br/>with the log attached;<br/>we will help"]
 ```
 
 Every entry below is a failure that has really happened, and the error text is quoted

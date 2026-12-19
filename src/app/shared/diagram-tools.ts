@@ -1,4 +1,4 @@
-import { DIAGRAM_ICONS, DIAGRAM_ICON_PATTERN } from '../content/diagram-icons';
+import { DIAGRAM_ICONS, DIAGRAM_ICON_PATTERN, DIAGRAM_KINDS, DIAGRAM_KIND_OF, DiagramKind, DIAGRAM_KIND_WORDS } from '../content/diagram-icons';
 import { ICONS, type IconName } from './icons';
 
 /**
@@ -77,6 +77,187 @@ export function swapDiagramIcons(root: Element): string[] {
     text.replaceWith(frag);
   }
   return found;
+}
+
+const KIND_ORDER: readonly DiagramKind[] = ['device', 'app', 'secret', 'people', 'network', 'data', 'step', 'choice'];
+
+function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  return el;
+}
+
+function leadingEmoji(text: string | null): string | null {
+  DIAGRAM_ICON_PATTERN.lastIndex = 0;
+  const m = DIAGRAM_ICON_PATTERN.exec((text ?? '').trimStart());
+  return m && m.index === 0 ? m[1] : null;
+}
+
+/** A box's name: the first line of its label (the lines under it describe it,
+ *  and words there, like "admin only", say nothing about what the box is). */
+function firstLine(holder: Element): string {
+  const label = holder.querySelector('foreignObject div, foreignObject span, text');
+  if (!label) return holder.textContent ?? '';
+  if (label.tagName.toLowerCase() === 'text') {
+    const first = label.querySelector('tspan');
+    return (first ?? label).textContent ?? '';
+  }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = label.innerHTML.split(/<br\s*\/?>/i)[0];
+  return tmp.textContent ?? '';
+}
+
+/** A box with no icon: its kind from its shape (a cylinder is stored data) or words. */
+function guessKind(text: string | null, shape: Element | null): DiagramKind | undefined {
+  if (shape instanceof SVGPathElement && /[aA]/.test(shape.getAttribute('d') ?? '') && shape.classList.contains('label-container')) return 'data';
+  const t = (text ?? '').replace(/[-_]/g, ' ');
+  for (const [kind, re] of DIAGRAM_KIND_WORDS) if (re.test(t)) return kind;
+  return undefined;
+}
+
+/** The small tab on a box's top edge that names its kind. */
+function kindTab(kind: DiagramKind, x: number, y: number, centred: boolean): SVGGElement {
+  const k = DIAGRAM_KINDS[kind];
+  const w = Math.round(k.tag.length * 6.3 + 11);
+  const g = svgEl('g', { class: 'dg-tag', transform: `translate(${(centred ? x - w / 2 : x).toFixed(1)} ${(y - 7).toFixed(1)})` });
+  g.append(
+    svgEl('rect', { class: 'dg-tag-bg', width: w, height: 14, rx: 3, fill: k.stroke }),
+    Object.assign(svgEl('text', { x: w / 2, y: 10.2, 'text-anchor': 'middle', fill: '#120c20' }), { textContent: k.tag }),
+  );
+  return g;
+}
+
+/** Extra drawing inside a box that says what it is: a bezel for a device, window
+ *  buttons for an app, a folded corner for data. Drawn under the label. */
+function kindDetail(kind: DiagramKind, x: number, y: number, w: number, h: number): SVGElement | null {
+  const c = DIAGRAM_KINDS[kind].stroke;
+  if (kind === 'device') {
+    return svgEl('rect', { class: 'dg-detail', x: x + 4, y: y + 4, width: Math.max(0, w - 8), height: Math.max(0, h - 8), rx: 2, fill: 'none', stroke: c, 'stroke-opacity': 0.35, 'stroke-width': 1 });
+  }
+  if (kind === 'app') {
+    const g = svgEl('g', { class: 'dg-detail', fill: c, 'fill-opacity': 0.75 });
+    for (let i = 0; i < 3; i++) g.append(svgEl('circle', { cx: x + w - 9 - i * 6.5, cy: y + 8, r: 1.9 }));
+    return g;
+  }
+  if (kind === 'data') {
+    const f = Math.min(12, h / 3);
+    return svgEl('path', { class: 'dg-detail', d: `M${x + w - f} ${y} L${x + w} ${y + f} L${x + w - f} ${y + f} Z`, fill: c, 'fill-opacity': 0.55 });
+  }
+  return null;
+}
+
+/**
+ * Gives every box a kind, read from the icon its label starts with (or a diamond's
+ * shape: a choice), and styles its container to match: colour, edge, corners, a
+ * tab naming the kind and a small detail. The styles live in a <style> inside the
+ * SVG, so an exported copy keeps them. Returns the kinds used, for the legend.
+ */
+export function decorateKinds(svg: SVGSVGElement): DiagramKind[] {
+  const used = new Set<DiagramKind>();
+  const id = svg.id;
+  if (!id) return [];
+
+  // Flowcharts.
+  for (const node of Array.from(svg.querySelectorAll<SVGGElement>('g.node'))) {
+    const emoji = node.querySelector('.dg-ico[data-emoji]')?.getAttribute('data-emoji') ?? leadingEmoji(node.textContent);
+    const diamond = node.querySelector(':scope > polygon, :scope > g > polygon') != null;
+    const shape = node.querySelector<SVGGraphicsElement>(':scope > rect, :scope > polygon, :scope > path, :scope > g > rect, :scope > g > polygon, :scope > g > path');
+    const kind: DiagramKind | undefined = diamond
+      ? 'choice'
+      : emoji
+        ? DIAGRAM_KIND_OF[emoji]
+        : guessKind(firstLine(node), shape);
+    if (!kind || !shape) continue;
+    used.add(kind);
+    node.classList.add('dg-k', `dg-k-${kind}`);
+    const bb = shape.getBBox();
+    if (shape instanceof SVGRectElement) {
+      const r = DIAGRAM_KINDS[kind].radius;
+      const rr = r === 'pill' ? bb.height / 2 : r;
+      shape.setAttribute('rx', String(rr));
+      shape.setAttribute('ry', String(rr));
+    }
+    const detail = kindDetail(kind, bb.x, bb.y, bb.width, bb.height);
+    if (detail) shape.after(detail);
+    node.append(kindTab(kind, diamond ? bb.x + bb.width / 2 : bb.x + 9, diamond ? bb.y + Math.min(26, bb.height * 0.2) : bb.y, diamond));
+  }
+
+  // Sequence diagrams: the participant boxes, top and bottom.
+  for (const rect of Array.from(svg.querySelectorAll<SVGRectElement>('rect.actor'))) {
+    const holder = rect.parentElement;
+    const label = holder?.querySelector('text');
+    const emoji = leadingEmoji(label?.textContent ?? null);
+    const kind = emoji ? DIAGRAM_KIND_OF[emoji] : guessKind(holder ? firstLine(holder) : null, null);
+    if (!holder || !kind) continue;
+    used.add(kind);
+    holder.classList.add('dg-k', `dg-k-${kind}`);
+    const bb = rect.getBBox();
+    const r = DIAGRAM_KINDS[kind].radius;
+    const rr = r === 'pill' ? Math.min(bb.height / 2, 18) : r;
+    rect.setAttribute('rx', String(rr));
+    rect.setAttribute('ry', String(rr));
+    const detail = kindDetail(kind, bb.x, bb.y, bb.width, bb.height);
+    if (detail) rect.after(detail);
+    holder.append(kindTab(kind, bb.x + 9, bb.y, false));
+  }
+
+  const rules = [
+    `#${id} .dg-tag text{font-family:Manrope,Arial,Helvetica,sans-serif;font-size:8.5px;font-weight:800;letter-spacing:.09em}`,
+    `#${id} .dg-tag,#${id} .dg-detail{pointer-events:none}`,
+    `#${id} g.cluster>rect{fill:rgba(208,180,245,.05)!important;stroke:rgba(208,180,245,.5)!important;stroke-dasharray:10 5;rx:14px;ry:14px}`,
+  ];
+  for (const kind of used) {
+    const k = DIAGRAM_KINDS[kind];
+    const sel = [
+      `#${id} .dg-k-${kind}>rect:not(.dg-detail)`,
+      `#${id} .dg-k-${kind}>polygon`,
+      `#${id} .dg-k-${kind}>path.label-container`,
+      `#${id} .dg-k-${kind}>g:not(.dg-tag):not(.dg-detail)>rect`,
+      `#${id} .dg-k-${kind}>g:not(.dg-tag):not(.dg-detail)>polygon`,
+      `#${id} .dg-k-${kind} rect.actor`,
+    ].join(',');
+    // Mermaid's own sheet styles every rect and path in a node, and CSS beats the
+    // attributes set on the tab and details, so they are styled here too.
+    rules.push(
+      `#${id} .dg-k-${kind} .dg-tag-bg{fill:${k.stroke}!important;stroke:none!important;filter:none}` +
+        `#${id} .dg-k-${kind} .dg-tag text{fill:#120c20!important;stroke:none!important}` +
+        `#${id} .dg-k-${kind} rect.dg-detail{fill:none!important;stroke:${k.stroke}!important;stroke-opacity:.35;stroke-width:1px!important;stroke-dasharray:none!important}` +
+        `#${id} .dg-k-${kind} .dg-detail circle,#${id} .dg-k-${kind} path.dg-detail{fill:${k.stroke}!important;stroke:none!important}`,
+    );
+    rules.push(
+      `${sel}{fill:${k.fill}!important;stroke:${k.stroke}!important;stroke-width:${k.width}px!important;` +
+        `stroke-dasharray:${k.dash || 'none'}!important;filter:drop-shadow(0 2px 0 rgba(8,4,20,.55))}`,
+    );
+  }
+  const style = svgEl('style', { class: 'dg-kind-style' });
+  style.textContent = rules.join('');
+  svg.append(style);
+  return KIND_ORDER.filter((k) => used.has(k));
+}
+
+function kindSwatch(kind: DiagramKind): SVGSVGElement {
+  const k = DIAGRAM_KINDS[kind];
+  const svg = svgEl('svg', { viewBox: '0 0 40 24', class: 'dg-kind', 'aria-hidden': 'true' });
+  const r = k.radius === 'pill' ? 9 : Math.min(Number(k.radius), 8);
+  const shape =
+    kind === 'choice'
+      ? svgEl('polygon', { points: '20,3 37,13 20,23 3,13' })
+      : svgEl('rect', { x: 2, y: 5, width: 36, height: 17, rx: r });
+  shape.setAttribute('fill', k.fill);
+  shape.setAttribute('stroke', k.stroke);
+  shape.setAttribute('stroke-width', String(Math.min(k.width, 2.2)));
+  if (k.dash) shape.setAttribute('stroke-dasharray', k.dash);
+  svg.append(shape);
+  if (kind !== 'choice') svg.append(svgEl('rect', { x: 6, y: 1, width: 16, height: 6, rx: 1.5, fill: k.stroke }));
+  return svg;
+}
+
+/** Legend rows for the kinds of box a diagram uses. */
+export function kindRows(kinds: readonly DiagramKind[]): LegendRow[] {
+  return kinds.map((kind) => ({
+    swatch: kindSwatch(kind),
+    text: `${DIAGRAM_KINDS[kind].tag}: ${DIAGRAM_KINDS[kind].means}`,
+  }));
 }
 
 interface LegendRow {
@@ -399,6 +580,7 @@ export function enhanceMermaid(pre: HTMLElement, title: string): void {
   const svg = pre.querySelector('svg');
   if (!svg || pre.closest('.dg-figure')) return;
   const emoji = swapDiagramIcons(svg);
+  const kinds = decorateKinds(svg as SVGSVGElement);
 
   const figure = document.createElement('figure');
   figure.className = 'dg-figure';
@@ -415,7 +597,7 @@ export function enhanceMermaid(pre: HTMLElement, title: string): void {
 
   pre.replaceWith(figure);
   sheet.append(caption, pre);
-  const legend = buildLegend(legendRows(svg, emoji));
+  const legend = buildLegend([...kindRows(kinds), ...legendRows(svg as SVGSVGElement, emoji)]);
   if (legend) sheet.append(legend);
   scroll.append(sheet);
   figure.append(buildExportBar(sheet, title), scroll);
