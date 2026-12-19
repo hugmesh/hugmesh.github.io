@@ -122,25 +122,6 @@ describe('diagram kinds', () => {
     svg.remove();
   });
 
-  it('names a box by what comes before the colon, and a browser is the person', () => {
-    const svg = drawing(['Group-call SFU: client half dark', 'auth-core: account/session/MFA', '💻 Browser<br>login form', 'Casdoor (IdP)']);
-    swapDiagramIcons(svg);
-    decorateKinds(svg);
-    const k = Array.from(svg.querySelectorAll('g.node')).map((n) => Array.from(n.classList).find((c) => c.startsWith('dg-k-')) ?? 'plain');
-    expect(k).toEqual(['plain', 'dg-k-app', 'dg-k-people', 'dg-k-secret']);
-    svg.remove();
-  });
-
-  it('leaves boxes the diagram marks dark or planned alone', () => {
-    const svg = drawing(['Workload Console', 'Cassandra']);
-    svg.querySelector('g.node')!.classList.add('dark');
-    decorateKinds(svg);
-    const nodes = Array.from(svg.querySelectorAll('g.node'));
-    expect(nodes[0].classList).not.toContain('dg-k');
-    expect(nodes[1].classList).toContain('dg-k-data');
-    svg.remove();
-  });
-
   it('explains each kind used in the legend', () => {
     const rows = kindRows(['device', 'choice']);
     expect(rows.map((r) => r.text.split(':')[0])).toEqual(['DEVICE', 'CHOICE']);

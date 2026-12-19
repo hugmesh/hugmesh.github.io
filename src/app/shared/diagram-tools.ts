@@ -1,4 +1,4 @@
-import { DIAGRAM_ICONS, DIAGRAM_ICON_PATTERN, DIAGRAM_KINDS, DIAGRAM_KIND_OF, DiagramKind, DIAGRAM_KIND_WORDS, DIAGRAM_PERSON_NAMES } from '../content/diagram-icons';
+import { DIAGRAM_ICONS, DIAGRAM_ICON_PATTERN, DIAGRAM_KINDS, DIAGRAM_KIND_OF, DiagramKind, DIAGRAM_KIND_WORDS } from '../content/diagram-icons';
 import { ICONS, type IconName } from './icons';
 
 /**
@@ -107,23 +107,10 @@ function firstLine(holder: Element): string {
   return tmp.textContent ?? '';
 }
 
-/** A box's name: the label up to its first ":", "(", ",", "+" or dash, since what
- *  follows describes the box and says nothing about what it is ("Group-call SFU:
- *  client half dark" is not a client). */
-function nameOf(line: string): string {
-  return line.split(/[:(,+]| [-—–] /)[0].trim();
-}
-
-/** A label with its leading icon emoji taken off. */
-function plainName(line: string): string {
-  DIAGRAM_ICON_PATTERN.lastIndex = 0;
-  return line.trimStart().replace(DIAGRAM_ICON_PATTERN, '').trimStart();
-}
-
 /** A box with no icon: its kind from its shape (a cylinder is stored data) or words. */
 function guessKind(text: string | null, shape: Element | null): DiagramKind | undefined {
   if (shape instanceof SVGPathElement && /[aA]/.test(shape.getAttribute('d') ?? '') && shape.classList.contains('label-container')) return 'data';
-  const t = nameOf(text ?? '').replace(/[-_]/g, ' ');
+  const t = (text ?? '').replace(/[-_]/g, ' ');
   for (const [kind, re] of DIAGRAM_KIND_WORDS) if (re.test(t)) return kind;
   return undefined;
 }
@@ -175,17 +162,11 @@ export function decorateKinds(svg: SVGSVGElement): DiagramKind[] {
     const emoji = node.querySelector('.dg-ico[data-emoji]')?.getAttribute('data-emoji') ?? leadingEmoji(node.textContent);
     const diamond = node.querySelector(':scope > polygon, :scope > g > polygon') != null;
     const shape = node.querySelector<SVGGraphicsElement>(':scope > rect, :scope > polygon, :scope > path, :scope > g > rect, :scope > g > polygon, :scope > g > path');
-    // Boxes the diagram marks as shipped-dark or planned keep that styling: they
-    // are features and states, not components.
-    if (node.classList.contains('dark') || node.classList.contains('planned')) continue;
-    const name = firstLine(node);
     const kind: DiagramKind | undefined = diamond
       ? 'choice'
-      : DIAGRAM_PERSON_NAMES.test(plainName(name))
-        ? 'people'
-        : emoji
-          ? DIAGRAM_KIND_OF[emoji]
-          : guessKind(name, shape);
+      : emoji
+        ? DIAGRAM_KIND_OF[emoji]
+        : guessKind(firstLine(node), shape);
     if (!kind || !shape) continue;
     used.add(kind);
     node.classList.add('dg-k', `dg-k-${kind}`);
@@ -206,12 +187,7 @@ export function decorateKinds(svg: SVGSVGElement): DiagramKind[] {
     const holder = rect.parentElement;
     const label = holder?.querySelector('text');
     const emoji = leadingEmoji(label?.textContent ?? null);
-    const name = holder ? firstLine(holder) : '';
-    const kind = DIAGRAM_PERSON_NAMES.test(plainName(name))
-      ? 'people'
-      : emoji
-        ? DIAGRAM_KIND_OF[emoji]
-        : guessKind(name, null);
+    const kind = emoji ? DIAGRAM_KIND_OF[emoji] : guessKind(holder ? firstLine(holder) : null, null);
     if (!holder || !kind) continue;
     used.add(kind);
     holder.classList.add('dg-k', `dg-k-${kind}`);
@@ -228,10 +204,7 @@ export function decorateKinds(svg: SVGSVGElement): DiagramKind[] {
   const rules = [
     `#${id} .dg-tag text{font-family:Manrope,Arial,Helvetica,sans-serif;font-size:8.5px;font-weight:800;letter-spacing:.09em}`,
     `#${id} .dg-tag,#${id} .dg-detail{pointer-events:none}`,
-    `#${id} g.cluster:not(.dark):not(.planned)>rect{fill:rgba(208,180,245,.05)!important;stroke:rgba(208,180,245,.5)!important;stroke-dasharray:10 5}`,
-    `#${id} g.cluster>rect{rx:14px;ry:14px}`,
-    `#${id} g.cluster.dark>rect{fill:rgba(68,170,119,.07)!important;stroke:#4a7!important;stroke-width:2px!important;stroke-dasharray:3 4!important}`,
-    `#${id} g.cluster.planned>rect{fill:rgba(165,156,196,.06)!important;stroke:#a59cc4!important;stroke-width:2px!important;stroke-dasharray:7 5!important}`,
+    `#${id} g.cluster>rect{fill:rgba(208,180,245,.05)!important;stroke:rgba(208,180,245,.5)!important;stroke-dasharray:10 5;rx:14px;ry:14px}`,
   ];
   for (const kind of used) {
     const k = DIAGRAM_KINDS[kind];
