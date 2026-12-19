@@ -114,6 +114,14 @@ describe('diagram kinds', () => {
     svg.remove();
   });
 
+  it('a service noun beats the people or secret word beside it; a client is people', () => {
+    const svg = drawing(['Users API', 'Auth service', 'Client', 'Token<br>signed by Keycloak']);
+    decorateKinds(svg);
+    const k = Array.from(svg.querySelectorAll('g.node')).map((n) => Array.from(n.classList).find((c) => c.startsWith('dg-k-')));
+    expect(k).toEqual(['dg-k-app', 'dg-k-app', 'dg-k-people', 'dg-k-secret']);
+    svg.remove();
+  });
+
   it('explains each kind used in the legend', () => {
     const rows = kindRows(['device', 'choice']);
     expect(rows.map((r) => r.text.split(':')[0])).toEqual(['DEVICE', 'CHOICE']);
