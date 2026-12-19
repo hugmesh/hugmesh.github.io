@@ -9,18 +9,20 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import type { SkyFactory, SkyInstance } from './mesh-sky';
+import {
+  BackgroundEffectId,
+  VantaEffectLoader,
+  VantaInstance,
+  loadVantaEffect,
+  webglAvailable,
+} from './vanta-effects';
 
-/** Loads the WebGL sky (mesh-sky.ts). Dynamic, so not a byte of it is fetched
- *  for a reader with reduced motion or no WebGL; a spec substitutes it. */
-export type SkyLoader = () => Promise<SkyFactory>;
-
-export const SKY_LOADER = new InjectionToken<SkyLoader>('SKY_LOADER', {
+export const VANTA_EFFECT_LOADER = new InjectionToken<VantaEffectLoader>('VANTA_EFFECT_LOADER', {
   providedIn: 'root',
-  factory: () => () => import('./mesh-sky').then((m) => m.createMeshSky),
+  factory: () => loadVantaEffect,
 });
 
-export const WEBGL_PROBE = new InjectionToken<() => boolean>('WEBGL_PROBE', {
+export const VANTA_WEBGL_PROBE = new InjectionToken<() => boolean>('VANTA_WEBGL_PROBE', {
   providedIn: 'root',
   factory: () => webglAvailable,
 });
@@ -30,8 +32,7 @@ const PAUSE_KEY = 'hug-docs-bg-paused';
 
 /**
  * The site's decorative backdrop: a CSS gradient wash (background.component.scss)
- * with the WebGL mesh sky (mesh-sky.ts) on top: the drifting mesh, Mochi's
- * sparkle trail and the horizon mist.
+ * with an optional three.js/Vanta layer on top.
  *
  * DEGRADATION IS THE DESIGN. The CSS wash is painted before any of this class
  * runs, and every path that can fail — reduced motion, no WebGL, a chunk that
@@ -45,19 +46,21 @@ const PAUSE_KEY = 'hug-docs-bg-paused';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BackgroundComponent implements AfterViewInit, OnDestroy {
-  private readonly loader = inject(SKY_LOADER);
-  private readonly hasWebgl = inject(WEBGL_PROBE);
+  private readonly loader = inject(VANTA_EFFECT_LOADER);
+  private readonly hasWebgl = inject(VANTA_WEBGL_PROBE);
 
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('canvas');
 
   /** The effect layer, once it exists. Null covers "not started", "refused" and
    *  "torn down" alike — nothing else needs to tell those apart. */
-  private instance: SkyInstance | null = null;
+  private instance: VantaInstance | null = null;
   /** Bumped on every start/stop so a load that resolves AFTER a teardown knows
    *  it is stale and destroys itself instead of attaching to a dead element. */
   private generation = 0;
 
   readonly paused = signal(readPaused());
+
+  private readonly effect: BackgroundEffectId = 'net';
 
   ngAfterViewInit(): void {
     if (!this.paused()) void this.start();
@@ -83,20 +86,39 @@ export class BackgroundComponent implements AfterViewInit, OnDestroy {
     if (!this.hasWebgl()) return;
 
     const token = ++this.generation;
-    let create: SkyFactory;
+    let loaded;
     try {
-      create = await this.loader();
+      loaded = await this.loader(this.effect);
     } catch {
       return; // The CSS wash is already on screen; nothing to report.
     }
     if (token !== this.generation) return;
 
-    // The sky drives its own requestAnimationFrame loop. The app is ZONELESS, so
-    // nothing patches rAF and the loop is invisible to change detection.
+    // Vanta drives its own requestAnimationFrame loop. Under zone.js that would
+    // have needed runOutsideAngular to avoid a change-detection pass per frame;
+    // the app is ZONELESS, so nothing patches rAF and the loop is already
+    // invisible to change detection.
     try {
-      this.instance = create(this.host().nativeElement);
+      this.instance = loaded.factory({
+        el: this.host().nativeElement,
+        THREE: loaded.three,
+        mouseControls: false,
+        touchControls: false,
+        gyroControls: false,
+        minHeight: 200,
+        minWidth: 200,
+        // The operator's own site uses this net: thin lavender lines between
+        // drifting points. Transparent, so the wash's glows show through.
+        color: 0xd0b4f5,
+        backgroundColor: 0x0d0a14,
+        backgroundAlpha: 0,
+        points: 9,
+        maxDistance: 22,
+        spacing: 18,
+        showDots: false,
+      });
     } catch {
-      this.instance = null; // no context, a shader that will not compile: the wash stays
+      this.instance = null;
     }
   }
 
@@ -132,18 +154,5 @@ function writePaused(value: boolean): void {
     localStorage.setItem(PAUSE_KEY, value ? '1' : '0');
   } catch {
     /* preference simply does not persist */
-  }
-}
-
-/**
- * Whether this browser can run the sky. Probed BEFORE the loader: a machine with
- * WebGL disabled by policy should not download the module to find out. Wrapped,
- * because such a browser can THROW from getContext rather than return null.
- */
-export function webglAvailable(): boolean {
-  try {
-    return !!document.createElement('canvas').getContext('webgl');
-  } catch {
-    return false;
   }
 }

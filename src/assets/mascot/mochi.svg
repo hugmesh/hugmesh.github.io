@@ -104,16 +104,6 @@
     <use href="#mochi-spark" class="twinkle" x="34" y="52" fill="#fcf434"/>
     <use href="#mochi-spark" class="twinkle twinkle-2" x="212" y="96" fill="#ffffff"/>
     <use href="#mochi-spark" class="twinkle twinkle-3" x="26" y="168" fill="#b388ff"/>
-    <!-- a trail of smaller sparkles behind Mochi, running off up and to the left,
-         the way the trail on hugmesh.net streams toward the horizon -->
-    <g transform="translate(64 118) scale(0.8)"><use href="#mochi-spark" class="twinkle twinkle-2" fill="#ffffff"/></g>
-    <g transform="translate(46 96) scale(0.65)"><use href="#mochi-spark" class="twinkle" fill="#fcf434"/></g>
-    <g transform="translate(30 78) scale(0.5)"><use href="#mochi-spark" class="twinkle twinkle-3" fill="#d0b4f5"/></g>
-    <g transform="translate(18 62) scale(0.4)"><use href="#mochi-spark" class="twinkle twinkle-2" fill="#ffc8dd"/></g>
-    <g transform="translate(9 48) scale(0.3)"><use href="#mochi-spark" class="twinkle" fill="#fcf434"/></g>
-    <g transform="translate(3 37) scale(0.22)"><use href="#mochi-spark" class="twinkle twinkle-3" fill="#ffffff"/></g>
-    <g transform="translate(222 52) scale(0.6)"><use href="#mochi-spark" class="twinkle twinkle-3" fill="#fcf434"/></g>
-    <g transform="translate(216 196) scale(0.55)"><use href="#mochi-spark" class="twinkle twinkle-2" fill="#d0b4f5"/></g>
 
     <g class="bob">
       <!-- tail, behind everything: spines along the top, the flag tuft at the tip -->
