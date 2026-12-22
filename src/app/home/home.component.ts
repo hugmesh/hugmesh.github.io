@@ -50,6 +50,18 @@ interface MeshService {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent {
+  /** Glass shards flying out of the hero portal toward the reader: where each
+   *  ends up (x, y), how far it turns, and its delay. */
+  protected readonly shards = [
+    { x: '-5rem', y: '-3rem', r: '-160deg', d: '0s' },
+    { x: '4.6rem', y: '-3.8rem', r: '210deg', d: '-1.1s' },
+    { x: '-5.6rem', y: '2rem', r: '120deg', d: '-2.3s' },
+    { x: '4.8rem', y: '2.6rem', r: '-240deg', d: '-0.6s' },
+    { x: '-2rem', y: '-4.8rem', r: '300deg', d: '-3.1s' },
+    { x: '3rem', y: '4.4rem', r: '-90deg', d: '-1.8s' },
+    { x: '-3.6rem', y: '4.2rem', r: '180deg', d: '-2.7s' },
+  ];
+
   private readonly content = inject(ContentService);
   private readonly releases = inject(ReleasesService);
 

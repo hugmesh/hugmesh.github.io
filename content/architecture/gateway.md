@@ -14,16 +14,6 @@ The gateway is a Spring Cloud Gateway application in
 
 ## One image, three roles
 
-In short: every request from outside enters a mesh through one of three gateways. Which
-one depends on what the caller is after, a web page, an API, or the identity services.
-
-```mermaid
-flowchart TB
-  web["💻 A browser"] -->|"web pages"| fe["🚪 hugmesh-<br/>fe-gateway"] --> shell["🧩 Host shell<br/>and web apps"]
-  web2["💻 A browser"] -->|"APIs and<br/>chat servers"| be["🚪 hugmesh-<br/>be-gateway"] --> apis["🧩 Backend APIs,<br/>Matrix, fediverse"]
-  tail["🔗 A device on the<br/>private network"] -->|"internal<br/>only"| pki["🚪 hugmesh-<br/>pki-gateway"] --> id["🛡️ Casdoor and<br/>headscale"]
-```
-
 The same image runs as every gateway. Only its instance name differs
 (`SPRING_APPLICATION_NAME`), and that name decides which routes and which access rules
 it loads. Three small repositories each build `FROM` the shared image and set the name,
@@ -40,21 +30,6 @@ A mesh that serves several brands runs one set per brand, named
 instance runs the same image, every node runs the same checked code.
 
 ## What every gateway does
-
-Every request passes the same checks, in this order. If a check fails, the request goes no
-further.
-
-```mermaid
-flowchart TB
-  req["💻 A request arrives<br/>with a session cookie"] --> swap["🔑 1. Swap the cookie<br/>for the member's token<br/>(kept on the server)"]
-  swap --> tok["🛡️ 2. Check the token<br/>signed by Casdoor?"]
-  tok --> role["👤 3. Work out who they are<br/>the user role as a floor,<br/>plus each role in the token"]
-  role --> rules{"❓ 4. Do the route rules<br/>let this role, or this user,<br/>reach this address<br/>in their domain?"}
-  rules -- yes --> pass["✅ Forward to the service"]
-  rules -- no --> stop["🔒 Turned away"]
-```
-
-Here is the same list in words:
 
 - **Checks the token.** The gateway validates the Casdoor token on each request.
   Every signed-in caller gets the `user` role as a floor, and each role in the token
@@ -73,17 +48,6 @@ Here is the same list in words:
   admins pass, never an open door.
 
 ## Where the rules live
-
-The rules are kept in two places on purpose: a main copy that admins edit, and a stored
-copy that keeps a gateway working if the main one is briefly down.
-
-```mermaid
-flowchart TB
-  admin["🛡️ An admin edits<br/>the rules in the<br/>admin API"] -->|"writes"| pg["🗄️ Postgres<br/>the main copy"]
-  pg -->|"each gateway reads<br/>only its own rows,<br/>at start and on refresh"| gw["🚪 The gateway<br/>enforces them"]
-  pg -->|"copied to"| cass["🗄️ Cassandra<br/>the stored copy"]
-  cass -. "if Postgres is briefly down" .-> gw
-```
 
 The rules are stored in Postgres, which the admin API writes. Each gateway reads only
 its own rows at start and on every refresh, and copies them to Cassandra, so a short
