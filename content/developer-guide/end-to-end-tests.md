@@ -24,15 +24,6 @@ The suites are written in Gherkin (`.feature` files) and run with Playwright thr
 
 Assertions check a real change on the page, never only that an element exists.
 
-This is the path from a feature file to a report:
-
-```mermaid
-flowchart TB
-  f["📜 A .feature file<br/>in features/<br/>(Gherkin)"] --> g["🧰 bddgen<br/>compiles it to a<br/>Playwright spec"] --> r["🧪 Playwright runs it<br/>one worker, one<br/>scenario at a time"]
-  steps["📜 Step definitions<br/>beside the features"] --> g
-  r --> o["📦 A screenshot after every step,<br/>a video per test,<br/>an HTML report"]
-```
-
 ### Two lanes: offline and `@cluster`
 
 Scenarios that need a running mesh (the host shell serving the web app, its API and the
@@ -43,16 +34,6 @@ suite runs offline against the web app's own development server and needs no bac
 cd e2e
 E2E_BASE_URL=http://localhost:<port> npx bddgen
 E2E_BASE_URL=http://localhost:<port> npx playwright test --grep-invert @cluster
-```
-
-The choice is made by the `@cluster` tag:
-
-```mermaid
-flowchart TB
-  s["📜 A scenario"] --> q{"❓ Tagged<br/>@cluster?"}
-  q -->|"no"| off["✅ Offline lane (the default)<br/>runs against the web app's own<br/>development server, no back end"]
-  q -->|"yes"| f["🧰 Filtered out by default<br/>(--grep-invert @cluster)"]
-  f -->|"drop the filter and point<br/>E2E_BASE_URL at the mesh"| on["🌐 Cluster lane<br/>needs the host shell, the API<br/>and the seeded sign-in accounts"]
 ```
 
 To run the `@cluster` scenarios, bring up the local Docker mesh
@@ -70,14 +51,6 @@ The suites never contain a password. Each one resolves in this order:
    `E2E_CREDENTIALS_FILE`.
 
 If none of them gives a password, the run stops with an error.
-
-```mermaid
-flowchart TB
-  a["🔑 1. A per-role variable<br/>E2E_ADMIN_A_PASSWORD,<br/>E2E_MOD_PASSWORD"] -->|"not set"| b["🔑 2. E2E_PASSWORD"] -->|"not set"| c["📜 3. .e2e-credentials<br/>written by make stack-seed"] -->|"not found"| x["↩ The run stops<br/>with an error"]
-  a -->|"set: use it"| ok["✅ Run"]
-  b -->|"set: use it"| ok
-  c -->|"found: use it"| ok
-```
 
 ## The suites
 
