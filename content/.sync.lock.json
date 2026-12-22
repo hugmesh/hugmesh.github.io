@@ -1,6 +1,6 @@
 {
   "_comment": "Integrity record for the vendored content/ tree, written by scripts/sync-content.mjs. scripts/check-content-integrity.mjs verifies every file against it WITHOUT network access, which is what makes hand-editing a vendored document a build failure rather than silent drift. Do not edit by hand.",
-  "syncedAt": "2026-12-22T00:21:02.897Z",
+  "syncedAt": "2026-12-19T00:46:45.349Z",
   "docs": [
     {
       "path": "content/architecture/brand-profiles.md",
@@ -14,7 +14,7 @@
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/ARCHITECTURE.md",
       "sourceRef": "hugmesh/hugmesh-generator@HEAD",
-      "sha256": "29b7a4183969b56375721b1ec34a1e0b722863e1964db819835a54dc3c81b56d"
+      "sha256": "0e93e8697313cd43587db99c6cea6de8076995be10ac66f49d4f347265d218de"
     },
     {
       "path": "content/architecture/federation-api.md",
@@ -735,7 +735,7 @@
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/MANAGED-SERVICES.md",
       "sourceRef": "hugmesh/hugmesh-generator@HEAD",
-      "sha256": "60176f229310f467cbf6f8317f4ec73d904e0065b8b8ed594ff7432f5743fa12"
+      "sha256": "0199a0fa981b4add9e15c8ac89386683bb4df56d015930edea6a61792983ecce"
     },
     {
       "path": "content/operations/node-storage.md",
@@ -784,7 +784,7 @@
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/TOR-HIDDEN-SERVICE.md",
       "sourceRef": "hugmesh/hugmesh-generator@HEAD",
-      "sha256": "6015bd9df80911c7dc9f48d81f9ea854cb2c28d84bf4427b4418c992f83a31f4"
+      "sha256": "2198bfb35676ce5ce13ad326e85c751a1f76c96546d721a0cee76979169a55b1"
     },
     {
       "path": "content/reference/api-docs.md",
@@ -924,7 +924,7 @@
       "sourceRepo": "hugmesh-generator",
       "sourcePath": "docs/STUDIO-WALKTHROUGH.md",
       "sourceRef": "hugmesh/hugmesh-generator@HEAD",
-      "sha256": "b1a5254282c3ef6126ba879f5c72b268f8e42ec7ab80fae15344576d968eae9e"
+      "sha256": "ac347f31daeafbdf956be39bc12fdc3011f67f99c3faffbc97678cde31f92412"
     },
     {
       "path": "content/tutorials/local-docker-stack.md",

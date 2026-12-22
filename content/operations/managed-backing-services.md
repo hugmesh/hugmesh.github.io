@@ -1,8 +1,8 @@
 ---
-title: "Use hosted cloud datastores (AWS, Azure)"
+title: "Managed backing services"
 section: "operations"
 slug: "managed-backing-services"
-summary: "Point a datastore at AWS or Azure instead of running it in the cluster. Off by default."
+summary: "Pointing an in-mesh backing datastore at a hosted AWS or Azure equivalent instead of running it in-cluster; additive and opt-in."
 source_repo: "hugmesh-generator"
 source_path: "docs/MANAGED-SERVICES.md"
 source_ref: "hugmesh/hugmesh-generator@HEAD"
@@ -208,11 +208,6 @@ Out-of-band, per DB:
 `--managed-service federation-bundles=<bucket>` (or `bucket@https://endpoint`)
 flips `APP_BUNDLES_STORAGE=s3` and injects `APP_BUNDLES_S3_BUCKET/ENDPOINT/REGION`
 into the federation-api deployment. Creds use the AWS default chain (IRSA/env).
-ArgoCD renders federation-api from git, where those env vars do not exist, so the
-builder also inserts a strategic-merge patch entry into the baked
-`apps/29-federation-api.yaml` that sets all four. It is added only for this
-selection, so the default Application and its render are unchanged. Pinned by
-`tests/managed-services/test-managed-services-git-served.sh` section (E).
 
 ## Tier 3 — why not yet (docs only in v1)
 

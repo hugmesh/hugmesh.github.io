@@ -114,18 +114,6 @@ function nameOf(line: string): string {
   return line.split(/[:(,+]| [-—–] /)[0].trim();
 }
 
-/**
- * A box's kind from its icon, unless its name says better: the "happens by itself"
- * wand on ArgoCD is still an app, and a disk icon on "node-storage" is still data.
- */
-function kindFromIcon(emoji: string, name: string): DiagramKind | undefined {
-  const byIcon = DIAGRAM_KIND_OF[emoji];
-  const byName = guessKind(name, null);
-  if (byIcon === 'step' && byName) return byName;
-  if (emoji === '💾' && byName === 'data') return 'data';
-  return byIcon;
-}
-
 /** A label with its leading icon emoji taken off. */
 function plainName(line: string): string {
   DIAGRAM_ICON_PATTERN.lastIndex = 0;
@@ -196,7 +184,7 @@ export function decorateKinds(svg: SVGSVGElement): DiagramKind[] {
       : DIAGRAM_PERSON_NAMES.test(plainName(name))
         ? 'people'
         : emoji
-          ? kindFromIcon(emoji, plainName(name))
+          ? DIAGRAM_KIND_OF[emoji]
           : guessKind(name, shape);
     if (!kind || !shape) continue;
     used.add(kind);
@@ -222,7 +210,7 @@ export function decorateKinds(svg: SVGSVGElement): DiagramKind[] {
     const kind = DIAGRAM_PERSON_NAMES.test(plainName(name))
       ? 'people'
       : emoji
-        ? kindFromIcon(emoji, plainName(name))
+        ? DIAGRAM_KIND_OF[emoji]
         : guessKind(name, null);
     if (!holder || !kind) continue;
     used.add(kind);
