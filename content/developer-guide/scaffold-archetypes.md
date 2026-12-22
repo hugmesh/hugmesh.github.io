@@ -9,6 +9,18 @@ A new HugMesh service starts from an archetype: a template for one kind of repos
 such as a Spring API or an Angular web app. Archetypes live in two places, and this page
 explains both.
 
+Here is where an archetype comes from and where it goes:
+
+```mermaid
+flowchart TB
+  a["📜 An archetype:<br/>a template for one<br/>kind of repository"]
+  a -->|"one copy"| ss["🧩 Admin API<br/>Service Store"] --> zip["📦 A starter ZIP for one domain<br/>{{TOKEN}} placeholders filled in,<br/>Java moved into your package"] --> dev["👤 A superadmin downloads it<br/>to start a new service"]
+  a -->|"another copy"| gen["🧰 The generator<br/>one recipe per kind"] --> repos["📦 The platform's own repos<br/>for a new brand"] --> brand["⚙️ Only what differs per brand<br/>changes: sign-in host, CI settings"]
+```
+
+The two copies started identical and have drifted, which is why the page ends with
+[a section about the differences](#the-two-copies-differ).
+
 ## Starter ZIPs from the Service Store
 
 A superadmin can download a starter codebase for a new service from the Service Store in

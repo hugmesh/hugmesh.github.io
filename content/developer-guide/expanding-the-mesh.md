@@ -12,6 +12,14 @@ tree baked into the image. The **content** of each Application
 service needs files in both. After bootstrap nothing is `kubectl apply`-ed by hand. The
 [GitOps payload page](/operations/gitops-payload) has the full account.
 
+```mermaid
+flowchart TB
+  img["📦 The tree baked into<br/>the image"] -->|"bootstrap.sh applies<br/>each file once"| set["📜 Application set<br/>specs/cluster/apps/*.yaml"]
+  set --> argo["🧩 ArgoCD"]
+  git["🗄️ Git"] -->|"fetched on<br/>every sync"| content["📜 Content of each Application<br/>specs/cluster/manifests/dir/"] --> argo
+  argo -->|"syncs"| cl["🌐 The running cluster"]
+```
+
 ## There are two lanes, and picking the wrong one is the easiest mistake
 
 Settle this first.
@@ -23,11 +31,26 @@ Settle this first.
 | What you add | `specs/cluster/manifests/<svc>/` + `specs/cluster/apps/NN-<svc>.yaml` | `hugmesh-deploy.yaml` + `deploy/` |
 | Effect right now | manifest edits sync on the next ArgoCD poll; a new `apps/` file needs a new image, a re-provision, or the opt-in recursing root | **nothing runs** until the Forgejo cutover |
 
+```mermaid
+flowchart TB
+  q{"❓ Do you want it<br/>running on a cluster today?"}
+  q -->|"yes"| a["✅ Lane A: GitHub-rooted (live)<br/>files go in hugmesh-generator:<br/>manifests/ + an apps/ file"]
+  q -->|"adopting for later"| b["⚙️ Lane B: Forgejo catalog (scaffold)<br/>files go in the service's own repo:<br/>hugmesh-deploy.yaml + deploy/"]
+  b -. "nothing runs until the<br/>Forgejo cutover" .-> n["↩ Ignored by the live<br/>ArgoCD today"]
+```
+
 To run a service on a cluster today, **use Lane A**. Lane B is real and worth adopting;
 nine repos already have. But the live GitHub-rooted ArgoCD ignores it, and every
 adopter's descriptor says so in its own header.
 
 ## Lane A: add a service to the live cluster
+
+The six steps, in order:
+
+```mermaid
+flowchart TB
+  s1["📜 1. Manifests"] --> s2["🧩 2. An Application"] --> s3["🧩 3. Understand the<br/>numbering"] --> s4["🚪 4. A route:<br/>gateway, access rows,<br/>reserved prefix"] --> s5["🔑 5. An identity:<br/>mTLS ExternalSecret"] --> s6["🧩 6. A UI, if it has one:<br/>a federation remote"]
+```
 
 ### 1. Write the manifests
 
@@ -129,6 +152,11 @@ The catalog is an ApplicationSet (`hugmesh-catalog`,
 an `scmProvider` pointing at the **in-cluster Forgejo**. It scans the org for repositories
 matching `^hugmesh-` that contain a deploy descriptor and a `deploy/` directory, and
 generates one Application per match.
+
+```mermaid
+flowchart TB
+  f["🗄️ The in-cluster<br/>Forgejo org"] -->|"scmProvider scans"| m["👀 Repos named hugmesh-*<br/>that hold a deploy descriptor<br/>and a deploy/ directory"] --> a["🧩 hugmesh-catalog<br/>(an ApplicationSet)<br/>one Application per match"] --> cl["🌐 The cluster"]
+```
 
 ### The two filters, and why there are two
 
