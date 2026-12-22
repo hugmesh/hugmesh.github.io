@@ -8,7 +8,7 @@
  *     flag's colours, joined by lavender lines that fade with distance, drift
  *     sideways like a turning night sky; the higher a node, the nearer and
  *     brighter it is, and near the horizon nodes and lines melt into the mist.
- *     Stars twinkle between them. Near the pointer the nodes lean in and link to
+ *     Near the pointer the nodes lean in and link to
  *     it: a small hug.
  *  2. The ground, below the horizon: a faint 90s perspective grid scrolling
  *     gently toward you, its lines running into the vanishing point.
@@ -270,14 +270,7 @@ export const createMeshSky: SkyFactory = (host) => {
         c: pick(NODE_COLOURS),
       };
     });
-    stars = Array.from({ length: clamp(Math.round(area / 14000), 30, 120) }, () => ({
-      x: Math.random() * w,
-      y: Math.pow(Math.random(), 0.8) * H * 0.97,
-      size: (3 + Math.random() * 6) * dpr,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.6 + Math.random() * 1.6,
-      c: pick(SPARK_COLOURS),
-    }));
+    stars = [];
   }
 
   /** Where the trail starts: behind each Mochi in view, else just off-screen. */
@@ -453,11 +446,6 @@ export const createMeshSky: SkyFactory = (host) => {
       pointData.set([x, y, c[0] * a, c[1] * a, c[2] * a, a, Math.min(size, maxPoint), kind], pi);
       pi += 8;
     };
-    for (const s of stars) {
-      const tw = 0.5 + 0.5 * Math.sin(time * s.speed + s.phase);
-      const fade = smooth(0, H * 0.25, H - s.y);
-      pushPoint(s.x, s.y, s.size * (0.6 + 0.4 * tw), s.c, (0.15 + 0.6 * tw * tw) * fade, 1);
-    }
     for (const n of nodes) {
       const near = 0.4 + 0.8 * Math.min(1, n.alt);
       pushPoint(n.x, n.y, n.size * 4 * near, n.c, 0.8 * (0.15 + 0.85 * smooth(0, 0.25, n.alt)), 0);

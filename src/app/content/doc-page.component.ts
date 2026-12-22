@@ -227,7 +227,10 @@ export class DocPageComponent {
         if (h.compareDocumentPosition(pre) & Node.DOCUMENT_POSITION_FOLLOWING) under = headingText(h);
         else break;
       }
-      const base = under ? `${page}: ${under}` : page;
+      // A bold lead-in on the paragraph just above ("**Roadmap: genuinely not
+      // done**") names a diagram better than the heading far above it does.
+      const lead = leadIn(pre);
+      const base = lead ? `${page}: ${lead}` : under ? `${page}: ${under}` : page;
       const n = (counts.get(base) ?? 0) + 1;
       counts.set(base, n);
       enhanceMermaid(pre, n > 1 ? `${base} (${n})` : base);
@@ -240,4 +243,24 @@ function headingText(h: HTMLElement): string {
   const copy = h.cloneNode(true) as HTMLElement;
   copy.querySelectorAll('.heading-anchor').forEach((a) => a.remove());
   return copy.textContent?.trim() ?? '';
+}
+
+/**
+ * The bold lead-in of the paragraph just above a diagram, if that paragraph
+ * starts with one (a few words, sentence-cased, no trailing full stop), looking
+ * past the diagram's own legend siblings but at most two blocks back.
+ */
+function leadIn(pre: HTMLElement): string {
+  let block: Element | null = pre.closest('.prose > *') ?? pre;
+  for (let i = 0; i < 2 && block; i++) {
+    block = block.previousElementSibling;
+    if (block?.tagName === 'P') {
+      const first = block.firstElementChild;
+      const text = first?.tagName === 'STRONG' ? (first.textContent ?? '').trim() : '';
+      // the strong must open the paragraph (nothing before it)
+      if (text && block.textContent?.trimStart().startsWith(text) && text.length <= 80) return text.replace(/[.:]$/, '');
+      return '';
+    }
+  }
+  return '';
 }
