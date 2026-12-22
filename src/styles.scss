@@ -8,14 +8,6 @@
 // This site has no runtime theme injection, so unlike the shell these are plain
 // literals rather than var(--sd-*, literal) chains — but the NAMES match, which
 // is what lets a snippet move between repos unchanged.
-@font-face {
-  font-family: 'More Sugar';
-  src: url('/assets/fonts/MoreSugar-Thin.ttf') format('truetype');
-  font-weight: 100 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --hug-bg-0:        #0d0a14;          // page: black with a purple heart
   --hug-bg-1:        #17122a;          // cards, panels, sidebar
@@ -99,8 +91,8 @@ body {
   min-height: 100vh;
 }
 
-// More Sugar is a Thin cut. It is legible at heading sizes when it is set a size
-// up from a sans and given a faint glow; it is never used for running text.
+// Headings use the display face (Fredoka, rounded) with a faint glow; it is never
+// used for running text.
 h1, h2, h3, h4, h5, h6 {
   margin: 0 0 0.5em;
   line-height: 1.2;

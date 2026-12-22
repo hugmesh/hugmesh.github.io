@@ -36,10 +36,9 @@ $rainbow: #ff6b8b, #ffb36b, #fcf434, #7bf1a8, #6bc7ff, #b388ff;
 
 $font-sans:  'Manrope', Arial, Helvetica, sans-serif;
 $font-mono:  'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
-// The brand's display face, the same file hugmesh-host-shell ships for its
-// wordmark (and the face the operator's own site uses). Headings and labels
-// only: it is a Thin cut, too light for running text.
-$font-cute:  'More Sugar', 'Bricolage Grotesque', $font-sans;
+// The display face: Fredoka (SIL Open Font Licence, from Google Fonts), a rounded,
+// friendly sans. Headings and labels only, never running text.
+$font-cute:  'Fredoka', 'Bricolage Grotesque', $font-sans;
 $font-fancy: $font-cute;
 // The 90s: window titles, counters and the little labels.
 $font-pixel: 'VT323', $font-mono;
