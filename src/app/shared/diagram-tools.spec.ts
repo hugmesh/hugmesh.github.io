@@ -131,6 +131,15 @@ describe('diagram kinds', () => {
     svg.remove();
   });
 
+  it('an icon gives the kind unless the name says better (ArgoCD is an app, node-storage is data)', () => {
+    const svg = drawing(['🪄 ArgoCD', '💾 local-path / node-storage', '🪄 First start']);
+    swapDiagramIcons(svg);
+    decorateKinds(svg);
+    const k = Array.from(svg.querySelectorAll('g.node')).map((n) => Array.from(n.classList).find((c) => c.startsWith('dg-k-')));
+    expect(k).toEqual(['dg-k-app', 'dg-k-data', 'dg-k-step']);
+    svg.remove();
+  });
+
   it('leaves boxes the diagram marks dark or planned alone', () => {
     const svg = drawing(['Workload Console', 'Cassandra']);
     svg.querySelector('g.node')!.classList.add('dark');
