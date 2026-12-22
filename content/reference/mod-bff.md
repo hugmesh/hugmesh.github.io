@@ -14,6 +14,18 @@ It has no infrastructure or server admin controls, and it cannot remove a member
 moderator can request a removal, and only an admin can grant it. Findings raised
 automatically, for example by the edge AI node, arrive in their own queue here.
 
+## How it fits
+
+The moderator API is deliberately narrower than the admin API: a moderator can act on reports, but only an admin can remove a member.
+
+```mermaid
+flowchart TB
+  ui["🧩 Moderator console"] --> api["🧩 Moderator API"]
+  auto["🧪 Automatic findings,<br/>such as from the<br/>edge AI node"] -->|"their own queue"| api
+  api -->|"can do"| can["🛡️ Triage reports, record a<br/>recommendation, escalate,<br/>block, ban access,<br/>keep accounts local-only"]
+  api -. "can only ask for" .-> adm["🛡️ An admin removes<br/>the member"]
+```
+
 ## Where it runs
 
 In the backend namespace, behind the gateway, at `/bff/mod/`.

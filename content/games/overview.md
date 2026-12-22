@@ -31,6 +31,17 @@ It lives in the [`hugmesh-games`](https://github.com/hugmesh/hugmesh-games) repo
 
 [Architecture overview](/games/overview-games) explains how both kinds are served.
 
+Here is how a game reaches a player, for each kind:
+
+```mermaid
+flowchart TB
+  m["👤 A member with<br/>the games role"] --> shell["🧩 Host shell<br/>loads the games<br/>screens at /games"]
+  shell -->|"web-native game:<br/>plays inside the shell"| web["🧩 A Rust engine compiled to<br/>WebAssembly, drawn on a<br/>JavaScript canvas"]
+  shell -->|"Godot game:<br/>opens in a new tab"| godot["🧩 A Godot 4 project<br/>exported to WebAssembly"]
+  m -->|"creates or joins<br/>a session"| api["🧩 Games API (Spring Boot)<br/>one live event stream<br/>(SSE) per session"]
+  web -->|"the host player's browser<br/>runs the game; moves go<br/>to the other players"| api
+```
+
 ## Making games
 
 The **RPG maker** and the **visual-novel maker** let a publisher author a game in the
@@ -39,6 +50,13 @@ compile a project into a real Godot WebAssembly bundle. Decision
 [018: Twin maker services for RPG and visual novel](/games/018-rpg-and-vn-makers)
 describes them. To build a Godot game by hand, start from the
 [Godot game template](/games/godot-game-template).
+
+This is the path a publisher's game takes into the catalog:
+
+```mermaid
+flowchart TB
+  pub["👤 A publisher<br/>in the portal"] --> mk["🧩 RPG maker or<br/>visual-novel maker"] -->|"when the Godot build<br/>is turned on"| wasm["📦 A Godot<br/>WebAssembly bundle"] --> cat["🧩 The game<br/>catalog"]
+```
 
 ## Which guide is yours
 

@@ -13,6 +13,15 @@ can go live as their own 2D avatar instead of on camera.
 Live streaming is optional and off by default
 ([Choose which services run](/operations/optional-services)).
 
+## How it fits
+
+A member reaches this web app through the host shell, and the app does nothing on its own: every action goes to its API, which checks it again.
+
+```mermaid
+flowchart TB
+  m["👤 A member with<br/>the owncast role"] --> shell["🧩 Host shell<br/>mounts it at<br/>/owncast"] --> ui["🧩 Live streaming console"] --> api["🧩 Live streaming API<br/>checks every<br/>action again"]
+```
+
 ## Where it appears
 
 The host shell mounts it at `/owncast`, and shows it in the menu only to members whose

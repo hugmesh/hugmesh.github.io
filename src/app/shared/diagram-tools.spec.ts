@@ -140,6 +140,15 @@ describe('diagram kinds', () => {
     svg.remove();
   });
 
+  it('a numbered line is a step, whatever its icon', () => {
+    const svg = drawing(['👤 1. Work out who they are', '🔑 2. Swap the cookie', '👤 Someone']);
+    swapDiagramIcons(svg);
+    decorateKinds(svg);
+    const k = Array.from(svg.querySelectorAll('g.node')).map((n) => Array.from(n.classList).find((c) => c.startsWith('dg-k-')));
+    expect(k).toEqual(['dg-k-step', 'dg-k-step', 'dg-k-people']);
+    svg.remove();
+  });
+
   it('leaves boxes the diagram marks dark or planned alone', () => {
     const svg = drawing(['Workload Console', 'Cassandra']);
     svg.querySelector('g.node')!.classList.add('dark');

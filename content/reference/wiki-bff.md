@@ -10,6 +10,18 @@ decides who may read and edit, and turns Markdown into HTML when a page is saved
 are drafts until an admin publishes them. Serving the published pages read-only through
 Kiwix is planned, not built.
 
+## How it fits
+
+The wiki API is the wiki's write path. A page is a draft until an admin publishes it.
+
+```mermaid
+flowchart TB
+  ui["🧩 Wiki web app"] --> bff["🧩 Wiki API"] -->|"saves"| db["🗄️ Postgres store"]
+  bff -->|"Markdown becomes<br/>HTML on save"| draft["📜 A draft page"]
+  draft -->|"an admin publishes"| pub["✅ A published page"]
+  pub -. "planned, not built" .-> kiwix["📦 Served read-only<br/>through Kiwix"]
+```
+
 ## Where it runs
 
 In the backend namespace, behind the gateway, at `/bff/wiki/`.

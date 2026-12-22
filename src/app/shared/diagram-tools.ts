@@ -120,11 +120,15 @@ function nameOf(line: string): string {
  */
 function kindFromIcon(emoji: string, name: string): DiagramKind | undefined {
   const byIcon = DIAGRAM_KIND_OF[emoji];
-  const byName = guessKind(name, null);
+  // Only a short name names a thing ("ArgoCD"); "Forward to the service" is a step.
+  const byName = name.trim().split(/\s+/).length <= 3 ? guessKind(name, null) : undefined;
   if (byIcon === 'step' && byName) return byName;
   if (emoji === '💾' && byName === 'data') return 'data';
   return byIcon;
 }
+
+/** "1. Swap the cookie": a numbered line is a step in a process, whatever its icon. */
+const NUMBERED_STEP = /^\d+[.)]\s/;
 
 /** A label with its leading icon emoji taken off. */
 function plainName(line: string): string {
@@ -193,7 +197,9 @@ export function decorateKinds(svg: SVGSVGElement): DiagramKind[] {
     const name = firstLine(node);
     const kind: DiagramKind | undefined = diamond
       ? 'choice'
-      : DIAGRAM_PERSON_NAMES.test(plainName(name))
+      : NUMBERED_STEP.test(plainName(name))
+        ? 'step'
+        : DIAGRAM_PERSON_NAMES.test(plainName(name))
         ? 'people'
         : emoji
           ? kindFromIcon(emoji, plainName(name))
@@ -201,7 +207,11 @@ export function decorateKinds(svg: SVGSVGElement): DiagramKind[] {
     if (!kind || !shape) continue;
     used.add(kind);
     node.classList.add('dg-k', `dg-k-${kind}`);
-    const bb = shape.getBBox();
+    const raw = shape.getBBox();
+    // Mermaid draws a diamond as a polygon moved by its own transform, which
+    // getBBox leaves out.
+    const tf = shape.transform?.baseVal?.numberOfItems ? shape.transform.baseVal.consolidate()?.matrix : null;
+    const bb = tf ? new DOMRect(raw.x + tf.e, raw.y + tf.f, raw.width, raw.height) : raw;
     if (shape instanceof SVGRectElement) {
       const r = DIAGRAM_KINDS[kind].radius;
       const rr = r === 'pill' ? bb.height / 2 : r;
@@ -352,7 +362,7 @@ export function legendRows(svg: SVGSVGElement, emoji: readonly string[]): Legend
     if (has('edge-pattern-dotted')) rows.push({ swatch: lineSwatch('dotted'), text: 'a dotted arrow: optional, or later' });
     if (has('edge-thickness-thick')) rows.push({ swatch: lineSwatch('thick'), text: 'a thick arrow: the main path' });
   }
-  if (svg.querySelector('.node polygon, .node path.label-container[d*="L"]') && svg.querySelector('g.node .question, g.node polygon'))
+  if (!svg.querySelector('.dg-k-choice') && svg.querySelector('.node polygon, .node path.label-container[d*="L"]') && svg.querySelector('g.node .question, g.node polygon'))
     rows.push({ swatch: shapeSwatch('diamond'), text: 'a diamond: a choice; follow the arrow for your answer' });
   if (svg.querySelector('g.cluster')) rows.push({ swatch: shapeSwatch('group'), text: 'a big box: steps that belong to one stage' });
   return rows;

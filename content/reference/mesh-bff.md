@@ -20,6 +20,18 @@ Visibility is decided per node: `private` shows the owner and status only to the
 `channels` to any `mesh` member in the same domain, and `friends` behaves like `private`
 for now. A node nobody has claimed is listed without an owner.
 
+## How it fits
+
+The Meshtastic device API answers which radio nodes and rooms exist, and who may be told.
+
+```mermaid
+flowchart TB
+  radio["📡 Meshtastic radio<br/>nodes"] --- mb["🧩 meshbridge (optional)<br/>owns the radio link and<br/>carries chat to Matrix"]
+  mb -->|"pushes a snapshot<br/>of nodes and rooms"| api["🧩 Meshtastic device API<br/>keeps a fast cache"]
+  ub["🧩 User API<br/>who claims which node,<br/>and their visibility"] --> api
+  api --> dash["🧩 Meshtastic dashboard"]
+```
+
 ## Where it runs
 
 Inside the cluster only, in the backend namespace. Browsers reach it through the

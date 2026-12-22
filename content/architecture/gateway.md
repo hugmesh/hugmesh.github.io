@@ -51,7 +51,7 @@ flowchart TB
   tok --> role["👤 3. Work out who they are<br/>the user role as a floor,<br/>plus each role in the token"]
   role --> rules{"❓ 4. Do the route rules<br/>let this role, or this user,<br/>reach this address<br/>in their domain?"}
   rules -- yes --> pass["✅ Forward to the service"]
-  rules -- no --> stop["🔒 Turned away"]
+  rules -- no --> stop["↩ Turned away"]
 ```
 
 Here is the same list in words:

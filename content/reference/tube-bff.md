@@ -16,6 +16,19 @@ file itself. It covers:
 The download worker script is in the repository, but the scheduled job that would run it
 against the queue is not built yet, so downloads do not run on their own.
 
+## How it fits
+
+The video API decides who may use LocalTube and controls it. It never handles a video file.
+
+```mermaid
+flowchart LR
+  ui["🧩 LocalTube<br/>console"] --> api["🧩 Video API"]
+  api --> acc["🛡️ Access: grant,<br/>time out, ban"]
+  api --> g["🔗 Google account and<br/>YouTube subscriptions"]
+  api --> q["📜 Download queue and<br/>storage budget<br/>(its scheduled job<br/>is not built yet)"]
+  api --> links["🔑 Short-lived<br/>signed links"]
+```
+
 ## Where it runs
 
 In the backend namespace, behind the gateway, at `/bff/tube/`.
