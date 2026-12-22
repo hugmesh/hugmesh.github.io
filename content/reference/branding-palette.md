@@ -1,11 +1,11 @@
 ---
-title: "HugMesh branding — the two-tier palette rule"
+title: "Brand palette rule for UIs"
 section: "reference"
 slug: "branding-palette"
-summary: "The canonical source of brand identity (favicon, wordmark, tab title) and the deliberate two-tier accent palette contract."
+summary: "Where brand identity comes from, and the two-tier accent palette rule."
 source_repo: "hugmesh-host-shell"
 source_path: "docs/BRANDING.md"
-source_ref: "8264536"
+source_ref: "hugmesh/hugmesh-host-shell@HEAD"
 ---
 
 Brand: **HugMesh**. This host shell is the canonical source of the fleet's brand
@@ -36,10 +36,12 @@ ratios documented).
 - `$font-mono: ui-monospace, 'Cascadia Mono', 'Courier New', monospace` — real
   monospace for `<code>`, keys and ids. It used to alias `$font-sans`, a fleet
   defect.
-- `$font-fancy: 'More Sugar', $font-sans` — the display/wordmark face, wired via
-  the `@font-face` in `styles.scss` from `src/assets/MoreSugar-Thin.ttf` (shipped
-  + preloaded in `index.html`). Used by the host `h1` wordmark and by the
-  paragraphs of the public home page (`src/app/home/home.component.scss`,
+- `$font-fancy: var(--hug-font-display, ui-rounded, 'Arial Rounded MT Bold', $font-sans)`
+  — the display/wordmark face. HugMesh ships **no** font file for it: the default
+  is the platform's own rounded face, then the sans stack. A deployment that
+  wants its own face supplies the `@font-face` and sets `--hug-font-display`
+  (the way a theme sets `--hug-font-sans`). Used by the host `h1` wordmark and by
+  the paragraphs of the public home page (`src/app/home/home.component.scss`,
   `src/app/home/links/links.component.scss`).
 
 ## Marks & titles
