@@ -1,6 +1,6 @@
 {
   "_comment": "Integrity record for the vendored content/ tree, written by scripts/sync-content.mjs. scripts/check-content-integrity.mjs verifies every file against it WITHOUT network access, which is what makes hand-editing a vendored document a build failure rather than silent drift. Do not edit by hand.",
-  "syncedAt": "2026-12-22T01:32:11.588Z",
+  "syncedAt": "2026-12-22T00:21:02.897Z",
   "docs": [
     {
       "path": "content/architecture/brand-profiles.md",
@@ -798,7 +798,7 @@
       "sourceRepo": "hugmesh-host-shell",
       "sourcePath": "docs/BRANDING.md",
       "sourceRef": "hugmesh/hugmesh-host-shell@HEAD",
-      "sha256": "a19f3c7663c6c0608460a965cf696b8659425c34e292b5f52987a44a434cc7a0"
+      "sha256": "f6611f5504ea27bc32d692c75caafb46ad7e8fe6c3cd798a4bc6b19aff1196d7"
     },
     {
       "path": "content/reference/build-matrix.md",
