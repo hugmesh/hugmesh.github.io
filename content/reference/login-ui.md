@@ -23,16 +23,6 @@ address or a token.
   can offer a one-click choice of role instead of the form. It only ever asks the same
   machine, never the network.
 
-## How it fits
-
-The browser never sees a token or a Casdoor address. The form posts to the user API, which signs in with Casdoor on the server and returns only a session cookie.
-
-```mermaid
-flowchart TB
-  b["💻 The browser"] -->|"username and password"| ui["🧩 Sign-in web app"] -->|"POST /bff/login"| api["🧩 User API"] -->|"signs in, on the server"| cas["🛡️ Casdoor"]
-  api -->|"only a session cookie<br/>the page cannot read"| b
-```
-
 ## Where it appears
 
 The host shell mounts it at `/login`.

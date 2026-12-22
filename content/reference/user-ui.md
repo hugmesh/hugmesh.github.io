@@ -10,15 +10,6 @@ profile and avatar, their cards (small pages they publish, run in a sandbox), th
 list and who can see them, the outside apps connected to their account, and their
 notifications. It works on the member's own account and no one else's.
 
-## How it fits
-
-A member reaches this web app through the host shell, and the app does nothing on its own: every action goes to its API, which checks it again.
-
-```mermaid
-flowchart TB
-  m["👤 A signed-in member"] --> shell["🧩 Host shell<br/>mounts it at<br/>/user"] --> ui["🧩 User console"] --> api["🧩 User API<br/>checks every<br/>action again"]
-```
-
 ## Where it appears
 
 The host shell mounts it at `/user`. The first view is a getting-started guide; the

@@ -21,16 +21,6 @@ the frontend gateway has no `/user-mesh` route, and the route access rules have 
 for it. Until those land it runs only on its own, for development. The
 [Meshtastic device API](/reference/mesh-bff) behind it is in place.
 
-## How it fits
-
-The dashboard is built and its tests run, but the platform side is not in place yet, so it is not mounted.
-
-```mermaid
-flowchart TB
-  ui["🧩 Meshtastic dashboard<br/>Nodes, My devices,<br/>Channels"] -->|"works against"| api["🧩 Meshtastic device API<br/>in place"]
-  ui -. "not mounted yet" .-> shell["🧩 Host shell: no menu<br/>entry, no /user-mesh<br/>route, no access-rule row"]
-```
-
 ## Who will be able to open it
 
 Members with the `mesh` role, and admins and superadmins.

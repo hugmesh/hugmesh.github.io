@@ -21,16 +21,6 @@ Its screens cover, among others:
   tokens issued;
 - the ArgoCD dashboard, usage figures and test reports.
 
-## How it fits
-
-The console holds no power of its own. Every change goes through the admin API, which checks the admin's roles again.
-
-```mermaid
-flowchart TB
-  a["🛡️ An admin"] --> ui["🧩 Admin console<br/>screens only"] -->|"every change"| api["🧩 Admin API<br/>checks the roles again"]
-  ui -.-> scr["📜 Screens: registration,<br/>roles and bans, route rules,<br/>backups, join tokens,<br/>announcements, themes,<br/>ArgoCD, usage"]
-```
-
 ## Where it appears
 
 The host shell mounts it at `/admin`.

@@ -20,22 +20,6 @@ The admin API is the platform's control plane and the back end of the
   ([Service catalog console](/reference/service-catalog-ui));
 - the backup and restore jobs ([Backup and restore jobs](/operations/backup-recovery-worker)).
 
-## How it fits
-
-The admin API is the platform's control plane. Here is what it owns.
-
-```mermaid
-flowchart LR
-  ui["🧩 Admin<br/>console"] -->|"every<br/>change"| api["🧩 Admin API<br/>the control<br/>plane"]
-  api --> reg["👥 Who may register,<br/>namespace grants"]
-  api --> acc["🗄️ Accounts and<br/>sessions"]
-  api --> tok["🔑 Matrix and fediverse<br/>service tokens"]
-  api --> rules["🚪 Gateway route<br/>access rules"]
-  api --> bans["🛡️ Bans, suspensions,<br/>domain locks, roles"]
-  api --> cat["🧩 Service catalog<br/>and Service Store"]
-  api --> bk["💾 Backup and<br/>restore jobs"]
-```
-
 ## Where it runs
 
 In the backend namespace, behind the gateways. Its paths are under `/bff/admin/` and

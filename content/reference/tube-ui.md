@@ -14,15 +14,6 @@ LocalTube is optional and off by default
 ([Choose which services run](/operations/optional-services)). The scheduled job that runs
 the downloads is not built yet; see the [video API](/reference/tube-bff).
 
-## How it fits
-
-A member reaches this web app through the host shell, and the app does nothing on its own: every action goes to its API, which checks it again.
-
-```mermaid
-flowchart TB
-  m["👤 A member with<br/>the tube role"] --> shell["🧩 Host shell<br/>mounts it at<br/>/tube"] --> ui["🧩 LocalTube console"] --> api["🧩 Video API<br/>checks every<br/>action again"]
-```
-
 ## Where it appears
 
 The host shell mounts it at `/tube`.

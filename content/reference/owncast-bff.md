@@ -10,19 +10,6 @@ holds the grants, timeouts and bans, each streamer's public or private setting, 
 moderation actions. The default answer is no: broadcasting needs a grant, and no role
 gives it on its own.
 
-## How it fits
-
-The live streaming API decides who may broadcast on Owncast. It carries no video, and the default answer is no.
-
-```mermaid
-flowchart TB
-  ui["🧩 Live streaming<br/>console"] --> api["🧩 Live<br/>streaming API"]
-  api --> grant["🛡️ Grants, timeouts,<br/>bans"]
-  api --> vis["👤 Public or private,<br/>per streamer"]
-  api --> mod["🛡️ Moderation<br/>actions"]
-  grant -->|"a grant is<br/>needed"| oc["💬 Owncast"]
-```
-
 ## Where it runs
 
 In the backend namespace, behind the gateway, at `/bff/owncast/`.

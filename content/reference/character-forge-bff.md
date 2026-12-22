@@ -16,15 +16,6 @@ packs. The Godot maker itself now lives in `hugmesh-games` and is a game in the
 [Game Studio](/games/overview) catalog. The models' licences are listed on
 [Third-party assets and licences](/reference/third-party-licences).
 
-## How it fits
-
-Character Forge turns a member's 2D visual-novel character into a 3D one, in four steps.
-
-```mermaid
-flowchart TB
-  a["👤 Pick a character<br/>from a card pack"] --> b["🧩 Map it onto an<br/>adjustable 3D figure"] --> c["🧰 Edit it in a<br/>Godot maker"] --> d["✅ Mark one character<br/>as active"]
-```
-
 ## Where it runs
 
 In the backend namespace, behind the frontend gateway, at `/bff/character-forge/`.

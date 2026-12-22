@@ -10,15 +10,6 @@ topics, member profiles and a moderation page. It has no search yet. It runs on 
 phpBB page, admin panel or login form ever reaches the browser; phpBB stays on the
 server behind the [forum API](/reference/forum-bff). The forum is on by default.
 
-## How it fits
-
-A member reaches this web app through the host shell, and the app does nothing on its own: every action goes to its API, which checks it again.
-
-```mermaid
-flowchart TB
-  m["💬 A member with<br/>the forum role"] --> shell["🧩 Host shell<br/>mounts it at<br/>/social/forum"] --> ui["🧩 Forum web app"] --> api["🧩 Forum API<br/>checks every<br/>action again"]
-```
-
 ## Where it appears
 
 The host shell mounts it at `/social/forum`.

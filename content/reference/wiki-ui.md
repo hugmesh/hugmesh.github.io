@@ -9,15 +9,6 @@ The wiki web app is where the wiki is read and written, and where access to it i
 managed. Admins can grant, time out or ban a member's wiki access, per domain, and a
 superadmin can manage access across all domains.
 
-## How it fits
-
-A member reaches this web app through the host shell, and the app does nothing on its own: every action goes to its API, which checks it again.
-
-```mermaid
-flowchart TB
-  m["👤 A member with<br/>the wiki role"] --> shell["🧩 Host shell<br/>mounts it at<br/>/wiki"] --> ui["🧩 Wiki web app"] --> api["🧩 Wiki API<br/>checks every<br/>action again"]
-```
-
 ## Where it appears
 
 The host shell mounts it at `/wiki` and lists it in its menu for members who can open
