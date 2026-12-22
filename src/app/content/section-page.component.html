@@ -28,8 +28,6 @@
       <hug-diagram class="section-diagram" [diagram]="d" data-testid="section-diagram" />
     }
 
-    <hug-mochi-scene [section]="id()" data-testid="section-mochi" />
-
     @if (sec.start; as start) {
       <p class="start">
         <a class="start-link" [routerLink]="start.route" data-testid="section-start">

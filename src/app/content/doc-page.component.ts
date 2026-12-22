@@ -22,7 +22,6 @@ import { sectionMeta } from './sections';
 import { navMap, siblingsOf } from './nav';
 import { loadMermaid } from './mermaid-loader';
 import { enhanceMermaid } from '../shared/diagram-tools';
-import { placeAsides } from '../shared/mochi-scene';
 import { type AnchorSettle, settleOnAnchor } from './anchor-settle';
 
 /**
@@ -143,15 +142,6 @@ export class DocPageComponent {
         afterNextRender(() => this.jumpTo(fragment), { injector: this.injector });
       }
       this.meta.updateTag({ name: 'description', content: page.summary });
-
-      // Mochi, between the sections, doing something that fits this page.
-      afterNextRender(
-        () => {
-          const prose = this.doc.querySelector('main.doc .prose');
-          if (prose) placeAsides(prose, { route: page.route, title: page.title, section: page.section, minutes: page.readingMinutes });
-        },
-        { injector: this.injector },
-      );
 
       // Mermaid is fetched ONLY for pages that actually contain a diagram, and
       // only after the body is in the DOM. A page that has none never pays for
