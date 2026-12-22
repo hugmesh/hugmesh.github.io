@@ -18,6 +18,16 @@ for a speech service that has not been built, and stay off. *Shadows of the Net*
 chat room, loads its scene from the games service's address, and no deployment serves
 that address yet.
 
+## How it fits
+
+The web app is a Matrix client built into the host shell, talking to the mesh's Matrix server.
+
+```mermaid
+flowchart TB
+  m["💬 A member with the<br/>Matrix role"] --> shell["🧩 Host shell<br/>mounts it at<br/>/social/matrix"] --> ui["🧩 Chat web app<br/>rooms, messages,<br/>characters, stickers"] --> srv["💬 tuwunel<br/>the Matrix server"]
+  srv -. "unless kept local-only" .-> net["🌐 The wider<br/>Matrix network"]
+```
+
 ## Where it appears
 
 The host shell mounts it at `/social/matrix`.

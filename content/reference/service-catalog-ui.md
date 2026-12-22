@@ -19,6 +19,21 @@ It has six parts:
 
 Where a button does less than it looks, the console says so.
 
+## How it fits
+
+The console has six parts.
+
+```mermaid
+flowchart LR
+  su["🛡️ A superadmin"] --> ui["🧩 Service catalog<br/>console"]
+  ui --> c1["📜 Curation: what each<br/>domain is offered"]
+  ui --> c2["📜 App profiles:<br/>deployment templates"]
+  ui --> c3["📜 Deployments and<br/>their state"]
+  ui --> c4["🧰 Create service:<br/>a starter wizard"]
+  ui --> c5["🧰 Add a service<br/>for a domain"]
+  ui --> c6["⚙️ Optional services:<br/>on or off"]
+```
+
 ## Where it appears
 
 A separate superadmin gateway serves it at `/superadmin/service-catalog`, and that

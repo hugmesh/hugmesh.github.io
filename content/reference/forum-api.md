@@ -13,6 +13,16 @@ server. Reads and writes go through phpBB's own functions, so phpBB's permission
 always apply, and the database schema stays phpBB's. Role names in the token become
 roles here; any attempt to smuggle in a role through another claim is dropped.
 
+## How it fits
+
+phpBB has no REST API, so this extension adds one. It checks the token itself and uses phpBB's own functions, so phpBB's permission checks always apply.
+
+```mermaid
+flowchart TB
+  bff["🧩 Forum API<br/>on a member's behalf"] -->|"/api/v1/hugmesh/<br/>with the Casdoor token"| ext["🧩 The extension<br/>checks the token itself"]
+  ext -->|"phpBB's own functions"| php["💬 phpBB<br/>its database schema<br/>stays its own"]
+```
+
 ## Where it runs
 
 Inside phpBB, installed at `ext/hugmesh/forumapi/`. The cluster's phpBB image has it

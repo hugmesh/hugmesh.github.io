@@ -14,6 +14,16 @@ by role, and an admin can keep a member's fediverse account local-only. Images a
 uploads can pass through the optional
 [AI cloak](/developer-guide/media-poisoner-worker) first.
 
+## How it fits
+
+The web app is a client for the mesh's fediverse server. It speaks the Mastodon client API, so it works with Akkoma (the cluster) or Mastodon (the local Docker stack).
+
+```mermaid
+flowchart TB
+  m["💬 A member with the<br/>fediverse role"] --> shell["🧩 Host shell<br/>mounts it at<br/>/social/mastodon"] --> ui["🧩 Fediverse web app"] -->|"Mastodon<br/>client API"| srv["💬 Akkoma<br/>(Mastodon in the<br/>local Docker stack)"]
+  up["🖼️ An uploaded image"] -. "optionally first" .-> cloak["🧪 AI cloak"] -.-> ui
+```
+
 ## Where it appears
 
 The host shell mounts it at `/social/mastodon`.

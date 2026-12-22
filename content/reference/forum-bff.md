@@ -10,6 +10,18 @@ directly: the [forum web app](/reference/forum-ui) talks to this service, and th
 service talks to phpBB through the [forum phpBB extension](/reference/forum-api). It
 keeps a small Postgres database of its own.
 
+## How it fits
+
+The forum API is the only way into phpBB. No browser and no gateway route reaches phpBB directly.
+
+```mermaid
+flowchart TB
+  ui["🧩 Forum<br/>web app"] --> bff["🧩 Forum<br/>API"]
+  bff --> db["🗄️ Its own<br/>Postgres"]
+  bff -->|"the only<br/>way in"| ext["🧩 phpBB<br/>extension"] --> php["💬 phpBB"]
+  b["💻 A browser or<br/>a gateway route"] -. "cannot reach" .-> php
+```
+
 ## Where it runs
 
 In the backend namespace, behind the gateway, at `/bff/forum/`.
