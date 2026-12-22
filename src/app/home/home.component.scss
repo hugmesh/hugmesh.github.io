@@ -88,9 +88,9 @@ section {
 }
 
 .hero h1 {
-  max-width: 20ch;
+  max-width: 17ch;
   margin-bottom: 1rem;
-  font-size: clamp(2.2rem, 4.2vw + 0.6rem, 3.5rem);
+  font-size: clamp(2.3rem, 5vw + 0.6rem, 3.8rem);
   line-height: 1.05;
   // The heading wears the flag as a gradient, gold to white to lavender. Every
   // stop is above 9:1 on the pane, so the text never depends on which stop it got.
