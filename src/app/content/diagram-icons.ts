@@ -138,15 +138,3 @@ export const DIAGRAM_KIND_WORDS: readonly (readonly [DiagramKind, RegExp])[] = [
 
 /** The browser or client is the person's side of the conversation, whatever icon it wears. */
 export const DIAGRAM_PERSON_NAMES = /^\s*(your |the |a )?(browser|client)\b/i;
-
-/** The icon on each kind's tab, so a box with no icon of its own still shows one. */
-export const DIAGRAM_KIND_ICON: Readonly<Record<DiagramKind, string>> = {
-  device: 'server',
-  app: 'blocks',
-  secret: 'key-round',
-  people: 'users',
-  network: 'globe',
-  data: 'database',
-  step: 'refresh-cw',
-  choice: 'circle-help',
-};

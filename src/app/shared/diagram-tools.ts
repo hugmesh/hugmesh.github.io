@@ -1,4 +1,4 @@
-import { DIAGRAM_ICONS, DIAGRAM_ICON_PATTERN, DIAGRAM_KINDS, DIAGRAM_KIND_OF, DiagramKind, DIAGRAM_KIND_WORDS, DIAGRAM_PERSON_NAMES, DIAGRAM_KIND_ICON } from '../content/diagram-icons';
+import { DIAGRAM_ICONS, DIAGRAM_ICON_PATTERN, DIAGRAM_KINDS, DIAGRAM_KIND_OF, DiagramKind, DIAGRAM_KIND_WORDS, DIAGRAM_PERSON_NAMES } from '../content/diagram-icons';
 import { ICONS, type IconName } from './icons';
 
 /**
@@ -147,14 +147,11 @@ function guessKind(text: string | null, shape: Element | null): DiagramKind | un
 /** The small tab on a box's top edge that names its kind. */
 function kindTab(kind: DiagramKind, x: number, y: number, centred: boolean): SVGGElement {
   const k = DIAGRAM_KINDS[kind];
-  const w = Math.round(k.tag.length * 6.3 + 23);
+  const w = Math.round(k.tag.length * 6.3 + 11);
   const g = svgEl('g', { class: 'dg-tag', transform: `translate(${(centred ? x - w / 2 : x).toFixed(1)} ${(y - 7).toFixed(1)})` });
-  const ico = iconSvg(DIAGRAM_KIND_ICON[kind] as IconName, 'dg-tag-ico');
-  for (const [a, v] of Object.entries({ x: 3, y: 2, width: 10, height: 10 })) ico.setAttribute(a, String(v));
   g.append(
     svgEl('rect', { class: 'dg-tag-bg', width: w, height: 14, rx: 3, fill: k.stroke }),
-    ico,
-    Object.assign(svgEl('text', { x: 15 + (w - 15) / 2, y: 10.2, 'text-anchor': 'middle', fill: '#120c20' }), { textContent: k.tag }),
+    Object.assign(svgEl('text', { x: w / 2, y: 10.2, 'text-anchor': 'middle', fill: '#120c20' }), { textContent: k.tag }),
   );
   return g;
 }
@@ -253,9 +250,6 @@ export function decorateKinds(svg: SVGSVGElement): DiagramKind[] {
   const rules = [
     `#${id} .dg-tag text{font-family:Manrope,Arial,Helvetica,sans-serif;font-size:8.5px;font-weight:800;letter-spacing:.09em}`,
     `#${id} .dg-tag,#${id} .dg-detail{pointer-events:none}`,
-    // Mermaid styles every path and rect inside a node; the tab's icon is drawn
-    // dark on the tab, whatever the theme says.
-    `#${id} .dg-tag-ico,#${id} .dg-tag-ico *{fill:none!important;stroke:#120c20!important;stroke-width:2.4px!important;stroke-dasharray:none!important;filter:none!important}`,
     `#${id} g.cluster:not(.dark):not(.planned)>rect{fill:rgba(208,180,245,.05)!important;stroke:rgba(208,180,245,.5)!important;stroke-dasharray:10 5}`,
     `#${id} g.cluster>rect{rx:14px;ry:14px}`,
     `#${id} g.cluster.dark>rect{fill:rgba(68,170,119,.07)!important;stroke:#4a7!important;stroke-width:2px!important;stroke-dasharray:3 4!important}`,
