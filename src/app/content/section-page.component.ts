@@ -8,6 +8,7 @@ import { sectionMeta } from './sections';
 import { navMap, resolveGroups } from './nav';
 import { SECTION_DIAGRAMS } from './section-diagrams';
 import { DiagramComponent } from '../shared/diagram.component';
+import { MochiSceneComponent } from '../shared/mochi-scene.component';
 
 /**
  * A tab's landing page: what the tab is for, where to start, then its pages as
@@ -19,7 +20,7 @@ import { DiagramComponent } from '../shared/diagram.component';
  */
 @Component({
   selector: 'hug-section-page',
-  imports: [RouterLink, DiagramComponent],
+  imports: [RouterLink, DiagramComponent, MochiSceneComponent],
   templateUrl: './section-page.component.html',
   styleUrl: './section-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
