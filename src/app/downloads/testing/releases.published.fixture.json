@@ -364,6 +364,24 @@
       "notesUrl": null
     },
     {
+      "id": "home-bff-api",
+      "label": "Home and building API",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-home-bff-api",
+      "image": "ghcr.io/hugmesh/hugmesh-home-bff-api",
+      "identity": {
+        "regexp": "^https://github\\.com/hugmesh/hugmesh-home-bff-api/\\.github/workflows/release\\.yml@refs/tags/v",
+        "issuer": "https://token.actions.githubusercontent.com"
+      },
+      "githubRelease": null,
+      "version": null,
+      "prerelease": false,
+      "digest": null,
+      "signed": false,
+      "attested": false,
+      "notesUrl": null
+    },
+    {
       "id": "character-forge-bff-api",
       "label": "Character Forge API",
       "group": "service",
@@ -443,6 +461,114 @@
       "image": "ghcr.io/hugmesh/hugmesh-remote-fragment/nginx",
       "identity": {
         "regexp": "^https://github\\.com/hugmesh/hugmesh-remote-fragment/\\.github/workflows/release\\.yml@refs/tags/v",
+        "issuer": "https://token.actions.githubusercontent.com"
+      },
+      "githubRelease": null,
+      "version": null,
+      "prerelease": false,
+      "digest": null,
+      "signed": false,
+      "attested": false,
+      "notesUrl": null
+    },
+    {
+      "id": "tuwunel",
+      "label": "Matrix server (Tuwunel)",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-tuwunel",
+      "image": "ghcr.io/hugmesh/hugmesh-tuwunel",
+      "identity": {
+        "regexp": "^https://github\\.com/hugmesh/hugmesh-tuwunel/\\.github/workflows/release\\.yml@refs/tags/v",
+        "issuer": "https://token.actions.githubusercontent.com"
+      },
+      "githubRelease": null,
+      "version": null,
+      "prerelease": false,
+      "digest": null,
+      "signed": false,
+      "attested": false,
+      "notesUrl": null
+    },
+    {
+      "id": "tuwunel-web",
+      "label": "Matrix server web front door",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-tuwunel",
+      "image": "ghcr.io/hugmesh/hugmesh-tuwunel-web",
+      "identity": {
+        "regexp": "^https://github\\.com/hugmesh/hugmesh-tuwunel/\\.github/workflows/release-web\\.yml@refs/tags/web-v",
+        "issuer": "https://token.actions.githubusercontent.com"
+      },
+      "githubRelease": null,
+      "version": null,
+      "prerelease": false,
+      "digest": null,
+      "signed": false,
+      "attested": false,
+      "notesUrl": null
+    },
+    {
+      "id": "akkoma",
+      "label": "Fediverse server (Akkoma)",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-akkoma",
+      "image": "ghcr.io/hugmesh/hugmesh-akkoma",
+      "identity": {
+        "regexp": "^https://github\\.com/hugmesh/hugmesh-akkoma/\\.github/workflows/release\\.yml@refs/tags/v",
+        "issuer": "https://token.actions.githubusercontent.com"
+      },
+      "githubRelease": null,
+      "version": null,
+      "prerelease": false,
+      "digest": null,
+      "signed": false,
+      "attested": false,
+      "notesUrl": null
+    },
+    {
+      "id": "akkoma-web",
+      "label": "Fediverse server web front door",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-akkoma",
+      "image": "ghcr.io/hugmesh/hugmesh-akkoma-web",
+      "identity": {
+        "regexp": "^https://github\\.com/hugmesh/hugmesh-akkoma/\\.github/workflows/release-web\\.yml@refs/tags/web-v",
+        "issuer": "https://token.actions.githubusercontent.com"
+      },
+      "githubRelease": null,
+      "version": null,
+      "prerelease": false,
+      "digest": null,
+      "signed": false,
+      "attested": false,
+      "notesUrl": null
+    },
+    {
+      "id": "homeassistant",
+      "label": "Home Assistant with single sign-on",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-homeassistant",
+      "image": "ghcr.io/hugmesh/hugmesh-homeassistant",
+      "identity": {
+        "regexp": "^https://github\\.com/hugmesh/hugmesh-homeassistant/\\.github/workflows/release\\.yml@refs/tags/v",
+        "issuer": "https://token.actions.githubusercontent.com"
+      },
+      "githubRelease": null,
+      "version": null,
+      "prerelease": false,
+      "digest": null,
+      "signed": false,
+      "attested": false,
+      "notesUrl": null
+    },
+    {
+      "id": "discord-bridge",
+      "label": "Discord to Matrix bridge",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-discord-bridge",
+      "image": "ghcr.io/hugmesh/hugmesh-discord-bridge",
+      "identity": {
+        "regexp": "^https://github\\.com/hugmesh/hugmesh-discord-bridge/\\.github/workflows/release\\.yml@refs/tags/v",
         "issuer": "https://token.actions.githubusercontent.com"
       },
       "githubRelease": null,
@@ -644,6 +770,24 @@
       "image": "ghcr.io/hugmesh/hugmesh-owncast-ui",
       "identity": {
         "regexp": "^https://github\\.com/hugmesh/hugmesh-owncast-ui/\\.github/workflows/release\\.yml@refs/tags/v",
+        "issuer": "https://token.actions.githubusercontent.com"
+      },
+      "githubRelease": null,
+      "version": null,
+      "prerelease": false,
+      "digest": null,
+      "signed": false,
+      "attested": false,
+      "notesUrl": null
+    },
+    {
+      "id": "home-ui",
+      "label": "Home and buildings",
+      "group": "ui",
+      "repo": "hugmesh/hugmesh-home-ui",
+      "image": "ghcr.io/hugmesh/hugmesh-home-ui",
+      "identity": {
+        "regexp": "^https://github\\.com/hugmesh/hugmesh-home-ui/\\.github/workflows/release\\.yml@refs/tags/v",
         "issuer": "https://token.actions.githubusercontent.com"
       },
       "githubRelease": null,
@@ -890,6 +1034,13 @@
       "latest": null
     },
     {
+      "repo": "hugmesh/hugmesh-akkoma",
+      "provides": [
+        "image"
+      ],
+      "latest": null
+    },
+    {
       "repo": "hugmesh/hugmesh-api-docs",
       "provides": [
         "image"
@@ -942,6 +1093,13 @@
         "published": "2026-10-22",
         "url": "https://github.com/hugmesh/hugmesh-commons/releases/tag/v2.2.0-beta.1"
       }
+    },
+    {
+      "repo": "hugmesh/hugmesh-discord-bridge",
+      "provides": [
+        "image"
+      ],
+      "latest": null
     },
     {
       "repo": "hugmesh/hugmesh-fe-gateway",
@@ -1004,6 +1162,27 @@
         "published": "2026-10-22",
         "url": "https://github.com/hugmesh/hugmesh-generator/releases/tag/studio-v0.3.0-beta.2"
       }
+    },
+    {
+      "repo": "hugmesh/hugmesh-home-bff-api",
+      "provides": [
+        "image"
+      ],
+      "latest": null
+    },
+    {
+      "repo": "hugmesh/hugmesh-home-ui",
+      "provides": [
+        "image"
+      ],
+      "latest": null
+    },
+    {
+      "repo": "hugmesh/hugmesh-homeassistant",
+      "provides": [
+        "image"
+      ],
+      "latest": null
     },
     {
       "repo": "hugmesh/hugmesh-host-shell",
@@ -1105,6 +1284,13 @@
     },
     {
       "repo": "hugmesh/hugmesh-tube-ui",
+      "provides": [
+        "image"
+      ],
+      "latest": null
+    },
+    {
+      "repo": "hugmesh/hugmesh-tuwunel",
       "provides": [
         "image"
       ],

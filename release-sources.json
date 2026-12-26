@@ -133,6 +133,15 @@
       "tagPrefix": "v"
     },
     {
+      "id": "home-bff-api",
+      "label": "Home and building API",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-home-bff-api",
+      "image": "ghcr.io/hugmesh/hugmesh-home-bff-api",
+      "workflow": "release.yml",
+      "tagPrefix": "v"
+    },
+    {
       "id": "character-forge-bff-api",
       "label": "Character Forge API",
       "group": "service",
@@ -174,6 +183,60 @@
       "group": "service",
       "repo": "hugmesh/hugmesh-remote-fragment",
       "image": "ghcr.io/hugmesh/hugmesh-remote-fragment/nginx",
+      "workflow": "release.yml",
+      "tagPrefix": "v"
+    },
+    {
+      "id": "tuwunel",
+      "label": "Matrix server (Tuwunel)",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-tuwunel",
+      "image": "ghcr.io/hugmesh/hugmesh-tuwunel",
+      "workflow": "release.yml",
+      "tagPrefix": "v"
+    },
+    {
+      "id": "tuwunel-web",
+      "label": "Matrix server web front door",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-tuwunel",
+      "image": "ghcr.io/hugmesh/hugmesh-tuwunel-web",
+      "workflow": "release-web.yml",
+      "tagPrefix": "web-v"
+    },
+    {
+      "id": "akkoma",
+      "label": "Fediverse server (Akkoma)",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-akkoma",
+      "image": "ghcr.io/hugmesh/hugmesh-akkoma",
+      "workflow": "release.yml",
+      "tagPrefix": "v"
+    },
+    {
+      "id": "akkoma-web",
+      "label": "Fediverse server web front door",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-akkoma",
+      "image": "ghcr.io/hugmesh/hugmesh-akkoma-web",
+      "workflow": "release-web.yml",
+      "tagPrefix": "web-v"
+    },
+    {
+      "id": "homeassistant",
+      "label": "Home Assistant with single sign-on",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-homeassistant",
+      "image": "ghcr.io/hugmesh/hugmesh-homeassistant",
+      "workflow": "release.yml",
+      "tagPrefix": "v"
+    },
+    {
+      "id": "discord-bridge",
+      "label": "Discord to Matrix bridge",
+      "group": "service",
+      "repo": "hugmesh/hugmesh-discord-bridge",
+      "image": "ghcr.io/hugmesh/hugmesh-discord-bridge",
       "workflow": "release.yml",
       "tagPrefix": "v"
     },
@@ -273,6 +336,15 @@
       "group": "ui",
       "repo": "hugmesh/hugmesh-owncast-ui",
       "image": "ghcr.io/hugmesh/hugmesh-owncast-ui",
+      "workflow": "release.yml",
+      "tagPrefix": "v"
+    },
+    {
+      "id": "home-ui",
+      "label": "Home and buildings",
+      "group": "ui",
+      "repo": "hugmesh/hugmesh-home-ui",
+      "image": "ghcr.io/hugmesh/hugmesh-home-ui",
       "workflow": "release.yml",
       "tagPrefix": "v"
     },
